@@ -13,6 +13,8 @@ node --test "tests/*.test.mjs"
 
 ## Current state
 
+On the paired-calibration, PE2-high profile, BrewControl reads the eight MCP79412 identifier bytes at `0x57` and all eight bytes of the following RTC read at `0x6F`. Across 32 ADC and GPIO paths the firmware then receives three SPIC replies, storing them at `0x4870` through `0x4872`. The next open input is the reply to `0x1D` at word PC `0x00FD24`. With ADC phase 0 and earlier PF6/PF7 low, the stop is at **53,768,531 emulator clocks** with fresh PF4 low and **53,768,569** with fresh PF4 high. ADC group 79 still has the preceding identifier STOP pending. A NACK during RTC setup follows the separate error path through `COM R24`. [Three post-RTC SPIC replies](docs/results/SPIC-AFTER-RTC-RESULTS.md) · [RTC completion and PF4](docs/results/TWIE-RTC-COMPLETION-RESULTS.md) · [RTC ACK and NACK paths](docs/results/TWIE-RTC-OFFSET-COM-RESULTS.md)
+
 Two full resets with a fixed low-input profile, seven zero SPIE replies, ADC clock phase 0, and a PA1 sample of `0x000` reach the TWIE write address `0x57` at word PC `0x0132B2` after **53,702,806 emulator clocks**. Both runs execute 37,279,312 instructions and produce identical traces through that address. Across all 256 ADC clock phases and all 4,096 possible sample values, the first conversion leads to the same bus address. An ACK leads to an offset write of `0xF0`. A NACK leads to a new write address for `0x6F`. The responses of the physical devices are still unknown. [First ADC conversion and both TWIE outcomes](docs/results/ADCA-TWIE-STARTUP-RESULTS.md)
 
 In the latest per-reply reset runs, BrewControl 1.1.27 sends `0x00` in SPIC transfer 37 and stops before reading its reply from `SPIC.DATA` at word PC `0x00FD24`. All eight pin histories reach this instruction after **4,805,999 to 4,806,113 emulator clocks**. [SPIC replies 27 through 36](docs/results/SPIC-27-36-RESULTS.md)
@@ -55,7 +57,7 @@ For the reset-to-main check, provide the firmware image and your local Ghidra in
 ./scripts/Test-Poc001.ps1 -Firmware $firmwarePath -Evidence $instructionCsv -Output (Join-Path $PWD 'private/poc-001-validation')
 ```
 
-Five discovery runners have revision-specific instruction checks. The checked-in templates store the flash word addresses for those checks. The following command uses your local 1.1.27 image to restore the scripts and verifies their recorded SHA-256 digests. Existing matching scripts are left in place. If you have an earlier generated EEPROM runner, move it into the private directory before restoring the new version. Historical acceptance runs also use separately retained private baseline traces and reports.
+Five discovery runners have revision-specific instruction checks. The checked-in templates store the flash word addresses for those checks. The following command uses your local 1.1.27 image to restore the scripts and verifies their recorded SHA-256 digests. It recognizes earlier EEPROM runner versions by the digests recorded in the restore script. For a locally modified or older unrecognized runner, preserve a copy in the private directory before restoring. Historical acceptance runs also use separately retained private baseline traces and reports.
 
 ```powershell
 node scripts/restore-discovery.mjs $firmwarePath

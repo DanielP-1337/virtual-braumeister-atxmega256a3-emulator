@@ -52,6 +52,7 @@ export function decodeAt(cpu, pc = cpu.pc) {
     const io=(op & 0xfd00)===0x9900, set=!!(op & 0x200);
     return {...base,mnemonic:io?(set?'SBIS':'SBIC'):(set?'SBRS':'SBRC'),operands:{bit:op&7,...(io?{addressByte:(op>>>3)&31}:{register:d,value:cpu.r[d]})}};
   }
+  if ((op & 0xfe0f) === 0x9400) return { ...base, mnemonic: 'COM', operands: { register: d } };
   if ((op & 0xfe0f) === 0x9402) return { ...base, mnemonic: 'SWAP', operands: { register: d } };
   if ((op & 0xfe0f) === 0x9403) return { ...base, mnemonic: 'INC', operands: { register: d } };
   if ((op & 0xfe0f) === 0x940a) return { ...base, mnemonic: 'DEC', operands: { register: d } };

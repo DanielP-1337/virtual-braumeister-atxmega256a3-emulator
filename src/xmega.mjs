@@ -208,6 +208,12 @@ export class XmegaCPU {
         this.sreg = (this.sreg & 0xe0) | ((negative ^ overflow) << 4) | (overflow << 3) |
           (negative << 2) | (result === 0 ? 2 : 0) | carry;
       }
+      else if ((op & 0xfe0f) === 0x9400) {
+        name = 'COM';
+        this.checkPcTarget(next);
+        this.setLogicalResult(d, this.r[d] ^ 0xff);
+        this.sreg |= 1;
+      }
       else if ((op & 0xfe0f) === 0x9402) {
         name = 'SWAP';
         this.checkPcTarget(next);

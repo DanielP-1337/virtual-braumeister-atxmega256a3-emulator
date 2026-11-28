@@ -1,5 +1,7 @@
 # BrewControl 1.1.27 reset results
 
+After the second RTC read, all 32 ADC/PF6/PF7/PF4 paths received three SPIC replies. Each position ran all 256 possible wire values. The next open reply follows MOSI `0x1D` at word PC `0x00FD24`, between 53,768,433 and 53,768,761 emulator clocks. ADC group 79 still stops at `0x0132B2` while the identifier STOP is pending. [Post-RTC SPIC transfers and SRAM writes](SPIC-AFTER-RTC-RESULTS.md)
+
 Two complete resets with the fixed low GPIO profile reached the TWIE write address `0x57` at word PC `0x0132B2` after **53,702,806 emulator clocks** and **37,279,312 instructions**. An address ACK leads to an offset write of 0xF0. A NACK leads to a new write address for 0x6F. The response of the physical board is open. [ADC inputs, bus branches, and exact stop clocks](ADCA-TWIE-STARTUP-RESULTS.md)
 
 ## Startup past SPIC reply 26
@@ -9,8 +11,17 @@ Two complete resets with the fixed low GPIO profile reached the TWIE write addre
 | [SPIC replies 27 through 36 and the following port reads](SPIC-27-36-RESULTS.md) | Ten individual 8-by-256 reply sweeps, eight complete reset profiles per reply, and subsequent input ranges through reply 100 |
 | [SPIE, the CPU shifts, and the firmware delay](SPIE-CPU-STARTUP-RESULTS.md) | The change from SPIC to SPIE after 231,490 transfers, seven SPIE replies, ASR, ROR, PORTF, and the 4,799,999-iteration delay |
 | [First PA1 conversion and the TWIE address](ADCA-TWIE-STARTUP-RESULTS.md) | All 256 ADC prescaler phases and 4,096 sample codes, plus both responses to wire address 0xAE |
+| [First MCP79412 identifier byte](TWIE-EUI-READ-RESULTS.md) | Both responses to offset 0xF0 and read address 0xAF, followed by 256 possible first bytes on each of 10 timing and GPIO paths |
+| [MCP79412 identifier bytes two through four](TWIE-EUI-BYTES-2-4-RESULTS.md) | Three byte sweeps with 2,560 firmware executions each, covering both PF6 levels and five ADC polling groups |
+| [MCP79412 identifier bytes five through seven](TWIE-EUI-BYTES-5-7-RESULTS.md) | All 256 values at each offset from `0xF4` through `0xF6`, on both PF6 branches in five ADC polling groups |
+| [Identifier completion, PF7, and return to the RTC](TWIE-EUI-COMPLETION-RESULTS.md) | All 256 final-byte values on ten paths, 5,740 fresh PORTF checks, both RTC address outcomes on 16 paths, and four pending-STOP paths |
+| [RTC offset, COM, and repeated read address](TWIE-RTC-OFFSET-COM-RESULTS.md) | Both peer responses on all 16 free paths, COM on the RTC error paths, and four cold resets through the first new RTC byte or the next SPIC reply |
+| [First three data bytes of the second RTC read](TWIE-RTC-READ-BYTES-1-3-RESULTS.md) | Each byte swept independently over 256 values on 16 paths, plus four pending-STOP controls and one full reference cold start per step |
+| [RTC weekday, date, and month](TWIE-RTC-READ-BYTES-4-6-RESULTS.md) | All 256 values at each of three offsets on 16 paths, four pending-STOP controls per step, and a reference cold start after each byte |
+| [RTC year, control, and fresh PF4](TWIE-RTC-COMPLETION-RESULTS.md) | 8,192 RTC byte cases and 1,024 port input cases, through the first SPIC reply after the completed RTC read |
+| [First three SPIC replies after the second RTC read](SPIC-AFTER-RTC-RESULTS.md) | 24,576 byte cases on 32 paths, 18 standard reset runs, and six reference cold starts through MOSI `0x1D` |
 
-The ten SPIC steps add 110 pairs of full reset runs to the 496 pairs recorded through reply 26. The machine-readable snapshot also lists the 17 later verification steps, their three double reset controls, and six additional pairs of full firmware runs. It records the separate outcomes of checkpoint experiments and complete resets. [Machine-readable reset results](reset-runs.json)
+The ten SPIC steps add 110 pairs of full reset runs to the 496 pairs recorded through reply 26. The machine-readable snapshot covers 17 further verification steps through the TWIE write address and 27 subsequent steps through the RTC setup error handler, the fresh PF4 sample, and the first three post-RTC SPIC replies. Each step includes two runs of each reset control. Six additional pairs of full firmware runs reached the write address, and separate cold starts reached the stops after identifier bytes one, four, and seven. Four additional cold starts checked the PF7 sample after byte eight, the pending STOP in group 79, and the ACK and NACK outcomes at the next RTC write address. Four more cold starts reproduced the outcomes of the three RTC NACKs and the repeated read-address ACK. Six further cold starts checked the first six RTC data bytes against their individual byte sweeps. Four more cold starts checked the final RTC request, the fresh port read, and both PF4 branches at the first post-RTC SPIC reply. Six further cold starts checked the next three SPIC reply boundaries at both fresh PF4 levels. [Machine-readable reset results](reset-runs.json)
 
 ## From the first TWIE data write through SPIC reply 26
 
