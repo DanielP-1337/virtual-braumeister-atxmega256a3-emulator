@@ -67256,6 +67256,149 @@
         "post-rtc-span-4",
         "post-rtc-port-4"
       ]
+    },
+    {
+      "startUtc": "2026-11-30T15:05:05Z",
+      "endUtc": "2026-11-30T17:05:05Z",
+      "nodeTestExecutions": 3666,
+      "pythonComparisons": 24,
+      "exportTests": 6,
+      "standardResets": 36,
+      "additionalResetVectorRuns": 32,
+      "verifiedStages": [
+        {
+          "stage": "post-rtc-usart-portf-exit",
+          "nodeTests": 611,
+          "verificationSha256": "c32fe05c4444ac51501cb8b63ab28f65bce79f0a7a7465875e6b23345a2d00e8"
+        },
+        {
+          "stage": "post-rtc-usart-portf-menu",
+          "nodeTests": 611,
+          "verificationSha256": "9d5a06fa32867aaf0d7f14023f99d2ebbbb949fd79497e868e6554fc576bcab4"
+        },
+        {
+          "stage": "post-rtc-third-spic",
+          "nodeTests": 611,
+          "verificationSha256": "4c5b6858a3954d9d1370fec627ef3a65371cbbac400cd2f70f1e4f14d58f959f"
+        },
+        {
+          "stage": "post-rtc-startup-rtc-offset",
+          "nodeTests": 611,
+          "verificationSha256": "dc682e92baac2afe06d05845f1e903119a0e1b482648f943d4b6cdde2a8a9e1e"
+        },
+        {
+          "stage": "post-rtc-startup-rtc-read-address",
+          "nodeTests": 611,
+          "verificationSha256": "baf8cd5ecf0fb526681db1e5c9e66b84bbc829cf20810c5d19f0d23acfc05b68"
+        },
+        {
+          "stage": "post-rtc-usart-portf-delay",
+          "nodeTests": 611,
+          "verificationSha256": "02ac2ce9a4c71b3a2e4f5b9b372d1ab8b5dc40fd5b5cfad2be8c1bfda7455436"
+        }
+      ],
+      "awaitingStageControls": [
+        "post-rtc-usart-portf-foreground",
+        "post-rtc-usart-portf-postrecord",
+        "post-rtc-usart-portf-postmessage",
+        "post-rtc-usart-portf-finalwait",
+        "post-rtc-calendar-spic-span",
+        "post-rtc-bus-4",
+        "post-rtc-usart-wait-polls",
+        "post-rtc-usart-retry-message",
+        "post-rtc-startup-block-0100",
+        "post-rtc-startup-marker-0405",
+        "post-rtc-usart-portf-2",
+        "post-rtc-usart-portf-3",
+        "post-rtc-calendar-portf",
+        "post-rtc-span-2",
+        "post-rtc-port-2",
+        "post-rtc-bus-5",
+        "post-rtc-bus-6",
+        "post-rtc-bus-7",
+        "post-rtc-bus-8",
+        "post-rtc-bus-9",
+        "post-rtc-bus-10",
+        "post-rtc-bus-11",
+        "post-rtc-bus-12",
+        "post-rtc-bus-13",
+        "post-rtc-calendar-spic-span-2",
+        "post-rtc-calendar-portf-2",
+        "post-rtc-span-3",
+        "post-rtc-port-3",
+        "post-rtc-calendar-spic-span-3",
+        "post-rtc-calendar-portf-3",
+        "post-rtc-span-4",
+        "post-rtc-port-4",
+        "post-rtc-startup-tuning-low",
+        "post-rtc-startup-tuning-word",
+        "post-rtc-startup-flag-0a",
+        "post-rtc-startup-flag-0b",
+        "post-rtc-startup-flag-11",
+        "post-rtc-startup-mode-0d"
+      ],
+      "supplementalEvidence": [
+        {
+          "experiment": "menu-dispatch",
+          "verificationSha256": "6c836559b774942b968455af2055b3653b5b60688f2ac9b34e406b9577d5f8cd"
+        },
+        {
+          "experiment": "menu-title",
+          "verificationSha256": "d38c4d50d067a098bc116093a79608b7e7c0ec0e4b06640aafae4ac72fdd9687"
+        },
+        {
+          "experiment": "menu-display",
+          "verificationSha256": "1a44618e890e1dec007b43446fd213b25019765784b615cc65a476a317ee3708"
+        },
+        {
+          "experiment": "menu-isolated-register",
+          "verificationSha256": "a3153f0defcd59e6674bdeef3278c3614d929a7b7d23921a86fcf373c384765d"
+        },
+        {
+          "experiment": "menu-foreground",
+          "verificationSha256": "290473eabbbfe1ee1e25e09dd8a91aa149d74e0f564a2c091667bb3b450a50eb"
+        },
+        {
+          "experiment": "menu-serial-reply",
+          "verificationSha256": "05e4d0602f968cd86a470fefdeec73be2255ed6f2a831b34bd1ed193793cb331"
+        },
+        {
+          "experiment": "menu-startup-delay",
+          "verificationSha256": "e53830e72786bfc4076f2bc33b4b59ad9eabb03baea84f63ab843fd1d9275d03"
+        },
+        {
+          "experiment": "menu-startup-poll",
+          "verificationSha256": "b700c3510520dc89fc73d3ae18e387b3692db31ebbdf9211d71598287850c87b"
+        },
+        {
+          "experiment": "menu-startup-request",
+          "verificationSha256": "efdc8a0c8df73294fe6ee07941e696a05c14295620f366cc8650c06e4f7db3e8"
+        },
+        {
+          "experiment": "menu-receive-timeout",
+          "verificationSha256": "40a8144bc700582199fa118d8cccbcf4d3e94361724a028b39aa8f688915441f"
+        },
+        {
+          "experiment": "menu-startup-suffix",
+          "verificationSha256": "11c32a16d1b9107213f97a8d9309c7053d23cdd5c8b13f39387df03bc2af45cd"
+        },
+        {
+          "experiment": "menu-rtc-summary",
+          "verificationSha256": "ba33a31ed452853443a55924cee9657c2f643120e5d7521ebced253acd3e2baa"
+        },
+        {
+          "experiment": "menu-adc-summary",
+          "verificationSha256": "bc4a44921425eacd37f941b82c7dd047009bc4f0c5244294cb5bea67a308896c"
+        },
+        {
+          "experiment": "menu-forward-checkpoint",
+          "verificationSha256": "43bbd6399f6ec94d8c2af87e07d929c0755ca17f1be156d8362a9f974fa5ab83"
+        },
+        {
+          "experiment": "native-rechecks",
+          "verificationSha256": "3e1de551cf888d9e08aab8f6911c0fd52d225fa83b780fd7af6b462c5416a3cf"
+        }
+      ]
     }
   ]
 }

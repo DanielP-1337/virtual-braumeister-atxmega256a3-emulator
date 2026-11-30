@@ -73,6 +73,12 @@
 /verification/*
 !/verification/gnu-avr-probe.mjs
 
+!/verification/menu/
+/verification/menu/*
+!/verification/menu/verify-main-menu.mjs
+!/verification/menu/decode-display-writes.py
+!/verification/menu/capture-display.mjs
+
 !/verification/adca/
 /verification/adca/*
 !/verification/adca/pe2-opcodes-gnu.mjs

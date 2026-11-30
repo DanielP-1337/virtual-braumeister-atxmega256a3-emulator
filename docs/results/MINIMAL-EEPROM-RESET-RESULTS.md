@@ -65,3 +65,29 @@ On both profiles, a NACK for the write address 0xDE ended the RTC transaction wi
 Six native runs started at the reset vector. Each profile tested an unknown response, an ACK, and a NACK. The synthetic PE2 high interval began when each profile enabled sensing and lasted through 200,000 subsequent clocks. All reported stops fell inside that interval. The RTC replies on the physical board remain open.
 
 The independent discovery engine ran both ACK cases twice and each NACK case once, including the 46,741-instruction strict prefix. 611 Node regressions, four firmware comparisons, the synthetic export test, eleven historical traces, and sixteen original inputs passed. The strict, erased, and timed resets each ran twice. Six additional reset runs on the CPU with BST support reproduced all six branches, including four independent discovery trace hashes.
+
+## Opening RTC offset byte 0x00 on two sparse EEPROM profiles
+
+On both profiles, a NACK for the offset byte 0x00 ended the RTC transaction with STOP. The next external input was a reply to the first SPIC transaction at word PC `0x00FD24`. An ACK led to the repeated write of address byte 0xDF (read direction).
+
+| EEPROM marker | Clock before the response | Next stop with ACK | Next stop with NACK |
+| --- | ---: | --- | --- |
+| `0xFF` | 4,710,071 | `0x013312` at 4,713,042 | `0x00FD24` at 4,714,886 |
+| `0xAA` | 1,488,906 | `0x013312` at 1,491,877 | `0x00FD24` at 1,493,721 |
+
+Six native runs started at the reset vector. Each profile tested an unknown response, an ACK, and a NACK. The synthetic PE2 high interval began when each profile enabled sensing and lasted through 200,000 subsequent clocks. All reported stops fell inside that interval. The RTC replies on the physical board remain open.
+
+The independent discovery engine ran both ACK cases twice and each NACK case once, including the 46,741-instruction strict prefix. 611 Node regressions, four firmware comparisons, the synthetic export test, eleven historical traces, and sixteen original inputs passed. The strict, erased, and timed resets each ran twice. Six additional reset runs on the CPU with BST support reproduced all six branches, including four independent discovery trace hashes.
+
+## Opening RTC repeated read address 0xDF on two sparse EEPROM profiles
+
+On both profiles, a NACK for the repeated read address 0xDF ended the RTC transaction with STOP. The next external input was a reply to the first SPIC transaction at word PC `0x00FD24`. With an ACK, the same ADDR instruction required the first read byte. The model requests that byte before it commits the repeated START.
+
+| EEPROM marker | Clock before the response | Next stop with ACK | Next stop with NACK |
+| --- | ---: | --- | --- |
+| `0xFF` | 4,713,042 | `0x013312` at 4,713,042 | `0x00FD24` at 4,717,648 |
+| `0xAA` | 1,491,877 | `0x013312` at 1,491,877 | `0x00FD24` at 1,496,483 |
+
+Six native runs started at the reset vector. Each profile tested an unknown response, an ACK, and a NACK. The synthetic PE2 high interval began when each profile enabled sensing and lasted through 200,000 subsequent clocks. All reported stops fell inside that interval. The RTC replies on the physical board remain open.
+
+The independent discovery engine ran both ACK cases twice and each NACK case once, including the 46,741-instruction strict prefix. 611 Node regressions, four firmware comparisons, the synthetic export test, eleven historical traces, and sixteen original inputs passed. The strict, erased, and timed resets each ran twice. Six additional reset runs on the CPU with BST support reproduced all six branches, including four independent discovery trace hashes.

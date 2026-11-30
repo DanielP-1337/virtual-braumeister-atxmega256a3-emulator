@@ -1,16 +1,22 @@
 # BrewControl 1.1.27 reset results
 
+The original firmware drew the German main menu in an isolated replay from two captured startup states. Two reset runs followed the foreground through about 105 million clocks, and longer continuations reached the serial handshake. The startup report gives the exact checkpoints, the RTC memory ranges read later, and the commands to reproduce the menu image. [Main-menu startup checkpoints](MAIN-MENU-STARTUP-RESULTS.md)
+
 All 32 ADC/PF6/PF7/PF4 paths received 51 individually swept SPIC replies after the second RTC read. The next individual input is the reply to byte 3 of pass 10 on SPIC frame 246,684 at word PC `0x00FD24`, between 53,773,885 and 53,774,213 emulator clocks. ADC group 79 stops at `0x0132B2` while the identifier STOP is pending. [Post-RTC SPIC repeat verification](SPIC-AFTER-RTC-REPEAT-CONTINUATION.md)
 
 The SPIC dataflow and PORTF runs follow the 32 initial paths beyond the individual byte sweeps. The latest verified paths stopped at `0x00FD24` (`SPI_UNKNOWN_RX`, 64 paths) after 53,799,842–53,799,958 emulator clocks. Their last consumed SPIC frames were 246,949–246,952. [SPI and PORTF results](POST-RTC-SPI-AND-PORTF-RESULTS.md)
 
-Two additional reset-vector paths execute `LSR R8` and reach a new RTC transaction. The furthest verified pair of synthetic reset runs reached `0x0079C5` (`GPIO_UNRESOLVED_INPUT`) at 87,410,524 clocks on the low schedule and 87,475,036 on the high schedule. [CPU and RTC results](POST-RTC-CPU-AND-BUS-RESULTS.md)
+Two earlier reset-vector paths executed `LSR R8` and reached a new RTC transaction. The paired runs in that series reached `0x0079C5` (`GPIO_UNRESOLVED_INPUT`) at 87,410,524 clocks on the low schedule and 87,475,036 on the high schedule. [CPU and RTC results](POST-RTC-CPU-AND-BUS-RESULTS.md)
 
 Two complete resets with the fixed low GPIO profile reached the TWIE write address `0x57` at word PC `0x0132B2` after **53,702,806 emulator clocks** and **37,279,312 instructions**. An address ACK leads to an offset write of 0xF0. A NACK leads to a new write address for 0x6F. The response of the physical board is open. [ADC inputs, bus branches, and exact stop clocks](ADCA-TWIE-STARTUP-RESULTS.md)
 
 Sparse internal EEPROM inputs exercise the settings the firmware reads near the start of reset. [Executed EEPROM startup paths](SPARSE-EEPROM-STARTUP-RESULTS.md)
 
 With 327 or 194 known EEPROM bytes, the two reference profiles reach the ADC calibration read and, with explicit PE2 timing, the first RTC write address. [Minimum EEPROM inputs and RTC responses](MINIMAL-EEPROM-RESET-RESULTS.md)
+
+## November 30 two-hour run
+
+From 15:05 to 17:05 UTC, six stages passed 3,666 Node test executions, 24 Python comparisons, and six synthetic export checks. The three standard reset scenarios each ran twice per stage, for 36 standard resets and 32 additional boots from word PC zero. Eight earlier test matrices covering 1,745,420 inputs also reproduced their original results on the current CPU. The window entry records which stages passed all controls and which still have pending checks. [Verified stages and menu experiments](MAIN-MENU-STARTUP-RESULTS.md) · [Machine-readable verification record](reset-runs.json)
 
 ## November 30 six-hour run
 
