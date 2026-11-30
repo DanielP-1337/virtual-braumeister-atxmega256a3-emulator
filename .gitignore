@@ -91,6 +91,7 @@
 /verification/cpu/*
 !/verification/cpu/lds-mmio-timing.mjs
 !/verification/cpu/sub-gnu.mjs
+!/verification/cpu/lsr-gnu.mjs
 
 !/verification/inc-cp/
 /verification/inc-cp/*

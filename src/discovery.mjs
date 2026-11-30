@@ -1,5 +1,5 @@
 // Application-independent diagnostic runner. Does not change PC or install peripherals.
-import { decodeWordImmediateOperands, ExecutionFault } from './xmega.mjs';
+import { decodeRightShiftMnemonic, decodeWordImmediateOperands, postIncrementLoadPair, ExecutionFault } from './xmega.mjs';
 
 const registerMnemonics = new Map([[0x0800, 'SBC'], [0x0c00, 'ADD'], [0x1800, 'SUB'], [0x1c00, 'ADC'], [0x2000, 'AND'], [0x2800, 'OR'], [0x2c00, 'MOV']]);
 
@@ -18,9 +18,8 @@ export function decodeAt(cpu, pc = cpu.pc) {
       addressByte: cpu.pair(30) + (extended ? cpu.rampz * 65536 : 0),
     } };
   }
-  if ((op & 0xfe0d) === 0x9405) {
-    return { ...base, mnemonic: (op & 2) ? 'ROR' : 'ASR', operands: { register: d } };
-  }
+  const rightShift = decodeRightShiftMnemonic(op);
+  if (rightShift) return { ...base, mnemonic: rightShift, operands: { register: d } };
   if ((op & 0xfc00) === 0x9c00) {
     return { ...base, mnemonic: 'MUL', operands: { leftRegister: d, rightRegister: rr } };
   }
@@ -59,8 +58,9 @@ export function decodeAt(cpu, pc = cpu.pc) {
   if ((op & 0xfe0f) === 0x900c) {
     return { ...base, mnemonic: 'LD', operands: { register: d, pointer: 'X', postIncrement: false, addressByte: cpu.pair(26) } };
   }
-  if ((op & 0xfe0f) === 0x9001 || (op & 0xfe0f) === 0x900d) {
-    const pointer = (op & 0x0f) === 0x0d ? 'X' : 'Z';
+  const loadPair = postIncrementLoadPair(op);
+  if (loadPair !== null) {
+    const pointer = 'XYZ'[(loadPair - 26) / 2];
     return { ...base, mnemonic: 'LD', operands: { register: d, pointer, postIncrement: true } };
   }
   if ((op & 0xfe0f) === 0x920c || (op & 0xfe0f) === 0x920d || (op & 0xfe0f) === 0x9201) {

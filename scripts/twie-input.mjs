@@ -39,6 +39,21 @@ function byteList(spec, option) {
   return spec.split(',').map(byte => hexByte(byte, format));
 }
 
+function nextRtcPlan(spec, previousBytes) {
+  if (spec === undefined) return undefined;
+  const option = '--synthetic-twie-next-rtc';
+  const fields = typeof spec === 'string' ? spec.split(',') : [];
+  if (!fields.length || fields.length > 11 || previousBytes.length < 8) {
+    throw new Error(option + ' requires the eight preceding RTC bytes and accepts three ACK/NACK phases followed by up to eight bytes');
+  }
+  const acks = fields.slice(0, 3).map(field => ackValue(field, option));
+  const nackAt = acks.indexOf(false);
+  if (nackAt !== -1 && nackAt !== fields.length - 1) throw new Error(option + ' ends at its first NACK');
+  const readBytes = fields.slice(3).map(field => hexByte(field, option + ' data bytes in 0xNN format'));
+  return { addressByte: 0xde, ack: acks[0], ...(acks.length > 1 && { offset: 0, offsetAck: acks[1] }),
+    ...(acks.length > 2 && { readAddressByte: 0xdf, readAddressAck: acks[2] }), ...(readBytes.length > 0 && { readBytes }) };
+}
+
 // Up to this point the last received byte has no committed master ACK.
 function matchesReadPrefix(transfer, readAddress, bytes, count) {
   if (transfer.length !== 4 + 2 * count) return false;
@@ -78,14 +93,22 @@ function matchesCompletedRead(transfer, address, offset, bytes) {
     nack.action === 'master-ack' && nack.address === address && nack.ack === false && transfer.at(-1).action === 'stop';
 }
 
-function rtcAfterIdentifierResponse(plan, request, history, openingBytes, identifier) {
+function rtcAfterIdentifierResponse(plan, nextRtc, request, history, openingBytes, identifier) {
   const rtc = 0x6f;
   const endRtc = history.findIndex(event => event.action === 'stop');
   const endIdentifier = history.findIndex((event, index) => index > endRtc && event.action === 'stop');
   if (endRtc < 0 || endIdentifier < 0 ||
       !matchesCompletedRead(history.slice(0, endRtc + 1), rtc, 0, openingBytes) ||
       !matchesCompletedRead(history.slice(endRtc + 1, endIdentifier + 1), 0x57, 0xf0, identifier)) return undefined;
-  const transfer = history.slice(endIdentifier + 1);
+  let transfer = history.slice(endIdentifier + 1);
+  if (nextRtc) {
+    const end = transfer.findIndex(event => event.action === 'stop');
+    if (end >= 0) {
+      if (!matchesCompletedRead(transfer.slice(0, end + 1), rtc, 0, plan.readBytes.slice(0, 8))) return undefined;
+      transfer = transfer.slice(end + 1);
+      plan = nextRtc;
+    }
+  }
   if (!transfer.length && request.action === 'address' && request.read === false && request.repeated === false) return plan.ack;
   if (!plan.ack || transfer[0]?.action !== 'start' || !acknowledgedWriteAddress(transfer[1], rtc)) return undefined;
   if (transfer.length === 2 && request.action === 'write' && request.index === 0 && request.value === 0) return plan.offsetAck;
@@ -125,7 +148,7 @@ function euiResponse(plan, request, history) {
 }
 
 export function twieAddressAck(spec, firstDataSpec, { repeatedReadAck, firstReadByte, secondReadByte, thirdReadByte, additionalReadBytes,
-  euiRead, euiNextBytes, afterEuiRtcAddress, afterEuiRtcOffset, afterEuiRtcReadAddress, afterEuiRtcReadBytes } = {}) {
+  euiRead, euiNextBytes, afterEuiRtcAddress, afterEuiRtcOffset, afterEuiRtcReadAddress, afterEuiRtcReadBytes, nextRtc } = {}) {
   const addressByte = hexByte(spec, '--synthetic-twie-address-ack as one hex address byte including the direction bit');
   const data = hexByte(firstDataSpec, '--synthetic-twie-first-data-ack as one hex data byte');
   const readAddress = hexByte(repeatedReadAck, '--synthetic-twie-read-address-ack as one hex address byte');
@@ -159,6 +182,7 @@ export function twieAddressAck(spec, firstDataSpec, { repeatedReadAck, firstRead
     rtcAfterEui = { addressByte: 0xde, ack: rtcAck, ...(offsetAck !== undefined && { offset: 0, offsetAck }),
       ...(readAddressAck !== undefined && { readAddressByte: 0xdf, readAddressAck }), ...(rtcBytes.length > 0 && { readBytes: rtcBytes }) };
   }
+  const subsequentRtc = nextRtcPlan(nextRtc, rtcBytes);
   if (addressByte === undefined) return null;
   const firstWrite = data === undefined ? null : { index: 0, value: data, ack: true };
   const repeatedRead = readAddress === undefined ? null : { addressByte: readAddress, ack: true,
@@ -168,11 +192,12 @@ export function twieAddressAck(spec, firstDataSpec, { repeatedReadAck, firstRead
   const identifier = rtcAfterEui && [eui.firstByte, ...eui.additionalBytes];
   return {
     report: { provenance: 'synthetic', peripheral: 'TWIE', phase: 'initial-address', addressByte, address, read, ack: true,
-      ...(firstWrite && { firstWrite }), ...(repeatedRead && { repeatedRead }), ...(eui && { euiRead: eui }), ...(rtcAfterEui && { rtcAfterEui }) },
+      ...(firstWrite && { firstWrite }), ...(repeatedRead && { repeatedRead }), ...(eui && { euiRead: eui }), ...(rtcAfterEui && { rtcAfterEui }),
+      ...(subsequentRtc && { nextRtc: subsequentRtc }) },
     respond(request, history) {
       if (eui && request.address === eui.address && Array.isArray(history)) return euiResponse(eui, request, history);
       if (rtcAfterEui && request.address === address && Array.isArray(history)) {
-        const response = rtcAfterIdentifierResponse(rtcAfterEui, request, history, readBytes.slice(0, 8), identifier);
+        const response = rtcAfterIdentifierResponse(rtcAfterEui, subsequentRtc, request, history, readBytes.slice(0, 8), identifier);
         if (response !== undefined) return response;
       }
       const committedBusEvents = Array.isArray(history) ? history.length : history;

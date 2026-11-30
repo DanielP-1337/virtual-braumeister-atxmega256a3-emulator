@@ -19,6 +19,19 @@ export function decodeWordImmediateOperands(opcode) {
   };
 }
 export { decodeWordImmediateOperands as decodeSbiwOperands };
+const rightShiftMnemonics = [null, 'ASR', 'LSR', 'ROR'];
+export function decodeRightShiftMnemonic(opcode) {
+  return (opcode & 0xfe0c) === 0x9404 ? rightShiftMnemonics[opcode & 3] : null;
+}
+// Post-increment LD uses distinct low nibbles for X, Y, and Z.
+export function postIncrementLoadPair(opcode) {
+  switch (opcode & 0xfe0f) {
+    case 0x900d: return 26;
+    case 0x9009: return 28;
+    case 0x9001: return 30;
+    default: return null;
+  }
+}
 export class XmegaCPU {
   constructor(image, { sramFill = 0xa5, eeprom = null } = {}) {
     this.bus = new MemoryBus(image, this, { sramFill, eeprom });
@@ -94,6 +107,8 @@ export class XmegaCPU {
       const op = this.word(this.pc); this.currentOpcode = op;
       const d = (op >>> 4) & 31, rr = (op & 15) | ((op >>> 5) & 16);
       const imm = (op & 15) | ((op >>> 4) & 240);
+      const rightShift = decodeRightShiftMnemonic(op);
+      const loadPair = postIncrementLoadPair(op);
       let next = this.pc + 1, cycles = 1, name, skip;
       if (op === 0) name = 'NOP';
       else if (op === 0x9478 || op === 0x94f8) {
@@ -194,12 +209,13 @@ export class XmegaCPU {
           (negative !== overflow ? 0x10 : 0) | (overflow ? 8 : 0) |
           (negative ? 4 : 0) | (result === 0 ? 2 : 0) | (sum > 0xff ? 1 : 0);
       }
-      else if ((op & 0xfe0d) === 0x9405) {
-        const rotateThroughCarry = (op & 2) !== 0;
-        name = rotateThroughCarry ? 'ROR' : 'ASR';
+      else if (rightShift) {
+        name = rightShift;
         this.checkPcTarget(next);
         const value = this.r[d];
-        const highBit = rotateThroughCarry ? (this.sreg & 1) << 7 : value & 0x80;
+        let highBit = 0;
+        if (rightShift === 'ASR') highBit = value & 0x80;
+        else if (rightShift === 'ROR') highBit = (this.sreg & 1) << 7;
         const result = highBit | (value >>> 1);
         const carry = value & 1;
         const negative = result >>> 7;
@@ -316,12 +332,11 @@ export class XmegaCPU {
         const address = this.pair(pair);
         cycles += this.write(address, this.r[d], this.cycles + cycles);
         if (postIncrement) this.setPair(pair, (address + 1) & 0xffff);
-      } else if ((op & 0xfe0f) === 0x900c || (op & 0xfe0f) === 0x900d || (op & 0xfe0f) === 0x9001) {
+      } else if ((op & 0xfe0f) === 0x900c || loadPair !== null) {
         name = 'LD';
-        const pair = (op & 0x0f) === 1 ? 30 : 26;
-        const postIncrement = Boolean(op & 1);
+        const pair = loadPair ?? 26, postIncrement = loadPair !== null;
         if (postIncrement && (d === pair || d === pair + 1)) {
-          const pointer = pair === 26 ? 'X' : 'Z';
+          const pointer = 'XYZ'[(pair - 26) / 2];
           this.fault('Undefined LD Rd,' + pointer + '+ with destination overlapping ' + pointer, { classification: 'UNDEFINED_OPERANDS' });
         }
         this.checkPcTarget(next);

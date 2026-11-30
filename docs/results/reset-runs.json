@@ -19054,6 +19054,195 @@
           "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
           "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
         }
+      },
+      {
+        "stage": "spic-after-rtc-byte-49",
+        "name": "Post-RTC SPIC reply 49 after transmitting 0x02",
+        "report": "SPIC-AFTER-RTC-REPEAT-CONTINUATION.md",
+        "checks": {
+          "passed": 584,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "spic-after-rtc-byte-50",
+        "name": "Post-RTC SPIC reply 50 after transmitting 0x02",
+        "report": "SPIC-AFTER-RTC-REPEAT-CONTINUATION.md",
+        "checks": {
+          "passed": 584,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "spic-after-rtc-byte-51",
+        "name": "Post-RTC SPIC reply 51 after transmitting 0x02",
+        "report": "SPIC-AFTER-RTC-REPEAT-CONTINUATION.md",
+        "checks": {
+          "passed": 584,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-span-1",
+        "name": "Independent SPIC replies before peripheral input 1 after the second RTC read",
+        "report": "POST-RTC-SPI-AND-PORTF-RESULTS.md",
+        "checks": {
+          "passed": 591,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-port-1",
+        "name": "PORTF input 1 after the second RTC read",
+        "report": "POST-RTC-SPI-AND-PORTF-RESULTS.md",
+        "checks": {
+          "passed": 591,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-lsr",
+        "name": "LSR R8 at word PC 0x00867B",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 587,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-bus-1",
+        "name": "RTC address acknowledgment at 0x0132B2",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 598,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-ld-y-plus",
+        "name": "LD R18,Y+ at word PC 0x00FFB9",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 591,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-dre",
+        "name": "USARTF0 data-register-empty interrupt at word vector 0x00F0",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 593,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
       }
     ],
     "pairedFirmwareRuns": [
@@ -59422,6 +59611,2084 @@
           "evidenceSha256": "88c8750d3c999a3fb48f9e7f6ed05e341c1fb148bce23c94c6f19ec704254380"
         }
       ]
+    },
+    "spicAfterRtcRepeatContinuation": {
+      "precedingStage": "spic-after-rtc-byte-48",
+      "firstFrame": 246681,
+      "lastFrame": 246683,
+      "nextFrame": 246684,
+      "wordPc": "0x00FD24",
+      "dataAddress": "0x08C3",
+      "inputProfile": "Same paired-calibration, PE2-high synthetic profile as post-RTC reply 48. Each new byte is swept independently with earlier reference replies fixed.",
+      "activeAdcPhases": [
+        0,
+        11,
+        87,
+        131
+      ],
+      "heldAdcPhase": 79,
+      "counts": {
+        "byteCases": 24576,
+        "standardResets": 18,
+        "coldStarts": 6,
+        "freshComparisons": 288,
+        "heldControls": 12
+      },
+      "stages": [
+        {
+          "stage": "spic-after-rtc-byte-49",
+          "postRtcReply": 49,
+          "oneBasedFrame": 246681,
+          "mosi": "0x02",
+          "referenceReply": "0xA4",
+          "storeAddress": "0x4872",
+          "mosiSramAddress": "0x476D",
+          "nextMosiSramAddress": "0x476B",
+          "pass": 9,
+          "byteInPass": 3,
+          "counterBefore": "0x0135",
+          "counterAfter": "0x0134",
+          "earliestStopClock": 53773697,
+          "latestStopClock": 53774025,
+          "elapsedClocks": 100,
+          "retiredInstructions": 62,
+          "cases": 8192,
+          "heldControls": 4,
+          "freshComparisons": 96,
+          "evidenceSha256": "d7e86eb61b61a2bfd32bcfa6b21c2e4ebf4733178091ac35d4648dd68b6ac80f",
+          "previousEvidenceSha256": "e6e848fbbd411c52896e700746f9c65c24a45c76afca523609c40f5efe1b19ab",
+          "resetEvidenceSha256": "e4d2567dab3711081ff9f5ff7f6049d06b1f8336344f75afe2acc960cfbfc9b2",
+          "tapSha256": "7ab0c9bb75b4f18c1e08245600b165083af5b0847e9e9f80b1007905a711a521",
+          "coldResets": [
+            {
+              "freshPf4": "low",
+              "evidenceSha256": "2d2113e6c36b5bf8fd6b84f7ef2c696066824ca84ef05f1facaa3de3ea964a9e",
+              "cycles": 53773795,
+              "instructions": 37326248,
+              "traceSuffixSha256": "41ccddbe3b2d07e82c2750cd683e524eeedf54d2ffe7660c7802520fe52d0f35",
+              "sramSha256": "45647a683ce44cac7a24ac2d0a023e97728e055caafd698dc3ad5d2dd83f2dbf",
+              "receiveBuffer": [
+                "0x4C",
+                "0xE7",
+                "0xA4",
+                "0x2C"
+              ]
+            },
+            {
+              "freshPf4": "high",
+              "evidenceSha256": "b9f73c97629c7df14cb45ad20e26ee3ba3100d9ab8648b56132cdc04580dee68",
+              "cycles": 53773833,
+              "instructions": 37326272,
+              "traceSuffixSha256": "06053d380232c838bc83911f79203679b47136a391dfe6b95fae97c13a1fc558",
+              "sramSha256": "7c04675831b51625b1609295b45e49e674b134e8faea5e055e70ca8260dc735c",
+              "receiveBuffer": [
+                "0x4C",
+                "0xE7",
+                "0xA4",
+                "0x2C"
+              ]
+            }
+          ],
+          "paths": [
+            {
+              "phase": 0,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773695,
+              "cycles": 53773795,
+              "instructions": 37326248,
+              "storeClock": 53773700,
+              "nextTxClock": 53773761,
+              "controlSha256": "91c2abff76b7d075cb74ddd331ec437997f95a9440b256be2623307fb10df932",
+              "maskedSramSha256": "7688a9abf1c8fd8203695429f28eb8abb629d3ea2682deb0034735ea561fbd6c"
+            },
+            {
+              "phase": 0,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773733,
+              "cycles": 53773833,
+              "instructions": 37326272,
+              "storeClock": 53773738,
+              "nextTxClock": 53773799,
+              "controlSha256": "70786a06c8bfacd5d1730e0cbf2f20719025a5992be6748007dc7b145b2c0e75",
+              "maskedSramSha256": "661aa3aade3d22c1fec5abdc0b9f1eb451de7c316fca2be4b7e6526c9af31981"
+            },
+            {
+              "phase": 0,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773733,
+              "cycles": 53773833,
+              "instructions": 37326272,
+              "storeClock": 53773738,
+              "nextTxClock": 53773799,
+              "controlSha256": "f100242a170b5c2bd4b13568aba7e255a6950ecac28682a314cd6b0eb6ae189a",
+              "maskedSramSha256": "3c02118fe7656b63285263ecd3e240e5b2fd3fce39fe741327e9e8c5000d5ea9"
+            },
+            {
+              "phase": 0,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773771,
+              "cycles": 53773871,
+              "instructions": 37326296,
+              "storeClock": 53773776,
+              "nextTxClock": 53773837,
+              "controlSha256": "3e0f12714fbb921aecb78b1dfa4459ef484d782532ede652e69e6ff983f0746f",
+              "maskedSramSha256": "2b49f36851c8800b9a22f75255a96a15b5b9d5d631360ad32c43105235bcf466"
+            },
+            {
+              "phase": 0,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773733,
+              "cycles": 53773833,
+              "instructions": 37326272,
+              "storeClock": 53773738,
+              "nextTxClock": 53773799,
+              "controlSha256": "f100242a170b5c2bd4b13568aba7e255a6950ecac28682a314cd6b0eb6ae189a",
+              "maskedSramSha256": "840a5c3bfcd688c4205581ef6d5e68d6f77531e72ea3124840f9cb2460328ce5"
+            },
+            {
+              "phase": 0,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773771,
+              "cycles": 53773871,
+              "instructions": 37326296,
+              "storeClock": 53773776,
+              "nextTxClock": 53773837,
+              "controlSha256": "3e0f12714fbb921aecb78b1dfa4459ef484d782532ede652e69e6ff983f0746f",
+              "maskedSramSha256": "ade395e6d337768f9c77e5d9ef65be1c3ce4d58eb04a239ad07df88188a7a3bf"
+            },
+            {
+              "phase": 0,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773771,
+              "cycles": 53773871,
+              "instructions": 37326296,
+              "storeClock": 53773776,
+              "nextTxClock": 53773837,
+              "controlSha256": "356e945cbb393cfbb02a015fe2d9c0e526e57393d6576dcf3edb8245ba0a85d3",
+              "maskedSramSha256": "cb5372ca585c28b465cf80e9a088008f7dfd8baa39d132b8377ae0864ea1e819"
+            },
+            {
+              "phase": 0,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773809,
+              "cycles": 53773909,
+              "instructions": 37326320,
+              "storeClock": 53773814,
+              "nextTxClock": 53773875,
+              "controlSha256": "d09c277b9166b87c3905fc2381c97ef4b15dd91ed462ec2f0f0fca6912765353",
+              "maskedSramSha256": "53e4d053df0fb62f9b797f5b6d4bdae8e2b32d901e03cdc2e3de2380887507de"
+            },
+            {
+              "phase": 11,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773763,
+              "cycles": 53773863,
+              "instructions": 37326295,
+              "storeClock": 53773768,
+              "nextTxClock": 53773829,
+              "controlSha256": "b69e692e944950aebdf157b653709708b806f21880d22f952d16b2bbc0a2596f",
+              "maskedSramSha256": "7688a9abf1c8fd8203695429f28eb8abb629d3ea2682deb0034735ea561fbd6c"
+            },
+            {
+              "phase": 11,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773801,
+              "cycles": 53773901,
+              "instructions": 37326319,
+              "storeClock": 53773806,
+              "nextTxClock": 53773867,
+              "controlSha256": "b4c65cbf37e605730fb0f8b54612f1131cc7a98bfbb9aa0c8fc86038e341e6ee",
+              "maskedSramSha256": "661aa3aade3d22c1fec5abdc0b9f1eb451de7c316fca2be4b7e6526c9af31981"
+            },
+            {
+              "phase": 11,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773801,
+              "cycles": 53773901,
+              "instructions": 37326319,
+              "storeClock": 53773806,
+              "nextTxClock": 53773867,
+              "controlSha256": "961169a763d7c1c69ab068eba0fdaf2757fb58ae25761c032dfcf46608d62a76",
+              "maskedSramSha256": "3c02118fe7656b63285263ecd3e240e5b2fd3fce39fe741327e9e8c5000d5ea9"
+            },
+            {
+              "phase": 11,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773839,
+              "cycles": 53773939,
+              "instructions": 37326343,
+              "storeClock": 53773844,
+              "nextTxClock": 53773905,
+              "controlSha256": "f39c8b0339c7918c77a89e8cd4ff84024568d6ca56d09ee934492dc1fc615923",
+              "maskedSramSha256": "2b49f36851c8800b9a22f75255a96a15b5b9d5d631360ad32c43105235bcf466"
+            },
+            {
+              "phase": 11,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773801,
+              "cycles": 53773901,
+              "instructions": 37326319,
+              "storeClock": 53773806,
+              "nextTxClock": 53773867,
+              "controlSha256": "961169a763d7c1c69ab068eba0fdaf2757fb58ae25761c032dfcf46608d62a76",
+              "maskedSramSha256": "840a5c3bfcd688c4205581ef6d5e68d6f77531e72ea3124840f9cb2460328ce5"
+            },
+            {
+              "phase": 11,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773839,
+              "cycles": 53773939,
+              "instructions": 37326343,
+              "storeClock": 53773844,
+              "nextTxClock": 53773905,
+              "controlSha256": "f39c8b0339c7918c77a89e8cd4ff84024568d6ca56d09ee934492dc1fc615923",
+              "maskedSramSha256": "ade395e6d337768f9c77e5d9ef65be1c3ce4d58eb04a239ad07df88188a7a3bf"
+            },
+            {
+              "phase": 11,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773839,
+              "cycles": 53773939,
+              "instructions": 37326343,
+              "storeClock": 53773844,
+              "nextTxClock": 53773905,
+              "controlSha256": "93b62904ec5245c1c70b216073f1aa4399946227d5d6c5ce859c04962b94eecc",
+              "maskedSramSha256": "cb5372ca585c28b465cf80e9a088008f7dfd8baa39d132b8377ae0864ea1e819"
+            },
+            {
+              "phase": 11,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773877,
+              "cycles": 53773977,
+              "instructions": 37326367,
+              "storeClock": 53773882,
+              "nextTxClock": 53773943,
+              "controlSha256": "ac72963a884b22d75392bf8e132090ab11dd2a5037eba447db3f7058126579ab",
+              "maskedSramSha256": "53e4d053df0fb62f9b797f5b6d4bdae8e2b32d901e03cdc2e3de2380887507de"
+            },
+            {
+              "phase": 87,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773887,
+              "cycles": 53773987,
+              "instructions": 37326373,
+              "storeClock": 53773892,
+              "nextTxClock": 53773953,
+              "controlSha256": "2f79a32cfc21794538b7e6b383700f24424d72b98cffb80dffeb5b0e8e468b67",
+              "maskedSramSha256": "7688a9abf1c8fd8203695429f28eb8abb629d3ea2682deb0034735ea561fbd6c"
+            },
+            {
+              "phase": 87,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773925,
+              "cycles": 53774025,
+              "instructions": 37326397,
+              "storeClock": 53773930,
+              "nextTxClock": 53773991,
+              "controlSha256": "1cf4fe989d7ddbd0748354a8942c4021da1e46039e1f2ab4205d28908371537a",
+              "maskedSramSha256": "661aa3aade3d22c1fec5abdc0b9f1eb451de7c316fca2be4b7e6526c9af31981"
+            },
+            {
+              "phase": 87,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773597,
+              "cycles": 53773697,
+              "instructions": 37326178,
+              "storeClock": 53773602,
+              "nextTxClock": 53773663,
+              "controlSha256": "6e8dff1e24702f8746d6336f188ce8a329f88cba4bd252ffa12edb91a3f3071d",
+              "maskedSramSha256": "3c02118fe7656b63285263ecd3e240e5b2fd3fce39fe741327e9e8c5000d5ea9"
+            },
+            {
+              "phase": 87,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773635,
+              "cycles": 53773735,
+              "instructions": 37326202,
+              "storeClock": 53773640,
+              "nextTxClock": 53773701,
+              "controlSha256": "759e3b2991f16990088339a93802d59276f2e382d9154082c937b7ae89255b2f",
+              "maskedSramSha256": "2b49f36851c8800b9a22f75255a96a15b5b9d5d631360ad32c43105235bcf466"
+            },
+            {
+              "phase": 87,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773597,
+              "cycles": 53773697,
+              "instructions": 37326178,
+              "storeClock": 53773602,
+              "nextTxClock": 53773663,
+              "controlSha256": "6e8dff1e24702f8746d6336f188ce8a329f88cba4bd252ffa12edb91a3f3071d",
+              "maskedSramSha256": "840a5c3bfcd688c4205581ef6d5e68d6f77531e72ea3124840f9cb2460328ce5"
+            },
+            {
+              "phase": 87,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773635,
+              "cycles": 53773735,
+              "instructions": 37326202,
+              "storeClock": 53773640,
+              "nextTxClock": 53773701,
+              "controlSha256": "759e3b2991f16990088339a93802d59276f2e382d9154082c937b7ae89255b2f",
+              "maskedSramSha256": "ade395e6d337768f9c77e5d9ef65be1c3ce4d58eb04a239ad07df88188a7a3bf"
+            },
+            {
+              "phase": 87,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773635,
+              "cycles": 53773735,
+              "instructions": 37326202,
+              "storeClock": 53773640,
+              "nextTxClock": 53773701,
+              "controlSha256": "cee1b4fd0749fe486379d68faaf68ff94dc63c9073cb395aff7bc214c19bc129",
+              "maskedSramSha256": "cb5372ca585c28b465cf80e9a088008f7dfd8baa39d132b8377ae0864ea1e819"
+            },
+            {
+              "phase": 87,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773673,
+              "cycles": 53773773,
+              "instructions": 37326226,
+              "storeClock": 53773678,
+              "nextTxClock": 53773739,
+              "controlSha256": "3244157169c66a88b3891fedb0ba02902667d38f90845a6cf42c7856c85ef5ac",
+              "maskedSramSha256": "53e4d053df0fb62f9b797f5b6d4bdae8e2b32d901e03cdc2e3de2380887507de"
+            },
+            {
+              "phase": 131,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773627,
+              "cycles": 53773727,
+              "instructions": 37326201,
+              "storeClock": 53773632,
+              "nextTxClock": 53773693,
+              "controlSha256": "b9332e2189ba8bec782aefbaffdd4d5b5947053b3a968ecf1311c1a7251a1219",
+              "maskedSramSha256": "7688a9abf1c8fd8203695429f28eb8abb629d3ea2682deb0034735ea561fbd6c"
+            },
+            {
+              "phase": 131,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773665,
+              "cycles": 53773765,
+              "instructions": 37326225,
+              "storeClock": 53773670,
+              "nextTxClock": 53773731,
+              "controlSha256": "433e63e8a7ccecfc8d0dd817181628a11a7c6ede3b92d00293d9c451b7eba22e",
+              "maskedSramSha256": "661aa3aade3d22c1fec5abdc0b9f1eb451de7c316fca2be4b7e6526c9af31981"
+            },
+            {
+              "phase": 131,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773665,
+              "cycles": 53773765,
+              "instructions": 37326225,
+              "storeClock": 53773670,
+              "nextTxClock": 53773731,
+              "controlSha256": "e60d91012b550d37e58757c69bb6951fc24f9ad30b69f5082dff4489d498f309",
+              "maskedSramSha256": "3c02118fe7656b63285263ecd3e240e5b2fd3fce39fe741327e9e8c5000d5ea9"
+            },
+            {
+              "phase": 131,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773703,
+              "cycles": 53773803,
+              "instructions": 37326249,
+              "storeClock": 53773708,
+              "nextTxClock": 53773769,
+              "controlSha256": "f32afc04cad4bfc44d07c6c9ab5acf8f422b77b04eadc4ea332137bab4c14a44",
+              "maskedSramSha256": "2b49f36851c8800b9a22f75255a96a15b5b9d5d631360ad32c43105235bcf466"
+            },
+            {
+              "phase": 131,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773665,
+              "cycles": 53773765,
+              "instructions": 37326225,
+              "storeClock": 53773670,
+              "nextTxClock": 53773731,
+              "controlSha256": "e60d91012b550d37e58757c69bb6951fc24f9ad30b69f5082dff4489d498f309",
+              "maskedSramSha256": "840a5c3bfcd688c4205581ef6d5e68d6f77531e72ea3124840f9cb2460328ce5"
+            },
+            {
+              "phase": 131,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773703,
+              "cycles": 53773803,
+              "instructions": 37326249,
+              "storeClock": 53773708,
+              "nextTxClock": 53773769,
+              "controlSha256": "f32afc04cad4bfc44d07c6c9ab5acf8f422b77b04eadc4ea332137bab4c14a44",
+              "maskedSramSha256": "ade395e6d337768f9c77e5d9ef65be1c3ce4d58eb04a239ad07df88188a7a3bf"
+            },
+            {
+              "phase": 131,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773703,
+              "cycles": 53773803,
+              "instructions": 37326249,
+              "storeClock": 53773708,
+              "nextTxClock": 53773769,
+              "controlSha256": "564733b6de6105c7a6dbb7ac5cccdefddc2c33f8bca7bf6da5587e0df7dbaf2c",
+              "maskedSramSha256": "cb5372ca585c28b465cf80e9a088008f7dfd8baa39d132b8377ae0864ea1e819"
+            },
+            {
+              "phase": 131,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773741,
+              "cycles": 53773841,
+              "instructions": 37326273,
+              "storeClock": 53773746,
+              "nextTxClock": 53773807,
+              "controlSha256": "280aecc6c25c7680c035d19aca25b8f7a93781cbfbe880083097f091c99bdb04",
+              "maskedSramSha256": "53e4d053df0fb62f9b797f5b6d4bdae8e2b32d901e03cdc2e3de2380887507de"
+            }
+          ]
+        },
+        {
+          "stage": "spic-after-rtc-byte-50",
+          "postRtcReply": 50,
+          "oneBasedFrame": 246682,
+          "mosi": "0x02",
+          "referenceReply": "0xED",
+          "storeAddress": "0x4870",
+          "mosiSramAddress": "0x476B",
+          "nextMosiSramAddress": "0x476C",
+          "pass": 10,
+          "byteInPass": 1,
+          "counterBefore": "0x0134",
+          "counterAfter": "0x0134",
+          "earliestStopClock": 53773784,
+          "latestStopClock": 53774112,
+          "elapsedClocks": 87,
+          "retiredInstructions": 54,
+          "cases": 8192,
+          "heldControls": 4,
+          "freshComparisons": 96,
+          "evidenceSha256": "36a2798f83fad44915268d3afa7dcf94b1e6c64e439dbffe3f7c9d6665d2171f",
+          "previousEvidenceSha256": "d7e86eb61b61a2bfd32bcfa6b21c2e4ebf4733178091ac35d4648dd68b6ac80f",
+          "resetEvidenceSha256": "72befb67ba9f3f18af2459b705c68e77364a95cd1a7cce2d3f861777cd28da0b",
+          "tapSha256": "9d52560522b0417d97eefffc39921a32d0397ad12600ec8b7ab46ad6a3fc5eb1",
+          "coldResets": [
+            {
+              "freshPf4": "low",
+              "evidenceSha256": "0cf73dda414b84a9e33d241864ecfe20331c2ee5bc8e49522b1203af5e4f694e",
+              "cycles": 53773882,
+              "instructions": 37326302,
+              "traceSuffixSha256": "1fe582e8c6e4ac3ec0aae9410f3fbeb9af0ae8917dac0e5e6e90b3eae8297822",
+              "sramSha256": "974d4a3fe9a98c6219648b8e7a6a62114a15c82c4a9a4aa35ec21b10e218d669",
+              "receiveBuffer": [
+                "0xED",
+                "0xE7",
+                "0xA4",
+                "0x2C"
+              ]
+            },
+            {
+              "freshPf4": "high",
+              "evidenceSha256": "ed3a02a60a98601941bccbaf5b265df1a2a80939d98d91d36f55e636a2a3f348",
+              "cycles": 53773920,
+              "instructions": 37326326,
+              "traceSuffixSha256": "3ed53d9efb889a1c578d1c3e25d88095ea75adb53c2725374d8d102c084e8493",
+              "sramSha256": "fab425c393fe18079d882c1bd4bef0e1e1c950c4726ede31c4030b6b55858dc7",
+              "receiveBuffer": [
+                "0xED",
+                "0xE7",
+                "0xA4",
+                "0x2C"
+              ]
+            }
+          ],
+          "paths": [
+            {
+              "phase": 0,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773795,
+              "cycles": 53773882,
+              "instructions": 37326302,
+              "storeClock": 53773800,
+              "nextTxClock": 53773848,
+              "controlSha256": "ae52f78523acc40df80d734fe8253c76356bd6784e67945b65375d034856b6c4",
+              "maskedSramSha256": "041d45c204eaf5baadeb3f379d0f52c0110f2c1cd7d5ed0b2d3e6183067c7407"
+            },
+            {
+              "phase": 0,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773833,
+              "cycles": 53773920,
+              "instructions": 37326326,
+              "storeClock": 53773838,
+              "nextTxClock": 53773886,
+              "controlSha256": "15e1902920d4c7da9594c535d899365fe813584c81e3c31b28b6feb9e4ba821b",
+              "maskedSramSha256": "6b2525232d9dca76dfb61badc50510a4f1d49298e8da670234358329231b23ac"
+            },
+            {
+              "phase": 0,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773833,
+              "cycles": 53773920,
+              "instructions": 37326326,
+              "storeClock": 53773838,
+              "nextTxClock": 53773886,
+              "controlSha256": "51c2d1e374b02d6d3ac90867b0e6afe76e9c6fccd7922993d65253622112aeac",
+              "maskedSramSha256": "8b92dc6e65956e65d89cdc66a73fa774cc3416469d2ba01e7b345f0df965e560"
+            },
+            {
+              "phase": 0,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773871,
+              "cycles": 53773958,
+              "instructions": 37326350,
+              "storeClock": 53773876,
+              "nextTxClock": 53773924,
+              "controlSha256": "227b6cdfd9bdac523fbab1bbad1c66cf1348dce14529df5a8cd41121abf5c323",
+              "maskedSramSha256": "6a6f6e8dc426859d3e880b0a896aa809f2a5529a678610669cbf45af3b6c608d"
+            },
+            {
+              "phase": 0,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773833,
+              "cycles": 53773920,
+              "instructions": 37326326,
+              "storeClock": 53773838,
+              "nextTxClock": 53773886,
+              "controlSha256": "51c2d1e374b02d6d3ac90867b0e6afe76e9c6fccd7922993d65253622112aeac",
+              "maskedSramSha256": "53a41fd1c1e49d75f471fabf742368c3e8c44cb660d8981385d02c66a2f6b4dd"
+            },
+            {
+              "phase": 0,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773871,
+              "cycles": 53773958,
+              "instructions": 37326350,
+              "storeClock": 53773876,
+              "nextTxClock": 53773924,
+              "controlSha256": "227b6cdfd9bdac523fbab1bbad1c66cf1348dce14529df5a8cd41121abf5c323",
+              "maskedSramSha256": "b3d323fdae82724c4f231f7bc5dd3a178825a4d53d4bc217f54033e8aa5bc078"
+            },
+            {
+              "phase": 0,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773871,
+              "cycles": 53773958,
+              "instructions": 37326350,
+              "storeClock": 53773876,
+              "nextTxClock": 53773924,
+              "controlSha256": "94cf42ae05b3496a3ea91e066c8c8483616a363a2c421b3f294b5fa2837c64b2",
+              "maskedSramSha256": "2d76c738e42ff05da22ba1ad44f9b85ef0832f578edf3c04277f0e684e26e4e3"
+            },
+            {
+              "phase": 0,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773909,
+              "cycles": 53773996,
+              "instructions": 37326374,
+              "storeClock": 53773914,
+              "nextTxClock": 53773962,
+              "controlSha256": "c585d2c9a89aa52a481cb9499ab300be54d69a0bf991618bf48f1e7f8efc8a26",
+              "maskedSramSha256": "d0d4e8400bfee5a587b6dd61b58b271f3850998a1206747be5e2f163ef8a259a"
+            },
+            {
+              "phase": 11,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773863,
+              "cycles": 53773950,
+              "instructions": 37326349,
+              "storeClock": 53773868,
+              "nextTxClock": 53773916,
+              "controlSha256": "bd1f4f65368356c3d888b9e98270b61e7d723fbe2c9e57600fa963a6a16e5aa4",
+              "maskedSramSha256": "041d45c204eaf5baadeb3f379d0f52c0110f2c1cd7d5ed0b2d3e6183067c7407"
+            },
+            {
+              "phase": 11,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773901,
+              "cycles": 53773988,
+              "instructions": 37326373,
+              "storeClock": 53773906,
+              "nextTxClock": 53773954,
+              "controlSha256": "f6be4b2be6eca72c461992bc555ccb15ca273d0069763bed1fe5633717d58f6b",
+              "maskedSramSha256": "6b2525232d9dca76dfb61badc50510a4f1d49298e8da670234358329231b23ac"
+            },
+            {
+              "phase": 11,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773901,
+              "cycles": 53773988,
+              "instructions": 37326373,
+              "storeClock": 53773906,
+              "nextTxClock": 53773954,
+              "controlSha256": "f4ba4b650238cf2ccb042b855e88fd25d58d3dd54ae0dcd619c89e54a763c932",
+              "maskedSramSha256": "8b92dc6e65956e65d89cdc66a73fa774cc3416469d2ba01e7b345f0df965e560"
+            },
+            {
+              "phase": 11,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773939,
+              "cycles": 53774026,
+              "instructions": 37326397,
+              "storeClock": 53773944,
+              "nextTxClock": 53773992,
+              "controlSha256": "e0ccff8972f4ff16ab1b06bb55038ba7b2357943e7123241c6206f99c4efb925",
+              "maskedSramSha256": "6a6f6e8dc426859d3e880b0a896aa809f2a5529a678610669cbf45af3b6c608d"
+            },
+            {
+              "phase": 11,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773901,
+              "cycles": 53773988,
+              "instructions": 37326373,
+              "storeClock": 53773906,
+              "nextTxClock": 53773954,
+              "controlSha256": "f4ba4b650238cf2ccb042b855e88fd25d58d3dd54ae0dcd619c89e54a763c932",
+              "maskedSramSha256": "53a41fd1c1e49d75f471fabf742368c3e8c44cb660d8981385d02c66a2f6b4dd"
+            },
+            {
+              "phase": 11,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773939,
+              "cycles": 53774026,
+              "instructions": 37326397,
+              "storeClock": 53773944,
+              "nextTxClock": 53773992,
+              "controlSha256": "e0ccff8972f4ff16ab1b06bb55038ba7b2357943e7123241c6206f99c4efb925",
+              "maskedSramSha256": "b3d323fdae82724c4f231f7bc5dd3a178825a4d53d4bc217f54033e8aa5bc078"
+            },
+            {
+              "phase": 11,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773939,
+              "cycles": 53774026,
+              "instructions": 37326397,
+              "storeClock": 53773944,
+              "nextTxClock": 53773992,
+              "controlSha256": "6cf3ca84224fa004c9cb1eff8ed34c2d61124257488207cddb4f5547a8527a5f",
+              "maskedSramSha256": "2d76c738e42ff05da22ba1ad44f9b85ef0832f578edf3c04277f0e684e26e4e3"
+            },
+            {
+              "phase": 11,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773977,
+              "cycles": 53774064,
+              "instructions": 37326421,
+              "storeClock": 53773982,
+              "nextTxClock": 53774030,
+              "controlSha256": "daa249f80fb2b4ae2efb14412aa26004972c1e51625afeea0e40ea8906950878",
+              "maskedSramSha256": "d0d4e8400bfee5a587b6dd61b58b271f3850998a1206747be5e2f163ef8a259a"
+            },
+            {
+              "phase": 87,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773987,
+              "cycles": 53774074,
+              "instructions": 37326427,
+              "storeClock": 53773992,
+              "nextTxClock": 53774040,
+              "controlSha256": "88eb4171db24352b84969b02c1bb18664f509d449a393994efc023a2389157da",
+              "maskedSramSha256": "041d45c204eaf5baadeb3f379d0f52c0110f2c1cd7d5ed0b2d3e6183067c7407"
+            },
+            {
+              "phase": 87,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53774025,
+              "cycles": 53774112,
+              "instructions": 37326451,
+              "storeClock": 53774030,
+              "nextTxClock": 53774078,
+              "controlSha256": "3ddd617ca18038be00e5237384fc969e65bd210ee4544c4c09e389ff27112861",
+              "maskedSramSha256": "6b2525232d9dca76dfb61badc50510a4f1d49298e8da670234358329231b23ac"
+            },
+            {
+              "phase": 87,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773697,
+              "cycles": 53773784,
+              "instructions": 37326232,
+              "storeClock": 53773702,
+              "nextTxClock": 53773750,
+              "controlSha256": "d6fd8cb6d36c1b7b2523f940989396e4370a19a6fa09458842592be64fa2c151",
+              "maskedSramSha256": "8b92dc6e65956e65d89cdc66a73fa774cc3416469d2ba01e7b345f0df965e560"
+            },
+            {
+              "phase": 87,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773735,
+              "cycles": 53773822,
+              "instructions": 37326256,
+              "storeClock": 53773740,
+              "nextTxClock": 53773788,
+              "controlSha256": "ed2710b2b0f4e9ee4af7e35c72ee0209ec3bf52934944235b96e0fb435603635",
+              "maskedSramSha256": "6a6f6e8dc426859d3e880b0a896aa809f2a5529a678610669cbf45af3b6c608d"
+            },
+            {
+              "phase": 87,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773697,
+              "cycles": 53773784,
+              "instructions": 37326232,
+              "storeClock": 53773702,
+              "nextTxClock": 53773750,
+              "controlSha256": "d6fd8cb6d36c1b7b2523f940989396e4370a19a6fa09458842592be64fa2c151",
+              "maskedSramSha256": "53a41fd1c1e49d75f471fabf742368c3e8c44cb660d8981385d02c66a2f6b4dd"
+            },
+            {
+              "phase": 87,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773735,
+              "cycles": 53773822,
+              "instructions": 37326256,
+              "storeClock": 53773740,
+              "nextTxClock": 53773788,
+              "controlSha256": "ed2710b2b0f4e9ee4af7e35c72ee0209ec3bf52934944235b96e0fb435603635",
+              "maskedSramSha256": "b3d323fdae82724c4f231f7bc5dd3a178825a4d53d4bc217f54033e8aa5bc078"
+            },
+            {
+              "phase": 87,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773735,
+              "cycles": 53773822,
+              "instructions": 37326256,
+              "storeClock": 53773740,
+              "nextTxClock": 53773788,
+              "controlSha256": "0a37725498352a022b130112725b38373557f824e12cae56e208cbba3c69acd4",
+              "maskedSramSha256": "2d76c738e42ff05da22ba1ad44f9b85ef0832f578edf3c04277f0e684e26e4e3"
+            },
+            {
+              "phase": 87,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773773,
+              "cycles": 53773860,
+              "instructions": 37326280,
+              "storeClock": 53773778,
+              "nextTxClock": 53773826,
+              "controlSha256": "7f392b2bbd228c119042ba0480f67301774f1acafb6b67059f9fa46cc56affd0",
+              "maskedSramSha256": "d0d4e8400bfee5a587b6dd61b58b271f3850998a1206747be5e2f163ef8a259a"
+            },
+            {
+              "phase": 131,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773727,
+              "cycles": 53773814,
+              "instructions": 37326255,
+              "storeClock": 53773732,
+              "nextTxClock": 53773780,
+              "controlSha256": "c82f6c4d90f008ff461ca4bc02e3db95b7620284596029ff756927add5e3e7eb",
+              "maskedSramSha256": "041d45c204eaf5baadeb3f379d0f52c0110f2c1cd7d5ed0b2d3e6183067c7407"
+            },
+            {
+              "phase": 131,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773765,
+              "cycles": 53773852,
+              "instructions": 37326279,
+              "storeClock": 53773770,
+              "nextTxClock": 53773818,
+              "controlSha256": "d994c16c71436b5ee2a18fadf676f12704010f46701603a209ac0921a7b23097",
+              "maskedSramSha256": "6b2525232d9dca76dfb61badc50510a4f1d49298e8da670234358329231b23ac"
+            },
+            {
+              "phase": 131,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773765,
+              "cycles": 53773852,
+              "instructions": 37326279,
+              "storeClock": 53773770,
+              "nextTxClock": 53773818,
+              "controlSha256": "bae72fee291aa8ac5cdab6ba2f9c5d6e422bc4a9bb0405e22ed2ae2ffb7e0d9f",
+              "maskedSramSha256": "8b92dc6e65956e65d89cdc66a73fa774cc3416469d2ba01e7b345f0df965e560"
+            },
+            {
+              "phase": 131,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773803,
+              "cycles": 53773890,
+              "instructions": 37326303,
+              "storeClock": 53773808,
+              "nextTxClock": 53773856,
+              "controlSha256": "c3d3ad0c552b93c18c9f3f2823268c0ecfa299ab4027656832c19730f93019d5",
+              "maskedSramSha256": "6a6f6e8dc426859d3e880b0a896aa809f2a5529a678610669cbf45af3b6c608d"
+            },
+            {
+              "phase": 131,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773765,
+              "cycles": 53773852,
+              "instructions": 37326279,
+              "storeClock": 53773770,
+              "nextTxClock": 53773818,
+              "controlSha256": "bae72fee291aa8ac5cdab6ba2f9c5d6e422bc4a9bb0405e22ed2ae2ffb7e0d9f",
+              "maskedSramSha256": "53a41fd1c1e49d75f471fabf742368c3e8c44cb660d8981385d02c66a2f6b4dd"
+            },
+            {
+              "phase": 131,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773803,
+              "cycles": 53773890,
+              "instructions": 37326303,
+              "storeClock": 53773808,
+              "nextTxClock": 53773856,
+              "controlSha256": "c3d3ad0c552b93c18c9f3f2823268c0ecfa299ab4027656832c19730f93019d5",
+              "maskedSramSha256": "b3d323fdae82724c4f231f7bc5dd3a178825a4d53d4bc217f54033e8aa5bc078"
+            },
+            {
+              "phase": 131,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773803,
+              "cycles": 53773890,
+              "instructions": 37326303,
+              "storeClock": 53773808,
+              "nextTxClock": 53773856,
+              "controlSha256": "5f2fc8646943fa8a13e25e39eb1482eafa17ee4bfd0dc79e2628941c3a81ab46",
+              "maskedSramSha256": "2d76c738e42ff05da22ba1ad44f9b85ef0832f578edf3c04277f0e684e26e4e3"
+            },
+            {
+              "phase": 131,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773841,
+              "cycles": 53773928,
+              "instructions": 37326327,
+              "storeClock": 53773846,
+              "nextTxClock": 53773894,
+              "controlSha256": "3e8d9d801018172fa13861c7c061355d1f19dd88aa1cee77ee37a2cfc0c654c4",
+              "maskedSramSha256": "d0d4e8400bfee5a587b6dd61b58b271f3850998a1206747be5e2f163ef8a259a"
+            }
+          ]
+        },
+        {
+          "stage": "spic-after-rtc-byte-51",
+          "postRtcReply": 51,
+          "oneBasedFrame": 246683,
+          "mosi": "0x02",
+          "referenceReply": "0x38",
+          "storeAddress": "0x4871",
+          "mosiSramAddress": "0x476C",
+          "nextMosiSramAddress": "0x476D",
+          "pass": 10,
+          "byteInPass": 2,
+          "counterBefore": "0x0134",
+          "counterAfter": "0x0134",
+          "earliestStopClock": 53773885,
+          "latestStopClock": 53774213,
+          "elapsedClocks": 101,
+          "retiredInstructions": 59,
+          "cases": 8192,
+          "heldControls": 4,
+          "freshComparisons": 96,
+          "evidenceSha256": "4b32026c9e1fbcbcc2194c72f7e03b10504fb7ffdd87463e491cee75901e2b29",
+          "previousEvidenceSha256": "36a2798f83fad44915268d3afa7dcf94b1e6c64e439dbffe3f7c9d6665d2171f",
+          "resetEvidenceSha256": "d8d8a0987c1c4aad6879a682e7f6792487d6bae4c24cbcd7ddd0933d83c27478",
+          "tapSha256": "b9d065f5d45aecbc358f5d4206c8cb607954b8eac5a1d001cddf1d0d3d535aa5",
+          "coldResets": [
+            {
+              "freshPf4": "low",
+              "evidenceSha256": "efb777e6522d6ac5f4b7cb7fbdeae63e5fad3c050bbaa4a429fc7212af840884",
+              "cycles": 53773983,
+              "instructions": 37326361,
+              "traceSuffixSha256": "652be8437fbc14b4048656583d3cdef207437f2079f8f31039daa5cc1b801d97",
+              "sramSha256": "96c3044102b4f692eece5b646ec1272cb8afe5a100c3f6faaef4f18bfbd6c456",
+              "receiveBuffer": [
+                "0xED",
+                "0x38",
+                "0xA4",
+                "0x2C"
+              ]
+            },
+            {
+              "freshPf4": "high",
+              "evidenceSha256": "7c899a5a7f9088f6d92dc5242b920c28601d9334ac89bc339e08a4590012742d",
+              "cycles": 53774021,
+              "instructions": 37326385,
+              "traceSuffixSha256": "7acdae1117d15d3c1d9a5b7bcbf0af585c7fa09680a695176b0d4adbb6ebfbc9",
+              "sramSha256": "d958d795c5d31acde45549681b2e7e38f0a091f7d8ee6cc6ab04761b077ccdeb",
+              "receiveBuffer": [
+                "0xED",
+                "0x38",
+                "0xA4",
+                "0x2C"
+              ]
+            }
+          ],
+          "paths": [
+            {
+              "phase": 0,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773882,
+              "cycles": 53773983,
+              "instructions": 37326361,
+              "storeClock": 53773887,
+              "nextTxClock": 53773949,
+              "controlSha256": "35990558b88e24f0a0b5028b609da94299c3fb5156885a4d9330cb7506dd2fa3",
+              "maskedSramSha256": "7423ae2985d938aabf4c3c7fc90599ba7450c631db283dafcb693fe162f722fd"
+            },
+            {
+              "phase": 0,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773920,
+              "cycles": 53774021,
+              "instructions": 37326385,
+              "storeClock": 53773925,
+              "nextTxClock": 53773987,
+              "controlSha256": "d340d6ee4f6c73227d1f03524d4654d0789d1d30a38e386532570b002b19565a",
+              "maskedSramSha256": "891dfa2d82b6eb928e717bb83cf413b11e8b9251add735e0f54311b6c7cc5721"
+            },
+            {
+              "phase": 0,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773920,
+              "cycles": 53774021,
+              "instructions": 37326385,
+              "storeClock": 53773925,
+              "nextTxClock": 53773987,
+              "controlSha256": "330378df7b63df7b80989704d33daf72660b5d43746c14898a917c631a96edb3",
+              "maskedSramSha256": "f908448aaa88a8fcb9f84943551f376d93e7c555bce695e4134bacfdb28eaa42"
+            },
+            {
+              "phase": 0,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773958,
+              "cycles": 53774059,
+              "instructions": 37326409,
+              "storeClock": 53773963,
+              "nextTxClock": 53774025,
+              "controlSha256": "54540eccb60e8c6fd86d20527ceaa759cfac82cb0f0e59cbfb47262679d005b7",
+              "maskedSramSha256": "26cdb50026d7d1eb7f4ea7004c202d9af2dd2bc0ee781f8f5099261a7ba511ab"
+            },
+            {
+              "phase": 0,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773920,
+              "cycles": 53774021,
+              "instructions": 37326385,
+              "storeClock": 53773925,
+              "nextTxClock": 53773987,
+              "controlSha256": "330378df7b63df7b80989704d33daf72660b5d43746c14898a917c631a96edb3",
+              "maskedSramSha256": "7a571e9db55118ff24d8e4eff2b3d0b21b848d67444739c325ab11175155f3e3"
+            },
+            {
+              "phase": 0,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773958,
+              "cycles": 53774059,
+              "instructions": 37326409,
+              "storeClock": 53773963,
+              "nextTxClock": 53774025,
+              "controlSha256": "54540eccb60e8c6fd86d20527ceaa759cfac82cb0f0e59cbfb47262679d005b7",
+              "maskedSramSha256": "343c0e9868ad051dba25d7da7c6d355a9572f3328cdeae8c1ad4118b2c9bd7d4"
+            },
+            {
+              "phase": 0,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773958,
+              "cycles": 53774059,
+              "instructions": 37326409,
+              "storeClock": 53773963,
+              "nextTxClock": 53774025,
+              "controlSha256": "342ea66a2668753404f4ac4136173192a9bc26ab3cd0b79b3fd0271dc64f678c",
+              "maskedSramSha256": "0e2ba2177eac9eb129da32260a3224b02f574bd76d529c69d35661a89a153eb4"
+            },
+            {
+              "phase": 0,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773996,
+              "cycles": 53774097,
+              "instructions": 37326433,
+              "storeClock": 53774001,
+              "nextTxClock": 53774063,
+              "controlSha256": "ff8c9e0fe082d5142cde095e2251e0633b2400e89c4dfebf49effeb3c2cad613",
+              "maskedSramSha256": "3c302ff372eb4af239b1b5c09a64a7a003e24bdf45ce2dfac495eadc32f2abbe"
+            },
+            {
+              "phase": 11,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773950,
+              "cycles": 53774051,
+              "instructions": 37326408,
+              "storeClock": 53773955,
+              "nextTxClock": 53774017,
+              "controlSha256": "d3ff7ddfe03e546054287b8fa1e880cb22d83064fb2e32079c0c255d5c89c421",
+              "maskedSramSha256": "7423ae2985d938aabf4c3c7fc90599ba7450c631db283dafcb693fe162f722fd"
+            },
+            {
+              "phase": 11,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773988,
+              "cycles": 53774089,
+              "instructions": 37326432,
+              "storeClock": 53773993,
+              "nextTxClock": 53774055,
+              "controlSha256": "cbb578f1d153daa5eca42e9b7ccb476d22ddca65f18ac0e68316d5fe1681e2ff",
+              "maskedSramSha256": "891dfa2d82b6eb928e717bb83cf413b11e8b9251add735e0f54311b6c7cc5721"
+            },
+            {
+              "phase": 11,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773988,
+              "cycles": 53774089,
+              "instructions": 37326432,
+              "storeClock": 53773993,
+              "nextTxClock": 53774055,
+              "controlSha256": "ecbe02b801a5b73e058109194b1d02120dce31bd74b0a93a768387f2e360fa9f",
+              "maskedSramSha256": "f908448aaa88a8fcb9f84943551f376d93e7c555bce695e4134bacfdb28eaa42"
+            },
+            {
+              "phase": 11,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53774026,
+              "cycles": 53774127,
+              "instructions": 37326456,
+              "storeClock": 53774031,
+              "nextTxClock": 53774093,
+              "controlSha256": "baf971c96c8a85928925813e3884e28646a14a4eaf91995dba8d2f0d42b40e9b",
+              "maskedSramSha256": "26cdb50026d7d1eb7f4ea7004c202d9af2dd2bc0ee781f8f5099261a7ba511ab"
+            },
+            {
+              "phase": 11,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773988,
+              "cycles": 53774089,
+              "instructions": 37326432,
+              "storeClock": 53773993,
+              "nextTxClock": 53774055,
+              "controlSha256": "ecbe02b801a5b73e058109194b1d02120dce31bd74b0a93a768387f2e360fa9f",
+              "maskedSramSha256": "7a571e9db55118ff24d8e4eff2b3d0b21b848d67444739c325ab11175155f3e3"
+            },
+            {
+              "phase": 11,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53774026,
+              "cycles": 53774127,
+              "instructions": 37326456,
+              "storeClock": 53774031,
+              "nextTxClock": 53774093,
+              "controlSha256": "baf971c96c8a85928925813e3884e28646a14a4eaf91995dba8d2f0d42b40e9b",
+              "maskedSramSha256": "343c0e9868ad051dba25d7da7c6d355a9572f3328cdeae8c1ad4118b2c9bd7d4"
+            },
+            {
+              "phase": 11,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53774026,
+              "cycles": 53774127,
+              "instructions": 37326456,
+              "storeClock": 53774031,
+              "nextTxClock": 53774093,
+              "controlSha256": "560e492cc24435acd72bf00ca41395d4769c6cc5aee70d8f4e2fa6861e7e79ee",
+              "maskedSramSha256": "0e2ba2177eac9eb129da32260a3224b02f574bd76d529c69d35661a89a153eb4"
+            },
+            {
+              "phase": 11,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53774064,
+              "cycles": 53774165,
+              "instructions": 37326480,
+              "storeClock": 53774069,
+              "nextTxClock": 53774131,
+              "controlSha256": "762abd04a9ce36d071166341482c71752124aa67eceb0468444b2043be26d458",
+              "maskedSramSha256": "3c302ff372eb4af239b1b5c09a64a7a003e24bdf45ce2dfac495eadc32f2abbe"
+            },
+            {
+              "phase": 87,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53774074,
+              "cycles": 53774175,
+              "instructions": 37326486,
+              "storeClock": 53774079,
+              "nextTxClock": 53774141,
+              "controlSha256": "cee0df9d6ece944ba7a62cf920f7ef879d1c7040b8b556009e0eb2a209915386",
+              "maskedSramSha256": "7423ae2985d938aabf4c3c7fc90599ba7450c631db283dafcb693fe162f722fd"
+            },
+            {
+              "phase": 87,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53774112,
+              "cycles": 53774213,
+              "instructions": 37326510,
+              "storeClock": 53774117,
+              "nextTxClock": 53774179,
+              "controlSha256": "e124319ea4b2e9c5f597e5d07ca2e0fb3e99847ed7451fecae561397e1865981",
+              "maskedSramSha256": "891dfa2d82b6eb928e717bb83cf413b11e8b9251add735e0f54311b6c7cc5721"
+            },
+            {
+              "phase": 87,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773784,
+              "cycles": 53773885,
+              "instructions": 37326291,
+              "storeClock": 53773789,
+              "nextTxClock": 53773851,
+              "controlSha256": "da4f80d1db375fd5d25446f16d018048641be07de6342fccb62420863d9d6c7b",
+              "maskedSramSha256": "f908448aaa88a8fcb9f84943551f376d93e7c555bce695e4134bacfdb28eaa42"
+            },
+            {
+              "phase": 87,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773822,
+              "cycles": 53773923,
+              "instructions": 37326315,
+              "storeClock": 53773827,
+              "nextTxClock": 53773889,
+              "controlSha256": "a68dfaccf908d0724c165eea80c421b5ce22e140a8b9fe968e94faace277f729",
+              "maskedSramSha256": "26cdb50026d7d1eb7f4ea7004c202d9af2dd2bc0ee781f8f5099261a7ba511ab"
+            },
+            {
+              "phase": 87,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773784,
+              "cycles": 53773885,
+              "instructions": 37326291,
+              "storeClock": 53773789,
+              "nextTxClock": 53773851,
+              "controlSha256": "da4f80d1db375fd5d25446f16d018048641be07de6342fccb62420863d9d6c7b",
+              "maskedSramSha256": "7a571e9db55118ff24d8e4eff2b3d0b21b848d67444739c325ab11175155f3e3"
+            },
+            {
+              "phase": 87,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773822,
+              "cycles": 53773923,
+              "instructions": 37326315,
+              "storeClock": 53773827,
+              "nextTxClock": 53773889,
+              "controlSha256": "a68dfaccf908d0724c165eea80c421b5ce22e140a8b9fe968e94faace277f729",
+              "maskedSramSha256": "343c0e9868ad051dba25d7da7c6d355a9572f3328cdeae8c1ad4118b2c9bd7d4"
+            },
+            {
+              "phase": 87,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773822,
+              "cycles": 53773923,
+              "instructions": 37326315,
+              "storeClock": 53773827,
+              "nextTxClock": 53773889,
+              "controlSha256": "019c48b5f45cd5f5cce46cd39eeebeeb22f98052535a733dc0e6f4f03f96be63",
+              "maskedSramSha256": "0e2ba2177eac9eb129da32260a3224b02f574bd76d529c69d35661a89a153eb4"
+            },
+            {
+              "phase": 87,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773860,
+              "cycles": 53773961,
+              "instructions": 37326339,
+              "storeClock": 53773865,
+              "nextTxClock": 53773927,
+              "controlSha256": "29ac880f7af3ba36504e1db78be14bc109452c4e31a960ffe7e61b382748edf5",
+              "maskedSramSha256": "3c302ff372eb4af239b1b5c09a64a7a003e24bdf45ce2dfac495eadc32f2abbe"
+            },
+            {
+              "phase": 131,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773814,
+              "cycles": 53773915,
+              "instructions": 37326314,
+              "storeClock": 53773819,
+              "nextTxClock": 53773881,
+              "controlSha256": "10b3ad8378ec7cf07ecddf19dd4a41e2da0e688c945e5ab257e4091d899ebdeb",
+              "maskedSramSha256": "7423ae2985d938aabf4c3c7fc90599ba7450c631db283dafcb693fe162f722fd"
+            },
+            {
+              "phase": 131,
+              "pf6": 0,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773852,
+              "cycles": 53773953,
+              "instructions": 37326338,
+              "storeClock": 53773857,
+              "nextTxClock": 53773919,
+              "controlSha256": "fdb9a2a4962bc1b3b95755f67b9d02687b13cca8a345fbeec1aed68cc8e592e4",
+              "maskedSramSha256": "891dfa2d82b6eb928e717bb83cf413b11e8b9251add735e0f54311b6c7cc5721"
+            },
+            {
+              "phase": 131,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773852,
+              "cycles": 53773953,
+              "instructions": 37326338,
+              "storeClock": 53773857,
+              "nextTxClock": 53773919,
+              "controlSha256": "465acf5b08d77a3d8ac7de2cefdcba6f29f0cd47cc14ef349e3c9a1d7673cd01",
+              "maskedSramSha256": "f908448aaa88a8fcb9f84943551f376d93e7c555bce695e4134bacfdb28eaa42"
+            },
+            {
+              "phase": 131,
+              "pf6": 0,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773890,
+              "cycles": 53773991,
+              "instructions": 37326362,
+              "storeClock": 53773895,
+              "nextTxClock": 53773957,
+              "controlSha256": "f357532b72dad0b589a87d508188a4f262f01a47ae87aa20e552b0ed07f6ead4",
+              "maskedSramSha256": "26cdb50026d7d1eb7f4ea7004c202d9af2dd2bc0ee781f8f5099261a7ba511ab"
+            },
+            {
+              "phase": 131,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 0,
+              "fromClock": 53773852,
+              "cycles": 53773953,
+              "instructions": 37326338,
+              "storeClock": 53773857,
+              "nextTxClock": 53773919,
+              "controlSha256": "465acf5b08d77a3d8ac7de2cefdcba6f29f0cd47cc14ef349e3c9a1d7673cd01",
+              "maskedSramSha256": "7a571e9db55118ff24d8e4eff2b3d0b21b848d67444739c325ab11175155f3e3"
+            },
+            {
+              "phase": 131,
+              "pf6": 1,
+              "pf7": 0,
+              "pf4": 1,
+              "fromClock": 53773890,
+              "cycles": 53773991,
+              "instructions": 37326362,
+              "storeClock": 53773895,
+              "nextTxClock": 53773957,
+              "controlSha256": "f357532b72dad0b589a87d508188a4f262f01a47ae87aa20e552b0ed07f6ead4",
+              "maskedSramSha256": "343c0e9868ad051dba25d7da7c6d355a9572f3328cdeae8c1ad4118b2c9bd7d4"
+            },
+            {
+              "phase": 131,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 0,
+              "fromClock": 53773890,
+              "cycles": 53773991,
+              "instructions": 37326362,
+              "storeClock": 53773895,
+              "nextTxClock": 53773957,
+              "controlSha256": "9fa4f8fd6316360a1a3ec07fd07cea99378b8ad90f187e904f849833f1d1071b",
+              "maskedSramSha256": "0e2ba2177eac9eb129da32260a3224b02f574bd76d529c69d35661a89a153eb4"
+            },
+            {
+              "phase": 131,
+              "pf6": 1,
+              "pf7": 1,
+              "pf4": 1,
+              "fromClock": 53773928,
+              "cycles": 53774029,
+              "instructions": 37326386,
+              "storeClock": 53773933,
+              "nextTxClock": 53773995,
+              "controlSha256": "cc9e22eb69bc5e37b8f2e051ab2be9cd0c047127b2d44d3378b349e97e169e0b",
+              "maskedSramSha256": "3c302ff372eb4af239b1b5c09a64a7a003e24bdf45ce2dfac495eadc32f2abbe"
+            }
+          ]
+        }
+      ]
+    },
+    "postRtcSpiAndPortf": {
+      "precedingIndividualSweep": "spic-after-rtc-byte-51",
+      "firstVariableFrame": 246681,
+      "earlierInputs": "Post-RTC reference replies 1 through 48, paired ADC calibration, PE2 high, and the previously verified 32 ADC and GPIO paths.",
+      "counts": {
+        "stages": 2,
+        "spicSpans": 1,
+        "portSamples": 1,
+        "nativeSpiWitnessRuns": 96,
+        "rawPortCases": 2048,
+        "freshPortReplays": 128,
+        "standardResets": 12,
+        "coldStarts": 4
+      },
+      "stages": [
+        {
+          "stage": "post-rtc-span-1",
+          "kind": "span",
+          "depth": 1,
+          "inputPaths": 32,
+          "outputPaths": 32,
+          "terminal": {
+            "0x0079C5 GPIO_UNRESOLVED_INPUT": 32
+          },
+          "stopClocks": [
+            53799772,
+            53799773
+          ],
+          "lastReadFrames": [
+            246949,
+            246952
+          ],
+          "verification": {
+            "readsPerPath": [
+              269,
+              272
+            ],
+            "inputFrames": [
+              246681,
+              246681
+            ],
+            "dataflowContinuouslyFrom": 246681,
+            "wireWitnessExecutions": 96,
+            "visitedStorePCs": [
+              64807
+            ],
+            "visitedStoreAddresses": [
+              18544,
+              18545,
+              18546
+            ],
+            "sampleClocks": [
+              53799773,
+              53799774
+            ],
+            "masks": [
+              32
+            ],
+            "mosi": [
+              2
+            ]
+          },
+          "heldControlCount": 4,
+          "regressions": 591,
+          "standardResets": 6,
+          "coldStarts": {
+            "low": {
+              "path": "0/",
+              "cycles": 53799773,
+              "instructions": 37342039,
+              "reads": 246951,
+              "completed": 246952,
+              "wordPc": "0x0079C5",
+              "classification": "GPIO_UNRESOLVED_INPUT",
+              "evidenceSha256": "a03381c09bd50815e30174037a6b96a110b00e5ce5bd63c6255201c43e7a2655",
+              "traceSuffixSha256": "6b0c59f73b51ee749410e3b13fb044e1a01d2750682db3182b775a20f26067b9",
+              "sramSha256": "32b6f7e4599b79cdeb3ab3db86ace3da756e6166d6d91c26f88a7c7e7959ce9d"
+            },
+            "high": {
+              "path": "1/",
+              "cycles": 53799772,
+              "instructions": 37342040,
+              "reads": 246951,
+              "completed": 246951,
+              "wordPc": "0x0079C5",
+              "classification": "GPIO_UNRESOLVED_INPUT",
+              "evidenceSha256": "f6d758d13cdfc73ef9211f13f7690403109aa385ce9714fbec018e4370f2d50c",
+              "traceSuffixSha256": "7053452f6fffe65f65a40b63cb83638c4a0a463a23b3f320a6d5dd83ade8907e",
+              "sramSha256": "03e10b0daf3fb75de0cfe8394adbb95682968f37bf015569fca9fc2bef01a8d9"
+            }
+          },
+          "controlEvidenceSha256": "e801ee65dbac5d43de2f1daac9d785fa921b0ed469ed07ab08e4d0fe04730a52",
+          "tapSha256": "5a0f377b1ed7856e0fce5b7622f3975b89042c138e82043dd70addebc021e756",
+          "previousEvidenceSha256": "e6e848fbbd411c52896e700746f9c65c24a45c76afca523609c40f5efe1b19ab",
+          "evidenceSha256": "97a83af6d316afab4bef0e33775cdc55014f3c12b8d65416740a2d19884cf45e",
+          "deferredPaths": 0
+        },
+        {
+          "stage": "post-rtc-port-1",
+          "kind": "port",
+          "depth": 1,
+          "inputPaths": 32,
+          "outputPaths": 64,
+          "terminal": {
+            "0x00FD24 SPI_UNKNOWN_RX": 64
+          },
+          "stopClocks": [
+            53799842,
+            53799958
+          ],
+          "lastReadFrames": [
+            246949,
+            246952
+          ],
+          "verification": {
+            "rawCases": 2048,
+            "freshReplays": 128,
+            "legalPerPath": [
+              64,
+              64
+            ],
+            "sampleClocks": [
+              53799773,
+              53799774
+            ],
+            "masks": [
+              32
+            ],
+            "drivenMasks": [
+              9
+            ],
+            "drivenValues": [
+              8
+            ]
+          },
+          "heldControlCount": 4,
+          "regressions": 591,
+          "standardResets": 6,
+          "coldStarts": {
+            "low": {
+              "path": "0/[0]",
+              "cycles": 53799849,
+              "instructions": 37342082,
+              "reads": 246951,
+              "completed": 246952,
+              "wordPc": "0x00FD24",
+              "classification": "SPI_UNKNOWN_RX",
+              "evidenceSha256": "e1680df3294dbe8cb260f398bc0ab805f984b9c87d9b2c10d56791bdc365d57c",
+              "traceSuffixSha256": "97c6dfbc919ad5f2746b6bd4a2dc53fd5a697e1c22ae95c94995b0aee01980fd",
+              "sramSha256": "aba9b7c9c33d00ea04df2cc1a10e131c79a93d746f36c1fe57b78f9c1a485ab1"
+            },
+            "high": {
+              "path": "1/[20]",
+              "cycles": 53799950,
+              "instructions": 37342145,
+              "reads": 246951,
+              "completed": 246952,
+              "wordPc": "0x00FD24",
+              "classification": "SPI_UNKNOWN_RX",
+              "evidenceSha256": "d45e7f6dfda0442f4474c47fbc71c14e6a710803bc8ce95c715ecee3d6a088d8",
+              "traceSuffixSha256": "638c6e7e91818bb748b8e3884a88dd239193f057067c850a52d4c5444d9a5b77",
+              "sramSha256": "0890d8d466eab53d2c7bcbd72ce8e406b302d0a19459068d165e9e76ab126ce0"
+            }
+          },
+          "controlEvidenceSha256": "ec51b14fdeba6d75c7261df2d3e39a70102d3565311909175870fd70b85d1cb0",
+          "tapSha256": "6e33ece2d5c44f05ee7eb5ba048c0dffb01a9f516e3e1b0497b0b4cbe64479a6",
+          "previousEvidenceSha256": "97a83af6d316afab4bef0e33775cdc55014f3c12b8d65416740a2d19884cf45e",
+          "evidenceSha256": "19dd29d9657875b07362ef504a8b6517f9621adbda77ee92f2d8e4d05e524584",
+          "deferredPaths": 0
+        }
+      ]
+    },
+    "postRtcDeepPaths": {
+      "profile": "The extended reset-vector runs use ADC phase 0, calibration 0x5A/0x03, PE2 high, earlier PF6/PF7 low, and complementary fresh PF4 and later PORTF schedules. The native route matrices list the additional ADC phases and pin histories they cover. Physical inputs are unknown.",
+      "firstVariableSpicFrame": 246681,
+      "counts": {
+        "stages": 4,
+        "standardResets": 24,
+        "coldStarts": 8,
+        "wireCases": 4,
+        "spicCases": 0,
+        "gpioCases": 0,
+        "freshWireReplays": 4,
+        "freshGpioReplays": 0
+      },
+      "stages": [
+        {
+          "stage": "post-rtc-lsr",
+          "title": "LSR R8 at word PC 0x00867B",
+          "headline": "The CPU executed LSR R8 after 3,790 SPIC replies and 11 further PORTF samples on each of two synthetic schedules. Both schedules went on to open a new RTC transaction.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "registerEncodings": 32,
+            "operandAndSregCases": 65536
+          },
+          "stops": [
+            {
+              "path": "low",
+              "priorClock": 54139878,
+              "clock": 54464897,
+              "pc": "0x0132B2",
+              "next": {
+                "pc": 78514,
+                "cycle": 54464897,
+                "action": "address",
+                "address": 111,
+                "read": false,
+                "repeated": false,
+                "supplied": null
+              },
+              "postRtcSpiReplies": 5536
+            },
+            {
+              "path": "high",
+              "priorClock": 54140384,
+              "clock": 54465798,
+              "pc": "0x0132B2",
+              "next": {
+                "pc": 78514,
+                "cycle": 54465798,
+                "action": "address",
+                "address": 111,
+                "read": false,
+                "repeated": false,
+                "supplied": null
+              },
+              "postRtcSpiReplies": 5536
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/low",
+              "cycles": 54464897,
+              "instructions": 37761956,
+              "reads": 252216,
+              "pc": "0x0132B2",
+              "stop": "TWI_UNKNOWN_ACK",
+              "prefixCuts": 49,
+              "evidenceSha256": "7bfc45acbc82907b9af1c65da134cee687d8e4f3620d22f9c135eb404120c574",
+              "traceSuffixSha256": "5c85a4b4fb2d431bc7503af9449e7dc044446627c36b641943da1e86619b2155"
+            },
+            "high": {
+              "path": "1/high",
+              "cycles": 54465798,
+              "instructions": 37762523,
+              "reads": 252216,
+              "pc": "0x0132B2",
+              "stop": "TWI_UNKNOWN_ACK",
+              "prefixCuts": 49,
+              "evidenceSha256": "4af2b3fea8722f02d3c37d7b18c3b4016fe56723d8953b0f21597d3f7fb3d694",
+              "traceSuffixSha256": "6b7051dfff5f7e2c56b4e2e38a46ad043a8ab5a1cb058f7e7c147393733645f5"
+            }
+          },
+          "regressions": 587,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "34276aab22b9fe8f70da80130721d3d903ae129433187905025a9bfa73f242a7",
+          "previous": "spic-after-rtc-byte-48",
+          "coreSha256": "04050bc5459ef18a1e112d4bede013ab353a9c7d81345430344d59fbdf12b473",
+          "tapSha256": "9782dc5c9ef4ecc3024403d6e119939e64d66baf47560c96060874052a09202f",
+          "controlsSha256": "1081ad18eed78c03a1c03b6be5be661bc05de20a278af8b48d7fc77c0c655d97",
+          "localReportSha256": "840867ed6394d675ac0889b717c004110b6e55b1e42a05906746dab3c0bf071d"
+        },
+        {
+          "stage": "post-rtc-bus-1",
+          "title": "RTC address acknowledgment at 0x0132B2",
+          "headline": "The native AVR and TWI master tested ACK and NACK for the write address at seven-bit address `0x6F` across 2 reference pin schedules.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "wireCases": 4,
+            "independentReplays": 4,
+            "testedSchedules": 2,
+            "carriedSchedules": 0,
+            "publicRtcQueries": 10,
+            "publicRtcReplays": 4
+          },
+          "stops": [
+            {
+              "path": "low",
+              "clock": 54464897,
+              "request": {
+                "pc": 78514,
+                "cycle": 54464897,
+                "action": "address",
+                "address": 111,
+                "read": false,
+                "repeated": false,
+                "supplied": null
+              },
+              "reference": true,
+              "referenceNext": {
+                "pc": "0x0132FB",
+                "clock": 54467860,
+                "classification": "TWI_UNKNOWN_ACK"
+              },
+              "outcomes": [
+                {
+                  "pc": "0x00FD24",
+                  "classification": "SPI_UNKNOWN_RX",
+                  "next": null,
+                  "values": 1,
+                  "clocks": [
+                    54468431,
+                    54468431
+                  ]
+                },
+                {
+                  "pc": "0x0132FB",
+                  "classification": "TWI_UNKNOWN_ACK",
+                  "next": {
+                    "action": "write",
+                    "address": 111,
+                    "index": 0,
+                    "value": 0
+                  },
+                  "values": 1,
+                  "clocks": [
+                    54467860,
+                    54467860
+                  ]
+                }
+              ]
+            },
+            {
+              "path": "high",
+              "clock": 54465798,
+              "request": {
+                "pc": 78514,
+                "cycle": 54465798,
+                "action": "address",
+                "address": 111,
+                "read": false,
+                "repeated": false,
+                "supplied": null
+              },
+              "reference": true,
+              "referenceNext": {
+                "pc": "0x0132FB",
+                "clock": 54468761,
+                "classification": "TWI_UNKNOWN_ACK"
+              },
+              "outcomes": [
+                {
+                  "pc": "0x00FD24",
+                  "classification": "SPI_UNKNOWN_RX",
+                  "next": null,
+                  "values": 1,
+                  "clocks": [
+                    54469332,
+                    54469332
+                  ]
+                },
+                {
+                  "pc": "0x0132FB",
+                  "classification": "TWI_UNKNOWN_ACK",
+                  "next": {
+                    "action": "write",
+                    "address": 111,
+                    "index": 0,
+                    "value": 0
+                  },
+                  "values": 1,
+                  "clocks": [
+                    54468761,
+                    54468761
+                  ]
+                }
+              ]
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/low",
+              "cycles": 54467860,
+              "instructions": 37763934,
+              "reads": 252216,
+              "pc": "0x0132FB",
+              "stop": "TWI_UNKNOWN_ACK",
+              "prefixCuts": 49,
+              "evidenceSha256": "ed3cfc494214eaa00c5f42a043b5a93ff0a257194c23ed7887e92c953bbe7f16",
+              "traceSuffixSha256": "4774b810b9f70014f33b6f3633f329771dacff57a032a03b2e61bd6e45c38a0a"
+            },
+            "high": {
+              "path": "1/high",
+              "cycles": 54468761,
+              "instructions": 37764501,
+              "reads": 252216,
+              "pc": "0x0132FB",
+              "stop": "TWI_UNKNOWN_ACK",
+              "prefixCuts": 49,
+              "evidenceSha256": "eeda90ed9a77e81ec4701889eb8e0c5f03c897968a729613ff20eaeaa28d6b5a",
+              "traceSuffixSha256": "e7b582ef46597a47ad82622c26385c0eec398fa5dafb44d5c988aa7d682c5233"
+            }
+          },
+          "regressions": 598,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "8d346ab849f7626f2ac0c619578533fa9b77cd40d6ed774bf1c7d8ae08a01102",
+          "previous": "post-rtc-lsr",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "0c262d8d855854d9f38d67f52d1375632a710f3f57bbfaf388cc47a5becbf558",
+          "controlsSha256": "0ccfeacc5ff1441291a94f591427f0ef61339dab267a993c7729130bcbe1b668",
+          "localReportSha256": "901edfa5e5c56695a1db71bced4694aaeb9854bdf915f70b85fcaa28e9431654"
+        },
+        {
+          "stage": "post-rtc-ld-y-plus",
+          "title": "LD R18,Y+ at word PC 0x00FFB9",
+          "headline": "The two reference PORTF schedules with the third RTC transaction acknowledged and the eight synthetic bytes 80 12 08 09 13 04 24 00.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 2
+          },
+          "stops": [
+            {
+              "path": "low",
+              "priorClock": 54497507,
+              "wordPc": "0x00FFB9",
+              "observation": {
+                "readAddress": "0x5FE6",
+                "readValue": "0x20",
+                "destination": "R18",
+                "pointerBefore": "0x5FE6",
+                "pointerAfter": "0x5FE7",
+                "clocks": 2
+              },
+              "next": {
+                "pc": "0x00FD24",
+                "classification": "SPI_UNKNOWN_RX",
+                "clock": 54498107
+              }
+            },
+            {
+              "path": "high",
+              "priorClock": 54498446,
+              "wordPc": "0x00FFB9",
+              "observation": {
+                "readAddress": "0x5FE6",
+                "readValue": "0x20",
+                "destination": "R18",
+                "pointerBefore": "0x5FE6",
+                "pointerAfter": "0x5FE7",
+                "clocks": 2
+              },
+              "next": {
+                "pc": "0x00FD24",
+                "classification": "SPI_UNKNOWN_RX",
+                "clock": 54499046
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/low",
+              "cycles": 54498107,
+              "instructions": 37784101,
+              "reads": 252216,
+              "pc": "0x00FD24",
+              "stop": "SPI_UNKNOWN_RX",
+              "prefixCuts": 49,
+              "evidenceSha256": "180e252b06a14d031d8a0b4254ea1cacaa7b755dedd61024b72708a9c94bb073",
+              "traceSuffixSha256": "4d0730f0c4bcc5938f58d9c1abf2d90e63eedd6ccab922b027ff6683c99e282f"
+            },
+            "high": {
+              "path": "1/high",
+              "cycles": 54499046,
+              "instructions": 37784692,
+              "reads": 252216,
+              "pc": "0x00FD24",
+              "stop": "SPI_UNKNOWN_RX",
+              "prefixCuts": 49,
+              "evidenceSha256": "5e2f7565fe14124f49379612ad685bbfca24c6ca9cfe86565d0992607d3dea3e",
+              "traceSuffixSha256": "e963669129924b7e354eac484d22a492d02a6a6765422683d89bf2a407394d61"
+            }
+          },
+          "regressions": 591,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "e0d7ec12c2cbb6835f2f035a394e2c3dfa0f2391b94d8c0e8bfac1583c8b00a8",
+          "previous": "post-rtc-lsr",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "67491f4fcfcb69ba76319585716e6551a5b7079c7a64f029a1a45a6462ae7b6d",
+          "controlsSha256": "b794ad76e7b54035ed1fe6c320b9df8e32ea364339e68ed77f8569050234366c",
+          "localReportSha256": "e605c76d81f955159af2efb5b7ad3b693e7177448c0839bccf26dbf9742a627d"
+        },
+        {
+          "stage": "post-rtc-usart-dre",
+          "title": "USARTF0 data-register-empty interrupt at word vector 0x00F0",
+          "headline": "The RTC-acknowledged calendar and initial-address-NACK branches each ran with both reference PORTF schedules. The firmware enabled the low-level USARTF0 data-register-empty interrupt on all four paths.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 4
+          },
+          "stops": [
+            {
+              "path": "calendar-low",
+              "priorClock": 55213518,
+              "wordPc": "0x0133BD",
+              "observation": {
+                "level": 1,
+                "vector": "0x00F0",
+                "returnPc": "0x0133BD",
+                "clocks": 2,
+                "priorCtrla": "0x20",
+                "enabledCtrla": "0x21",
+                "nextDataAddress": "0x0BA0",
+                "attemptedData": "0x0A",
+                "oldNextInstruction": "POP"
+              },
+              "next": {
+                "pc": "0x01343B",
+                "classification": "UNHANDLED_MMIO",
+                "clock": 55213588
+              }
+            },
+            {
+              "path": "calendar-high",
+              "priorClock": 55215410,
+              "wordPc": "0x0133BD",
+              "observation": {
+                "level": 1,
+                "vector": "0x00F0",
+                "returnPc": "0x0133BD",
+                "clocks": 2,
+                "priorCtrla": "0x20",
+                "enabledCtrla": "0x21",
+                "nextDataAddress": "0x0BA0",
+                "attemptedData": "0x0A",
+                "oldNextInstruction": "POP"
+              },
+              "next": {
+                "pc": "0x01343B",
+                "classification": "UNHANDLED_MMIO",
+                "clock": 55215480
+              }
+            },
+            {
+              "path": "nack-low",
+              "priorClock": 54840169,
+              "wordPc": "0x0133BD",
+              "observation": {
+                "level": 1,
+                "vector": "0x00F0",
+                "returnPc": "0x0133BD",
+                "clocks": 2,
+                "priorCtrla": "0x20",
+                "enabledCtrla": "0x21",
+                "nextDataAddress": "0x0BA0",
+                "attemptedData": "0x0A",
+                "oldNextInstruction": "POP"
+              },
+              "next": {
+                "pc": "0x01343B",
+                "classification": "UNHANDLED_MMIO",
+                "clock": 54840239
+              }
+            },
+            {
+              "path": "nack-high",
+              "priorClock": 54841581,
+              "wordPc": "0x0133BD",
+              "observation": {
+                "level": 1,
+                "vector": "0x00F0",
+                "returnPc": "0x0133BD",
+                "clocks": 2,
+                "priorCtrla": "0x20",
+                "enabledCtrla": "0x21",
+                "nextDataAddress": "0x0BA0",
+                "attemptedData": "0x0A",
+                "oldNextInstruction": "POP"
+              },
+              "next": {
+                "pc": "0x01343B",
+                "classification": "UNHANDLED_MMIO",
+                "clock": 54841651
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low",
+              "cycles": 55213588,
+              "instructions": 38220821,
+              "reads": 258400,
+              "pc": "0x01343B",
+              "stop": "UNHANDLED_MMIO",
+              "prefixCuts": 49,
+              "evidenceSha256": "ed4edf6939dad604699c53fa9ce09089175c02335fb1d8a48070f61231cac5b2",
+              "traceSuffixSha256": "66d06a08c7e2b64a9a9b8c389be91e8091ebde2a97c3f47d4bb0540a8591b15b"
+            },
+            "high": {
+              "path": "1/calendar-high",
+              "cycles": 55215480,
+              "instructions": 38222011,
+              "reads": 258400,
+              "pc": "0x01343B",
+              "stop": "UNHANDLED_MMIO",
+              "prefixCuts": 49,
+              "evidenceSha256": "96a8628c2ea670638baf37b266332a338904591cb9c2b1ebc71c1bb57c7bf765",
+              "traceSuffixSha256": "bb03867af2cd905c70415bc7a4926556a60a4080e933bbb8653d8a6280cb258c"
+            }
+          },
+          "regressions": 593,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "bd67b4bcb663b9e326648cf536ee58ebedac452a76e7d0c904de50131c70d10d",
+          "previous": "post-rtc-ld-y-plus",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "2320561e0e0f4ae21ff1d9f2b1482cfc66bf2b0e976b4a17bf5fe55d0a46c7f1",
+          "controlsSha256": "8acce97e6968bc2634fa5766b8e606afc17fee4834d9b23ee68a2a0bad80c2c0",
+          "localReportSha256": "5361e0409629cbc253f6692aa7b9e2600e0772ef9bb4cb52327fda94681718b2"
+        }
+      ],
+      "usartRegisterCrossCheck": {
+        "scope": "Two additional reset-vector diagnostics before the first USARTF0.DATA store",
+        "low": {
+          "clock": 55213588,
+          "sha256": "f3faaa05191ae486dc53d6996b6dc6cbb03c2620690df61a6f9ccf29b2b90373"
+        },
+        "high": {
+          "clock": 55215480,
+          "sha256": "b3016f389110b3fdabbcfa977997b3f3d40d8ba715825d18992680ee7a046115"
+        },
+        "wordPc": "0x01343B",
+        "enableWordPc": "0x007E0B",
+        "enableBusClock": 53699657,
+        "ctrlb": 24,
+        "data": 10
+      }
     }
   }
 }

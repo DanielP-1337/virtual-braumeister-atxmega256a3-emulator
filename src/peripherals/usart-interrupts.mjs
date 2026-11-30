@@ -1,15 +1,24 @@
 // ATxmega256A3 USARTF0.CTRLA, XMEGA A manual section 21.15.3.
 export const USARTF0_CTRLA = 0x0ba3;
+export const USARTF0_DRE_VECTOR_WORD = 0x00f0;
 const WRITABLE_LEVELS = 0x3f;
 
 export class USARTF0InterruptControl {
-  constructor({ onAccess = null } = {}) {
+  constructor({ onAccess = null, dataRegisterEmpty = () => true } = {}) {
     this.onAccess = onAccess;
+    this.dataRegisterEmpty = dataRegisterEmpty;
     this.reset();
   }
 
   reset() {
     this.ctrla = 0;
+  }
+
+  get dataRegisterEmptyInterrupt() {
+    const level = this.ctrla & 3;
+    // DREIF is set at reset and remains set while the transmit buffer is empty.
+    if (!level || !this.dataRegisterEmpty()) return null;
+    return { peripheral: 'USARTF0', vectorWord: USARTF0_DRE_VECTOR_WORD, level, source: 'dre' };
   }
 
   snapshot() {

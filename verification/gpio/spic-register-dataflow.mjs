@@ -21,6 +21,7 @@ export function spicRegisterDataflow(firstFrame = 30) {
   }
   function pointerFor(op) {
     if ((op & 0xd000) === 0x8000) return op & 8 ? 28 : 30;
+    if ((op & 0xfe0f) === 0x9009) return 28;
     return (op & 15) === 1 ? 30 : 26;
   }
   function checkPointer(pair) {
