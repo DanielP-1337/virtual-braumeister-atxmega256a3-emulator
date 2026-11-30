@@ -2,6 +2,8 @@
 
 The original firmware drew the German main menu in an isolated replay from two captured startup states. Two reset runs followed the foreground through about 105 million clocks, and longer continuations reached the serial handshake. The startup report gives the exact checkpoints, the RTC memory ranges read later, and the commands to reproduce the menu image. [Main-menu startup checkpoints](MAIN-MENU-STARTUP-RESULTS.md)
 
+A hardware power-on capture confirmed that a Braumeister controller reads all eight MCP79412 identifier bytes at `0x57`, then starts a separate RTC access at `0x6F`. [Measured power-on read](../hardware/README.md#measured-power-on-read)
+
 All 32 ADC/PF6/PF7/PF4 paths received 51 individually swept SPIC replies after the second RTC read. The next individual input is the reply to byte 3 of pass 10 on SPIC frame 246,684 at word PC `0x00FD24`, between 53,773,885 and 53,774,213 emulator clocks. ADC group 79 stops at `0x0132B2` while the identifier STOP is pending. [Post-RTC SPIC repeat verification](SPIC-AFTER-RTC-REPEAT-CONTINUATION.md)
 
 The SPIC dataflow and PORTF runs follow the 32 initial paths beyond the individual byte sweeps. The latest verified paths stopped at `0x00FD24` (`SPI_UNKNOWN_RX`, 64 paths) after 53,799,842–53,799,958 emulator clocks. Their last consumed SPIC frames were 246,949–246,952. [SPI and PORTF results](POST-RTC-SPI-AND-PORTF-RESULTS.md)

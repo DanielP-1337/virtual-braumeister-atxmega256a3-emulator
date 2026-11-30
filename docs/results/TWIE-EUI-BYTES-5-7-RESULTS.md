@@ -1,6 +1,6 @@
 # MCP79412 identifier bytes five through seven
 
-BrewControl 1.1.27 requests the **eighth identifier byte** from I²C address `0x57` at offset `0xF7`, word PC `0x01334D`. From the reset vector, the synthetic prefix `A5 5A C3 3C 96 69 87` reaches this instruction after **37,298,802 instructions and 53,732,071 emulator clocks** with ADC phase 0 and PF6 low. The physical identifier bytes are unknown. [Previous firmware stop](TWIE-EUI-BYTES-2-4-RESULTS.md) · [Board and capture guide](../hardware/README.md#capturing-the-power-on-read-at-0x57)
+BrewControl 1.1.27 requests the **eighth identifier byte** from I²C address `0x57` at offset `0xF7`, word PC `0x01334D`. From the reset vector, the synthetic prefix `A5 5A C3 3C 96 69 87` reaches this instruction after **37,298,802 instructions and 53,732,071 emulator clocks** with ADC phase 0 and PF6 low. [Previous firmware stop](TWIE-EUI-BYTES-2-4-RESULTS.md) · [Later hardware measurement](../hardware/README.md#measured-power-on-read)
 
 | Byte tested | EEPROM offset | Earlier synthetic bytes | SRAM destination | Clock at next request, phase 0 / PF6 low | Next byte |
 | ---: | --- | --- | --- | ---: | ---: |

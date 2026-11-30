@@ -29,6 +29,6 @@ The wire address byte is `0xAE`. The table gives the next stop for each possible
 | ACK | `0x0132FB` | 53,705,769 | ACK or NACK for the offset byte `0xF0` sent to `0x57` |
 | NACK | `0x0132B2` | 53,706,193 | Response to a new write address byte `0xDE` for `0x6F` |
 
-The driver requests eight bytes at offset `0xF0` from `0x57` and later requests eight bytes at offset `0x00` from `0x6F`. The tested ACK and NACK are alternatives. The physical device responses and the rest of the board boot remain open. A further 1,408 CPU executions cover the nearby pin samples and both address outcomes. [Conditional traces and next requests](reset-runs.json)
+The driver requests eight bytes at offset `0xF0` from `0x57` and later requests eight bytes at offset `0x00` from `0x6F`. A further 1,408 CPU executions cover the nearby pin samples and both address outcomes. A subsequent hardware capture recorded both eight-byte reads on one controller. [Conditional traces and next requests](reset-runs.json) · [Measured power-on read](../hardware/README.md#measured-power-on-read)
 
 Each of the ADC start, flag polling, result read, and TWIE address steps passed **562 Node tests**, four Python comparison tests, the export test, 11 historical trace checks, and 16 original-file checks. The three standard controls ran twice per step. The independent direct-peripheral `LDS` probe still measures one emulator clock against two expected clocks. [Reset controls](README.md#reset-controls) · [LDS timing probe](../../verification/cpu/lds-mmio-timing.mjs)

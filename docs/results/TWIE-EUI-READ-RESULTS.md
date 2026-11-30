@@ -1,6 +1,6 @@
 # First byte of the MCP79412 identifier
 
-BrewControl 1.1.27 reads one byte from the MCP79412 protected EEPROM at offset `0xF0`, stores it at SRAM `0x41D6`, and requests the next byte at word PC `0x01334D`. With ADC phase 0 and the low GPIO profile, that request occurs after **37,286,946 instructions and 53,714,268 emulator clocks**. The value on the physical board is unknown. [Board photo and capture guide](../hardware/README.md#capturing-the-power-on-read-at-0x57)
+BrewControl 1.1.27 reads one byte from the MCP79412 protected EEPROM at offset `0xF0`, stores it at SRAM `0x41D6`, and requests the next byte at word PC `0x01334D`. With ADC phase 0 and the low GPIO profile, that request occurs after **37,286,946 instructions and 53,714,268 emulator clocks**. A later hardware capture confirmed that the read starts at `0xF0`. [Measured power-on read](../hardware/README.md#measured-power-on-read)
 
 ## Three bus inputs
 
