@@ -47,6 +47,7 @@ export function decodeAt(cpu, pc = cpu.pc) {
       register: 16 + ((op >>> 4) & 15), immediate: (op & 15) | ((op >>> 4) & 240),
     } };
   }
+  if ((op & 0xfe08) === 0xfa00) return { ...base, mnemonic: 'BST', operands: { register: d, bit: op & 7 } };
   if ((op & 0xfc08) === 0xfc00 || (op & 0xfd00) === 0x9900) {
     const io=(op & 0xfd00)===0x9900, set=!!(op & 0x200);
     return {...base,mnemonic:io?(set?'SBIS':'SBIC'):(set?'SBRS':'SBRC'),operands:{bit:op&7,...(io?{addressByte:(op>>>3)&31}:{register:d,value:cpu.r[d]})}};

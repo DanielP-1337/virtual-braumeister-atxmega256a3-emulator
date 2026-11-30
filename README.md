@@ -17,7 +17,7 @@ On the paired-calibration, PE2-high profile, BrewControl reads the eight MCP7941
 
 The SPIC dataflow and PORTF runs follow the 32 initial paths beyond the individual byte sweeps. The latest verified paths stopped at `0x00FD24` (`SPI_UNKNOWN_RX`, 64 paths) after 53,799,842–53,799,958 emulator clocks. Their last consumed SPIC frames were 246,949–246,952. [SPI and PORTF results](docs/results/POST-RTC-SPI-AND-PORTF-RESULTS.md)
 
-Two additional reset-vector paths execute `LSR R8` and reach a new RTC transaction. The furthest verified pair reached `0x01343B` (`UNHANDLED_MMIO`) at 55,213,588 and 55,215,480 clocks. [CPU and RTC results](docs/results/POST-RTC-CPU-AND-BUS-RESULTS.md)
+Two additional reset-vector paths execute `LSR R8` and reach a new RTC transaction. The furthest verified pair of synthetic reset runs reached `0x0079C5` (`GPIO_UNRESOLVED_INPUT`) at 87,410,524 clocks on the low schedule and 87,475,036 on the high schedule. [CPU and RTC results](docs/results/POST-RTC-CPU-AND-BUS-RESULTS.md)
 
 Two full resets with a fixed low-input profile, seven zero SPIE replies, ADC clock phase 0, and a PA1 sample of `0x000` reach the TWIE write address `0x57` at word PC `0x0132B2` after **53,702,806 emulator clocks**. Both runs execute 37,279,312 instructions and produce identical traces through that address. Across all 256 ADC clock phases and all 4,096 possible sample values, the first conversion leads to the same bus address. An ACK leads to an offset write of `0xF0`. A NACK leads to a new write address for `0x6F`. The responses of the physical devices are still unknown. [First ADC conversion and both TWIE outcomes](docs/results/ADCA-TWIE-STARTUP-RESULTS.md)
 

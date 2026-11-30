@@ -4,9 +4,19 @@ All 32 ADC/PF6/PF7/PF4 paths received 51 individually swept SPIC replies after t
 
 The SPIC dataflow and PORTF runs follow the 32 initial paths beyond the individual byte sweeps. The latest verified paths stopped at `0x00FD24` (`SPI_UNKNOWN_RX`, 64 paths) after 53,799,842–53,799,958 emulator clocks. Their last consumed SPIC frames were 246,949–246,952. [SPI and PORTF results](POST-RTC-SPI-AND-PORTF-RESULTS.md)
 
-Two additional reset-vector paths execute `LSR R8` and reach a new RTC transaction. The furthest verified pair reached `0x01343B` (`UNHANDLED_MMIO`) at 55,213,588 and 55,215,480 clocks. [CPU and RTC results](POST-RTC-CPU-AND-BUS-RESULTS.md)
+Two additional reset-vector paths execute `LSR R8` and reach a new RTC transaction. The furthest verified pair of synthetic reset runs reached `0x0079C5` (`GPIO_UNRESOLVED_INPUT`) at 87,410,524 clocks on the low schedule and 87,475,036 on the high schedule. [CPU and RTC results](POST-RTC-CPU-AND-BUS-RESULTS.md)
 
 Two complete resets with the fixed low GPIO profile reached the TWIE write address `0x57` at word PC `0x0132B2` after **53,702,806 emulator clocks** and **37,279,312 instructions**. An address ACK leads to an offset write of 0xF0. A NACK leads to a new write address for 0x6F. The response of the physical board is open. [ADC inputs, bus branches, and exact stop clocks](ADCA-TWIE-STARTUP-RESULTS.md)
+
+Sparse internal EEPROM inputs exercise the settings the firmware reads near the start of reset. [Executed EEPROM startup paths](SPARSE-EEPROM-STARTUP-RESULTS.md)
+
+With 327 or 194 known EEPROM bytes, the two reference profiles reach the ADC calibration read and, with explicit PE2 timing, the first RTC write address. [Minimum EEPROM inputs and RTC responses](MINIMAL-EEPROM-RESET-RESULTS.md)
+
+## November 30 six-hour run
+
+BrewControl queued ten `hg?` requests on each of two synthetic USART schedules. With no incoming frame supplied, both boots left the retry loop and reached the PORTF read at word PC `0x0079C5`. The low schedule requested PF7 at 87,410,524 clocks and the high schedule requested PF5 at 87,475,036. [USART retry loop and subsequent PORTF samples](POST-RTC-CPU-AND-BUS-RESULTS.md#portf-samples-after-the-last-serial-retry)
+
+From 07:49 to 13:49 UTC, 24 stages passed 14,579 Node test executions, 96 Python comparisons, and 24 synthetic export tests. The strict, erased, and timed resets each ran twice per stage, for 144 standard resets and 112 additional runs from word PC zero. The `verificationWindows` entry records the 24 stages and their verification hashes. It also lists 38 further stages with native results awaiting the remaining controls. [Machine-readable verification record](reset-runs.json)
 
 ## Startup past SPIC reply 26
 
@@ -41,9 +51,9 @@ Two complete resets with the fixed low GPIO profile reached the TWIE write addre
 | [Post-RTC SPIC replies forty-six through forty-eight](SPIC-AFTER-RTC-BYTES-46-48-RESULTS.md) | 24,576 byte cases through the start of the ninth `02 02 02` pass, including the counter decrement and six reference cold starts through frame 246,681 |
 | [Post-RTC SPIC repeat verification](SPIC-AFTER-RTC-REPEAT-CONTINUATION.md) | 24,576 byte cases, 18 standard resets, and 6 additional cold starts through frame 246,684 |
 | [Post-RTC SPI dataflow and PORTF samples](POST-RTC-SPI-AND-PORTF-RESULTS.md) | 2 verified stages, 96 native SPI witness runs, and 2,048 legal PORTF samples |
-| [CPU, RTC, and USART results](POST-RTC-CPU-AND-BUS-RESULTS.md) | 4 verified stages covering two AVR instructions, the RTC write address, and the USARTF0 data-register-empty interrupt |
+| [CPU, RTC, and USART results](POST-RTC-CPU-AND-BUS-RESULTS.md) | 20 verified stages, 120 standard resets, and 42 additional cold starts |
 
-These nine new stages include 54 standard resets and 18 additional runs from the reset vector. The furthest verified run reached the first write to USARTF0.DATA at word PC `0x01343B`. [Per-stage results and evidence hashes](reset-runs.json)
+The first nine stages of the post-RTC continuation recorded 54 standard resets and 18 additional runs from the reset vector. Those runs reached the first write to USARTF0.DATA at word PC `0x01343B`. [Per-stage results and evidence hashes](reset-runs.json)
 
 The ten SPIC steps add 110 pairs of full reset runs to the 496 pairs recorded through reply 26. The machine-readable snapshot covers 17 further verification steps through the TWIE write address and 75 subsequent steps through the RTC setup error handler, the fresh PF4 sample, and the first 51 post-RTC SPIC replies. Each step includes two runs of each reset control. Six additional pairs of full firmware runs reached the write address, and separate cold starts reached the stops after identifier bytes one, four, and seven. Four additional cold starts checked the PF7 sample after byte eight, the pending STOP in group 79, and the ACK and NACK outcomes at the next RTC write address. Four more cold starts reproduced the outcomes of the three RTC NACKs and the repeated read-address ACK. Six further cold starts checked the first six RTC data bytes against their individual byte sweeps. Four more cold starts checked the final RTC request, the fresh port read, and both PF4 branches at the first post-RTC SPIC reply. 102 further cold starts checked the following 51 SPIC reply boundaries at both fresh PF4 levels. [Machine-readable reset results](reset-runs.json)
 

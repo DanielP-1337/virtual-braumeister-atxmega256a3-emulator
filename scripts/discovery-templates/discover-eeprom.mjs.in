@@ -18,7 +18,7 @@ import { comparisonRun, withComparedLog } from './compare-run.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2), args = {};
 if (argv.length % 2) throw new Error('Arguments require --name value pairs');
-for (let i = 0; i < argv.length; i += 2) { if (!['--firmware', '--output', '--max-steps', '--max-cycles', '--eeprom', '--eeprom-ihex', '--eeprom-state', '--core', '--osc-timing', '--clock-control', '--dfll-reference', '--dfll-enable', '--usartf0-ctrlb', '--usartf0-ctrlc', '--usartf0-ctrla', '--usartf0-baudctrla', '--usartf0-baudctrlb', '--tcc0-counter', '--tcc0-clock', '--tcc0-ctrlb', '--tcc0-period', '--tcc0-intctrla', '--tcd0-period', '--tcd0-cccbuf', '--tcd0-ccdbuf', '--tcd0-ctrlb', '--tcd1-period', '--tcd1-ccabuf', '--tcd1-ccbbuf', '--tcd1-ctrlb', '--tcd1-ctrla', '--dacb-ctrlb', '--dacb-ctrlc', '--dacb-ctrla', '--nvm-calibration', '--synthetic-adcacal0', '--synthetic-adcacal1', '--adca-cal', '--adca-ctrla', '--adca-ctrlb', '--adca-refctrl', '--adca-evctrl', '--adca-prescaler', '--adca-ch0-muxctrl', '--adca-ch0-intctrl', '--adca-ch0-intflags', '--adca-ch0-ctrl', '--adca-ch0-conversion', '--adca-intflags', '--adca-ch0-result', '--synthetic-adca-clock-phase', '--synthetic-adca-ch0-results', '--spie-ctrl', '--spie-intctrl', '--spie-data', '--spie-status', '--synthetic-spie-rx', '--porte-int0mask', '--porte-intctrl', '--synthetic-pe2-high', '--synthetic-portf-in', '--synthetic-spic-first-rx', '--synthetic-spic-next-rx', '--synthetic-twie-address-ack', '--synthetic-twie-first-data-ack', '--synthetic-twie-read-address-ack', '--synthetic-twie-first-read-byte', '--synthetic-twie-second-read-byte', '--synthetic-twie-third-read-byte', '--synthetic-twie-additional-read-bytes', '--synthetic-twie-eui-read', '--synthetic-twie-eui-next-bytes', '--synthetic-twie-after-eui-rtc-address', '--synthetic-twie-after-eui-rtc-offset', '--synthetic-twie-after-eui-rtc-read-address', '--synthetic-twie-after-eui-rtc-read-bytes', '--synthetic-twie-next-rtc', '--compare-run'].includes(argv[i]) || Object.hasOwn(args, argv[i])) throw new Error('Unknown/duplicate argument'); args[argv[i]] = argv[i + 1]; }
+for (let i = 0; i < argv.length; i += 2) { if (!['--firmware', '--output', '--max-steps', '--max-cycles', '--eeprom', '--eeprom-ihex', '--eeprom-state', '--core', '--osc-timing', '--clock-control', '--dfll-reference', '--dfll-enable', '--usartf0-ctrlb', '--usartf0-ctrlc', '--usartf0-ctrla', '--usartf0-baudctrla', '--usartf0-baudctrlb', '--tcc0-counter', '--tcc0-clock', '--tcc0-ctrlb', '--tcc0-period', '--tcc0-intctrla', '--tcd0-period', '--tcd0-cccbuf', '--tcd0-ccdbuf', '--tcd0-ctrlb', '--tcd1-period', '--tcd1-ccabuf', '--tcd1-ccbbuf', '--tcd1-ctrlb', '--tcd1-ctrla', '--dacb-ctrlb', '--dacb-ctrlc', '--dacb-ctrla', '--nvm-calibration', '--synthetic-adcacal0', '--synthetic-adcacal1', '--adca-cal', '--adca-ctrla', '--adca-ctrlb', '--adca-refctrl', '--adca-evctrl', '--adca-prescaler', '--adca-ch0-muxctrl', '--adca-ch0-intctrl', '--adca-ch0-intflags', '--adca-ch0-ctrl', '--adca-ch0-conversion', '--adca-intflags', '--adca-ch0-result', '--synthetic-adca-clock-phase', '--synthetic-adca-ch0-results', '--spie-ctrl', '--spie-intctrl', '--spie-data', '--spie-status', '--synthetic-spie-rx', '--porte-int0mask', '--porte-intctrl', '--synthetic-pe2-high', '--synthetic-portf-in', '--synthetic-spic-first-rx', '--synthetic-spic-next-rx', '--synthetic-twie-address-ack', '--synthetic-twie-first-data-ack', '--synthetic-twie-read-address-ack', '--synthetic-twie-first-read-byte', '--synthetic-twie-second-read-byte', '--synthetic-twie-third-read-byte', '--synthetic-twie-additional-read-bytes', '--synthetic-twie-eui-read', '--synthetic-twie-eui-next-bytes', '--synthetic-twie-after-eui-rtc-address', '--synthetic-twie-after-eui-rtc-offset', '--synthetic-twie-after-eui-rtc-read-address', '--synthetic-twie-after-eui-rtc-read-bytes', '--synthetic-twie-next-rtc', '--synthetic-usartf0-dre', '--compare-run'].includes(argv[i]) || Object.hasOwn(args, argv[i])) throw new Error('Unknown/duplicate argument'); args[argv[i]] = argv[i + 1]; }
 const eepromScenario = args['--eeprom-state'];
 if (eepromScenario !== undefined && eepromScenario !== 'erased') throw new Error('Expected --eeprom-state erased');
 if (eepromScenario && (args['--eeprom'] !== undefined || args['--eeprom-ihex'] !== undefined)) {
@@ -47,6 +47,9 @@ if (!['mapped', 'unmapped'].includes(usartControl) || (usartControl === 'mapped'
   throw new Error('USARTF0 control requires the current core. Use --usartf0-ctrlb mapped or unmapped.');
 }
 const Usart = usartControl === 'mapped' ? (await import('../src/peripherals/usart.mjs')).USARTF0Control : null;
+const dreInput = args['--synthetic-usartf0-dre'];
+const dreObservation = dreInput === undefined ? null
+  : (await import('../src/peripherals/usart.mjs')).parseDreObservation(dreInput);
 const frameControl = args['--usartf0-ctrlc'] ?? usartControl;
 if (!['mapped', 'unmapped'].includes(frameControl) || (frameControl === 'mapped' && usartControl !== 'mapped')) {
   throw new Error('USARTF0 frame control requires mapped CTRLB. Use --usartf0-ctrlc mapped or unmapped.');
@@ -59,6 +62,7 @@ if (!['mapped', 'unmapped'].includes(interruptControl) || (interruptControl === 
 const InterruptControl = interruptControl === 'mapped'
   ? (await import('../src/peripherals/usart-interrupts.mjs')).USARTF0InterruptControl : null;
 const baudControl = args['--usartf0-baudctrla'] ?? interruptControl;
+if (dreObservation && !(Usart && InterruptControl)) throw new Error('Synthetic DRE observations require mapped USARTF0 data and interrupt controls');
 if (!['mapped', 'unmapped'].includes(baudControl) || (baudControl === 'mapped' && core !== 'current')) {
   throw new Error('USARTF0 baud control requires the current core. Use --usartf0-baudctrla mapped or unmapped.');
 }
@@ -286,8 +290,8 @@ try {
       context: () => ({ pcWord: c.pc, instructionAttempt: c.steps + 1 }),
       fault: (reason, details) => c.fault(reason, details) });
     const usartAccesses = [];
-    const usart = Usart ? new Usart({ onAccess: e => usartAccesses.push(e), frameFormat: () => frame?.snapshot() }) : null;
-    usart?.register(c.bus.mmio, { mapTransmitData: Boolean(InterruptControl),
+    const usart = Usart ? new Usart({ onAccess: e => usartAccesses.push(e), frameFormat: () => frame?.snapshot(), dreObservation }) : null;
+    usart?.register(c.bus.mmio, { mapTransmitData: Boolean(InterruptControl), mapTransmitQueue: Boolean(InterruptControl),
       fault: (reason, details) => c.fault(reason, details), context: () => ({ pcWord: c.pc, instructionAttempt: c.steps + 1 }) });
     const baudAccesses = [];
     const baud = BaudControl ? new BaudControl({ onAccess: e => baudAccesses.push(e) }) : null;
@@ -333,7 +337,7 @@ try {
       context: () => ({ pcWord: c.pc, instructionAttempt: c.steps + 1 }) });
     const interruptAccesses = [];
     const interrupts = InterruptControl ? new InterruptControl({ onAccess: e => interruptAccesses.push(e),
-      dataRegisterEmpty: () => usart?.transmitBufferEmpty ?? true }) : null;
+      dataRegisterEmpty: cycle => usart ? usart.dataRegisterEmptyAt(cycle) : true }) : null;
     interrupts?.register(c.bus.mmio, { context: () => ({ pcWord: c.pc, instructionAttempt: c.steps + 1 }) });
     const frameAccesses = [];
     const frame = Frame ? new Frame({ onAccess: e => frameAccesses.push(e) }) : null;
@@ -374,7 +378,7 @@ try {
       return twi.interruptRequest;
     }, ...(timerInterrupts ? [cycle => timerInterrupts.request(cycle)] : []), ...(spie ? [cycle => spie.interruptRequest(cycle)] : []),
       ...(portIntctrlMode === 'mapped' ? [cycle => portInterrupts.request(cycle)] : []),
-      ...(interrupts ? [() => interrupts.dataRegisterEmptyInterrupt] : [])],
+      ...(interrupts ? [cycle => interrupts.dataRegisterEmptyRequest(cycle)] : [])],
       onAcknowledge: (request, cycle) => {
         timerInterrupts?.acknowledge(request, cycle);
         spie?.acknowledgeInterrupt(request);
@@ -566,6 +570,7 @@ try {
   result = { ...a.diagnostic, firmwareSha256, nodeVersion: process.version, deterministicReplay: true, traceSha256: a.traceSha256, startupCheckpoint: a.checkpoint, completedApplicationInstructions: a.checkpoint ? a.diagnostic.completedInstructions - a.checkpoint.instructions : null };
   result.discoveryAcceptanceVerified = previousPrefixVerified && mappingVerified && oriVerified && statusReadCompleted && skipVerified && a.checkpoint?.verified === true; result.previous002fInstructionPrefixVerified=previousPrefixVerified; result.mappingVerified=mappingVerified; result.mappingEnableEvent=mapped; result.eepromState=a.eepromState; result.eepromAccessEvents=a.eepromEvents.length; result.oriVerified=oriVerified; result.executedOri=ori; result.skipVerified=skipVerified; result.executedSkip=skip; result.previousInstructionSha256=a.previousInstructionSha256; result.nvmStatusReadCompleted=statusReadCompleted; result.nvmEnabled=true; result.nvmAccesses=nvmAccesses; result.nvmState=a.nvmState; result.completedInstructionSha256 = a.completedInstructionSha256; result.previousGpioInstructionPrefixVerified = previousPrefixVerified; result.gpioEnabled = true; result.gpioAccesses = a.gpioEvents.length; result.gpioState = a.gpioState;
   if (pe2Input) result.pe2Input = pe2Input.report;
+  if (dreObservation) result.usartDreInput = {provenance:'synthetic', ...dreObservation};
   if (portf) result.portfInput = portf.report;
   if (spicInput) result.spicInput = spicInput.report;
   if (adcaInput) result.adcaInput = { provenance: 'synthetic', ...adcaInput };

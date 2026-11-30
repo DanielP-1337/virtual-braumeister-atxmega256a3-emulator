@@ -136,6 +136,12 @@ export class XmegaCPU {
         const leftValue = this.r[d], rightValue = this.r[rr];
         skip = { taken: leftValue === rightValue, leftRegister: d, rightRegister: rr, leftValue, rightValue, skippedWords: 0 };
       }
+      else if ((op & 0xfe08) === 0xfa00) {
+        name = 'BST';
+        this.checkPcTarget(next);
+        const bit = (this.r[d] >>> (op & 7)) & 1;
+        this.sreg = (this.sreg & 0xbf) | (bit << 6);
+      }
       else if ((op & 0xfc08) === 0xfc00 || (op & 0xfd00) === 0x9900) {
         const io = (op & 0xfd00) === 0x9900;
         const skipOnSet = !!(op & 0x200);

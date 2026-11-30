@@ -15,10 +15,21 @@ export class USARTF0InterruptControl {
   }
 
   get dataRegisterEmptyInterrupt() {
+    return this.dataRegisterEmptyRequest();
+  }
+
+  dataRegisterEmptyRequest(cycle) {
     const level = this.ctrla & 3;
     // DREIF is set at reset and remains set while the transmit buffer is empty.
-    if (!level || !this.dataRegisterEmpty()) return null;
-    return { peripheral: 'USARTF0', vectorWord: USARTF0_DRE_VECTOR_WORD, level, source: 'dre' };
+    if (!level) return null;
+    const empty = this.dataRegisterEmpty(cycle);
+    if (empty === false) return null;
+    const request = { peripheral: 'USARTF0', vectorWord: USARTF0_DRE_VECTOR_WORD, level, source: 'dre' };
+    if (empty === null) request.uncertainty = {
+      classification: 'USART_DRE_SHIFT_TIMING',
+      reason: 'USARTF0 DRE arbitration depends on when the queued character entered the shift register',
+    };
+    return request;
   }
 
   snapshot() {

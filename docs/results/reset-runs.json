@@ -19203,6 +19203,48 @@
         }
       },
       {
+        "stage": "post-rtc-bus-2",
+        "name": "RTC write-byte acknowledgment at 0x0132FB",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 602,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-bus-3",
+        "name": "RTC address acknowledgment at 0x013312",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 605,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
         "stage": "post-rtc-ld-y-plus",
         "name": "LD R18,Y+ at word PC 0x00FFB9",
         "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
@@ -19229,6 +19271,300 @@
         "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
         "checks": {
           "passed": 593,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-idle",
+        "name": "First enabled USARTF0 transmission at word PC 0x01343B",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 600,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-queued",
+        "name": "Second USARTF0 character at word PC 0x01343B",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 602,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-dre-observation",
+        "name": "Both USARTF0 holding-register states at word PC 0x0133BE",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 605,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-return-window",
+        "name": "USARTF0 holding-register transitions through the next transmitter control read",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 607,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-rearm-window",
+        "name": "USARTF0 arbitration across four writes to the interrupt level register",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 607,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-character",
+        "name": "USARTF0 arbitration for the queued character 0x67",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 609,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-message",
+        "name": "Startup serial message from the USARTF0 transmit buffer",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 609,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-portf",
+        "name": "PORTF sample 1 following the startup serial message",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 609,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-baud-window",
+        "name": "Baud-rate bounds for the first USARTF0 holding-register handoff",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 609,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-paced-message",
+        "name": "Startup serial message under baud-paced handoff schedules",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 609,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-paced-wait",
+        "name": "Serial receive timeout after the baud-paced startup message",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 609,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-paced-retry",
+        "name": "Second receive timeout after a baud-paced serial retry",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 609,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-usart-paced-exit",
+        "name": "Exit from the ten-attempt serial handshake with the programmed baud divider",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 611,
+          "failed": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "historicalTraces": 11,
+          "originalFiles": 16,
+          "firmwareComparisonTests": 4,
+          "syntheticExportPipeline": "PASS"
+        },
+        "matchingResetsPerControl": 2,
+        "controlTraceSha256": {
+          "strict": "586c8a3cddec681d364fa0946b1a93c10e3a33f1e16279633f9c5c3cdd5b86b1",
+          "erased": "f1c3c76e63bf02be9c79af87a00d8825ec7e987f7522a86ae2572b3ee40bd099",
+          "timed": "4f097b5c65e2ac7718667c0f6a7a3c446dd41432f2f968d2bcbc4bc866ae05d1"
+        }
+      },
+      {
+        "stage": "post-rtc-rtc-nack-enabled",
+        "name": "RTC offset and repeated-address NACKs with USARTF0 transmission enabled",
+        "report": "POST-RTC-CPU-AND-BUS-RESULTS.md",
+        "checks": {
+          "passed": 607,
           "failed": 0,
           "skipped": 0,
           "cancelled": 0,
@@ -61232,14 +61568,14 @@
       "profile": "The extended reset-vector runs use ADC phase 0, calibration 0x5A/0x03, PE2 high, earlier PF6/PF7 low, and complementary fresh PF4 and later PORTF schedules. The native route matrices list the additional ADC phases and pin histories they cover. Physical inputs are unknown.",
       "firstVariableSpicFrame": 246681,
       "counts": {
-        "stages": 4,
-        "standardResets": 24,
-        "coldStarts": 8,
-        "wireCases": 4,
+        "stages": 20,
+        "standardResets": 120,
+        "coldStarts": 42,
+        "wireCases": 12,
         "spicCases": 0,
-        "gpioCases": 0,
-        "freshWireReplays": 4,
-        "freshGpioReplays": 0
+        "gpioCases": 256,
+        "freshWireReplays": 12,
+        "freshGpioReplays": 8
       },
       "stages": [
         {
@@ -61463,6 +61799,288 @@
           "localReportSha256": "901edfa5e5c56695a1db71bced4694aaeb9854bdf915f70b85fcaa28e9431654"
         },
         {
+          "stage": "post-rtc-bus-2",
+          "title": "RTC write-byte acknowledgment at 0x0132FB",
+          "headline": "The native AVR and TWI master tested ACK and NACK for data byte `0x00` at seven-bit address `0x6F` across 2 reference pin schedules.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "wireCases": 4,
+            "independentReplays": 4,
+            "testedSchedules": 2,
+            "carriedSchedules": 0,
+            "publicRtcQueries": 18,
+            "publicRtcReplays": 4
+          },
+          "stops": [
+            {
+              "path": "low",
+              "clock": 54467860,
+              "request": {
+                "pc": 78587,
+                "cycle": 54467860,
+                "action": "write",
+                "address": 111,
+                "index": 0,
+                "value": 0,
+                "supplied": null
+              },
+              "reference": true,
+              "referenceNext": {
+                "pc": "0x013312",
+                "clock": 54470831,
+                "classification": "TWI_UNKNOWN_ACK"
+              },
+              "outcomes": [
+                {
+                  "pc": "0x00FD24",
+                  "classification": "SPI_UNKNOWN_RX",
+                  "next": null,
+                  "values": 1,
+                  "clocks": [
+                    54471518,
+                    54471518
+                  ]
+                },
+                {
+                  "pc": "0x013312",
+                  "classification": "TWI_UNKNOWN_ACK",
+                  "next": {
+                    "action": "address",
+                    "address": 111,
+                    "read": true,
+                    "repeated": true
+                  },
+                  "values": 1,
+                  "clocks": [
+                    54470831,
+                    54470831
+                  ]
+                }
+              ]
+            },
+            {
+              "path": "high",
+              "clock": 54468761,
+              "request": {
+                "pc": 78587,
+                "cycle": 54468761,
+                "action": "write",
+                "address": 111,
+                "index": 0,
+                "value": 0,
+                "supplied": null
+              },
+              "reference": true,
+              "referenceNext": {
+                "pc": "0x013312",
+                "clock": 54471732,
+                "classification": "TWI_UNKNOWN_ACK"
+              },
+              "outcomes": [
+                {
+                  "pc": "0x00FD24",
+                  "classification": "SPI_UNKNOWN_RX",
+                  "next": null,
+                  "values": 1,
+                  "clocks": [
+                    54472419,
+                    54472419
+                  ]
+                },
+                {
+                  "pc": "0x013312",
+                  "classification": "TWI_UNKNOWN_ACK",
+                  "next": {
+                    "action": "address",
+                    "address": 111,
+                    "read": true,
+                    "repeated": true
+                  },
+                  "values": 1,
+                  "clocks": [
+                    54471732,
+                    54471732
+                  ]
+                }
+              ]
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/low",
+              "cycles": 54470831,
+              "instructions": 37765912,
+              "reads": 252216,
+              "pc": "0x013312",
+              "stop": "TWI_UNKNOWN_ACK",
+              "prefixCuts": 49,
+              "evidenceSha256": "22c353b4e076424e9e8bd51cfd1e7761344339aefc226ffbfe89b86e741097b9",
+              "traceSuffixSha256": "0beffea3c91d767ba802ccb66285393c01d6b1754e44a5d6e2727477fe0ba282"
+            },
+            "high": {
+              "path": "1/high",
+              "cycles": 54471732,
+              "instructions": 37766479,
+              "reads": 252216,
+              "pc": "0x013312",
+              "stop": "TWI_UNKNOWN_ACK",
+              "prefixCuts": 49,
+              "evidenceSha256": "0951a309c66f67a86b550cd53cc17c43866fe1a8bfe024d4822dce83fb99c629",
+              "traceSuffixSha256": "dcd40e7f8cefce91b3518bf4dd4f9a4791bea2a97ea57fb5f29adfbde2d0b2c1"
+            }
+          },
+          "regressions": 602,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "51b1ae94da0bd5a3a282777418410a0049d7c83337c962f57f1b85b444928d32",
+          "previous": "post-rtc-bus-1",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "4daf697098ee6b3033a61405f92735b9fcc2bd113d581ca691d6d2dfbd67e1a5",
+          "controlsSha256": "f8c3b8ad33b668a6b031454ccc55ee9f9cb0a444be0fe67980492d0eb2f3ab95",
+          "localReportSha256": "edad004655a90cf7144a0c84cb1c82766deb4261a4ef3aff99f95c32026c052c"
+        },
+        {
+          "stage": "post-rtc-bus-3",
+          "title": "RTC address acknowledgment at 0x013312",
+          "headline": "The native AVR and TWI master tested ACK and NACK for the read address at seven-bit address `0x6F` across 2 reference pin schedules.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "wireCases": 4,
+            "independentReplays": 4,
+            "testedSchedules": 2,
+            "carriedSchedules": 0,
+            "publicRtcQueries": 26,
+            "publicRtcReplays": 4
+          },
+          "stops": [
+            {
+              "path": "low",
+              "clock": 54470831,
+              "request": {
+                "pc": 78610,
+                "cycle": 54470831,
+                "action": "address",
+                "address": 111,
+                "read": true,
+                "repeated": true,
+                "supplied": null
+              },
+              "reference": true,
+              "referenceNext": {
+                "pc": "0x013312",
+                "clock": 54470831,
+                "classification": "TWI_UNKNOWN_DATA"
+              },
+              "outcomes": [
+                {
+                  "pc": "0x00FD24",
+                  "classification": "SPI_UNKNOWN_RX",
+                  "next": null,
+                  "values": 1,
+                  "clocks": [
+                    54474280,
+                    54474280
+                  ]
+                },
+                {
+                  "pc": "0x013312",
+                  "classification": "TWI_UNKNOWN_DATA",
+                  "next": {
+                    "action": "read",
+                    "address": 111,
+                    "index": 0
+                  },
+                  "values": 1,
+                  "clocks": [
+                    54470831,
+                    54470831
+                  ]
+                }
+              ]
+            },
+            {
+              "path": "high",
+              "clock": 54471732,
+              "request": {
+                "pc": 78610,
+                "cycle": 54471732,
+                "action": "address",
+                "address": 111,
+                "read": true,
+                "repeated": true,
+                "supplied": null
+              },
+              "reference": true,
+              "referenceNext": {
+                "pc": "0x013312",
+                "clock": 54471732,
+                "classification": "TWI_UNKNOWN_DATA"
+              },
+              "outcomes": [
+                {
+                  "pc": "0x00FD24",
+                  "classification": "SPI_UNKNOWN_RX",
+                  "next": null,
+                  "values": 1,
+                  "clocks": [
+                    54475181,
+                    54475181
+                  ]
+                },
+                {
+                  "pc": "0x013312",
+                  "classification": "TWI_UNKNOWN_DATA",
+                  "next": {
+                    "action": "read",
+                    "address": 111,
+                    "index": 0
+                  },
+                  "values": 1,
+                  "clocks": [
+                    54471732,
+                    54471732
+                  ]
+                }
+              ]
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/low",
+              "cycles": 54470831,
+              "instructions": 37765912,
+              "reads": 252216,
+              "pc": "0x013312",
+              "stop": "TWI_UNKNOWN_DATA",
+              "prefixCuts": 49,
+              "evidenceSha256": "a458dc966e9fc40d2ffe5b54f6aafe0b5ba9888df3c5182bece03405697f3a36",
+              "traceSuffixSha256": "0beffea3c91d767ba802ccb66285393c01d6b1754e44a5d6e2727477fe0ba282"
+            },
+            "high": {
+              "path": "1/high",
+              "cycles": 54471732,
+              "instructions": 37766479,
+              "reads": 252216,
+              "pc": "0x013312",
+              "stop": "TWI_UNKNOWN_DATA",
+              "prefixCuts": 49,
+              "evidenceSha256": "61f6a5d67f80306900b49c5362016ed8f6390f7e3254453de7caa92d8306b81e",
+              "traceSuffixSha256": "dcd40e7f8cefce91b3518bf4dd4f9a4791bea2a97ea57fb5f29adfbde2d0b2c1"
+            }
+          },
+          "regressions": 605,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "c0788f91c3a7c3bb692419e44afb4db5d6e8cdca27f73911438caa7b9c138280",
+          "previous": "post-rtc-bus-2",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "76bffc966176b42659b97aa934562161edfac289a20e87a2c4bdfa2700b0fcb7",
+          "controlsSha256": "7f6d6cacb1ac2126519004ef9fdfa484bc672a07626cb5305e29be78de6a587f",
+          "localReportSha256": "a9114dfca526bb47626b28c231a3f9226fd9d4c181fada7ba1de7434f8384b09"
+        },
+        {
           "stage": "post-rtc-ld-y-plus",
           "title": "LD R18,Y+ at word PC 0x00FFB9",
           "headline": "The two reference PORTF schedules with the third RTC transaction acknowledged and the eight synthetic bytes 80 12 08 09 13 04 24 00.",
@@ -61671,6 +62289,4782 @@
           "tapSha256": "2320561e0e0f4ae21ff1d9f2b1482cfc66bf2b0e976b4a17bf5fe55d0a46c7f1",
           "controlsSha256": "8acce97e6968bc2634fa5766b8e606afc17fee4834d9b23ee68a2a0bad80c2c0",
           "localReportSha256": "5361e0409629cbc253f6692aa7b9e2600e0772ef9bb4cb52327fda94681718b2"
+        },
+        {
+          "stage": "post-rtc-usart-idle",
+          "title": "First enabled USARTF0 transmission at word PC 0x01343B",
+          "headline": "Two reset-vector USART register histories locate the earlier TXEN write at word PC 0x007E0B. With the transmitter enabled and idle, the ISR hands 0x0A to the asynchronous shift register.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 2
+          },
+          "stops": [
+            {
+              "path": "calendar-low",
+              "priorClock": 55213588,
+              "wordPc": "0x01343B",
+              "observation": {
+                "enabledBy": "0x007E0B",
+                "enabledAt": 53699657,
+                "ctrlb": "0x18",
+                "ctrlc": "0x0B",
+                "data": "0x0A",
+                "word": 10,
+                "holdingAfter": null,
+                "nextDreLevel": 1,
+                "nextStop": "USART_TX_SHIFT_TIMING",
+                "nextPc": "0x01343B"
+              },
+              "next": {
+                "pc": "0x01343B",
+                "classification": "USART_TX_SHIFT_TIMING",
+                "clock": 55213984
+              }
+            },
+            {
+              "path": "calendar-high",
+              "priorClock": 55215480,
+              "wordPc": "0x01343B",
+              "observation": {
+                "enabledBy": "0x007E0B",
+                "enabledAt": 53699657,
+                "ctrlb": "0x18",
+                "ctrlc": "0x0B",
+                "data": "0x0A",
+                "word": 10,
+                "holdingAfter": null,
+                "nextDreLevel": 1,
+                "nextStop": "USART_TX_SHIFT_TIMING",
+                "nextPc": "0x01343B"
+              },
+              "next": {
+                "pc": "0x01343B",
+                "classification": "USART_TX_SHIFT_TIMING",
+                "clock": 55215876
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low",
+              "cycles": 55213984,
+              "instructions": 38221071,
+              "reads": 258400,
+              "pc": "0x01343B",
+              "stop": "USART_TX_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "7eb108c12e773b435825282e95c173528204d3b6eb3bf4d4138b7c5d078b232b",
+              "traceSuffixSha256": "f9645ad4e14790ea105c703416b205d042d91c902e9a2458ea4e044a8e89794e"
+            },
+            "high": {
+              "path": "1/calendar-high",
+              "cycles": 55215876,
+              "instructions": 38222261,
+              "reads": 258400,
+              "pc": "0x01343B",
+              "stop": "USART_TX_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "9c7401d29a191904cfe4701891328423fba6de994db0e3b729be4c9f39e034e4",
+              "traceSuffixSha256": "dfefcbfebf8b80496e6a9f586573cf022bb4ebf575891504283c1612ef61440e"
+            }
+          },
+          "regressions": 600,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "eec19e342895f093c24f7266e2347863aa88bfb4c38252b085811797422eeba2",
+          "previous": "post-rtc-usart-dre",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "4115dd749553a59239658b96fd7bdfa71fffc34e4ceb36e1df352a850c208e97",
+          "controlsSha256": "5c266c6a8f04bd1b2e39a2f491870ce2b41f952039dde1f5d629a5e93e02d75e",
+          "localReportSha256": "0deec210b187e0185caa32f19727bb1fc5cd5eead9130be6b05521069f43c70e"
+        },
+        {
+          "stage": "post-rtc-usart-queued",
+          "title": "Second USARTF0 character at word PC 0x01343B",
+          "headline": "The second ISR store wrote 0x68 to an empty DATA register 396 clocks after the first character. The register accepted the byte for either state of the output shifter.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 2
+          },
+          "stops": [
+            {
+              "path": "calendar-low",
+              "priorClock": 55213984,
+              "wordPc": "0x01343B",
+              "observation": {
+                "first": 10,
+                "second": 104,
+                "firstBusClock": 55213589,
+                "secondBusClock": 55213985,
+                "dreLevel": 1,
+                "uncertainty": "USART_DRE_SHIFT_TIMING"
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 55214046
+              }
+            },
+            {
+              "path": "calendar-high",
+              "priorClock": 55215876,
+              "wordPc": "0x01343B",
+              "observation": {
+                "first": 10,
+                "second": 104,
+                "firstBusClock": 55215481,
+                "secondBusClock": 55215877,
+                "dreLevel": 1,
+                "uncertainty": "USART_DRE_SHIFT_TIMING"
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 55215938
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low",
+              "cycles": 55214046,
+              "instructions": 38221102,
+              "reads": 258400,
+              "pc": "0x0133BE",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "3ab8c25be21d027b654af12b26b1fcee71bdef1220a169ba9e7d7c9410aafcd4",
+              "traceSuffixSha256": "f2ba739cc46f89f19bc491659f1d918648b844ddc62cf1be2b22cbd9767decc7"
+            },
+            "high": {
+              "path": "1/calendar-high",
+              "cycles": 55215938,
+              "instructions": 38222292,
+              "reads": 258400,
+              "pc": "0x0133BE",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "d61c598d49edf8a51aebd12997842dd2abba50a65ad279b81cc0b5ee1aee1a44",
+              "traceSuffixSha256": "14af3d94de9b040c7ae75ed39552c0de1889e717d04de693ac557679c2858568"
+            }
+          },
+          "regressions": 602,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "a35898382993b7300031eb12d519769ee4aff0507620679d5b173ac30fe1ed80",
+          "previous": "post-rtc-usart-idle",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "aadc9a73462270704d832d68b134132eac2645184e8c36b05c1367e557382af6",
+          "controlsSha256": "b0663fbc2ca05392a7acf06d7e4befc728e8600fdbd593ba664f57cd80c348a1",
+          "localReportSha256": "c260827223ed271561277cd983371ce091990fafc1cb7db29b5a0f092fdd588a"
+        },
+        {
+          "stage": "post-rtc-usart-dre-observation",
+          "title": "Both USARTF0 holding-register states at word PC 0x0133BE",
+          "headline": "The firmware reached a DRE interrupt arbitration point on two PORTF schedules. Each schedule ran with the holding register still busy and with it already empty at that observation.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 4,
+            "heldControls": 4,
+            "nativeFeatureCases": 4,
+            "testedSchedules": 2,
+            "dreStates": 2
+          },
+          "stops": [
+            {
+              "path": "calendar-low-DRE-busy",
+              "priorClock": 55214046,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "state": "busy",
+                "queuedAt": 55213985,
+                "observedAt": 55214046,
+                "request": null,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BF",
+                "clock": 55214048,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-low-DRE-empty",
+              "priorClock": 55214046,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "state": "empty",
+                "queuedAt": 55213985,
+                "observedAt": 55214046,
+                "request": {
+                  "peripheral": "USARTF0",
+                  "vectorWord": 240,
+                  "level": 1,
+                  "source": "dre"
+                },
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55214306,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 55214367,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy",
+              "priorClock": 55215938,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "state": "busy",
+                "queuedAt": 55215877,
+                "observedAt": 55215938,
+                "request": null,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BF",
+                "clock": 55215940,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-empty",
+              "priorClock": 55215938,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "state": "empty",
+                "queuedAt": 55215877,
+                "observedAt": 55215938,
+                "request": {
+                  "peripheral": "USARTF0",
+                  "vectorWord": 240,
+                  "level": 1,
+                  "source": "dre"
+                },
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55216198,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 55216259,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low-DRE-empty",
+              "cycles": 55214367,
+              "instructions": 38221302,
+              "reads": 258400,
+              "pc": "0x0133BE",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "1407c4e8321df2f7fd8dbafd1eca938782e05a2a70ef7d01391d8bb7dfa726aa",
+              "traceSuffixSha256": "fef760956e1c5a1e5a5fc71e99ace9c0faf20e1982d0b07d6884ca3174284892"
+            },
+            "high": {
+              "path": "1/calendar-high-DRE-empty",
+              "cycles": 55216259,
+              "instructions": 38222492,
+              "reads": 258400,
+              "pc": "0x0133BE",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "d694c32afbbb6afd39a1eb5c219aa506155ecd39886ce2019ba33d11c138d771",
+              "traceSuffixSha256": "ec781c5b1dff4d7e324c25d5f12c1e2693871cce60281c53ae5fb3df76f32ca8"
+            }
+          },
+          "regressions": 605,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "additionalCold": {
+            "low-busy": {
+              "path": "0/calendar-low-DRE-busy",
+              "cycles": 55214048,
+              "instructions": 38221103,
+              "reads": 258400,
+              "pc": "0x0133BF",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "90867d42264f2f8fdc93c2ddf7fbbe532e9b14fbd777d202550a1ee081395997",
+              "traceSuffixSha256": "1b1f4900acf38e6e27b9f9a0fe3a66e7ae652ec95d6e41ee9908b68b55b13dfd"
+            },
+            "high-busy": {
+              "path": "1/calendar-high-DRE-busy",
+              "cycles": 55215940,
+              "instructions": 38222293,
+              "reads": 258400,
+              "pc": "0x0133BF",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "4df81dc922c9a284d67f4c097f0712556237450be6f5ad3a7f4c5ed232510f01",
+              "traceSuffixSha256": "e3ffaa925cc2be167e778c64fcc20a1f1077e20470e08edf7dc0d8d5ed833fd0"
+            }
+          },
+          "rawSha256": "7df3fa5d35dd6a2f92a141d50d9272660b46a229ab427766e53924eca1f89034",
+          "previous": "post-rtc-usart-queued",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "21546b24a167c30448fb51e5c187c8672b4af0755e1c570b55bc2bbc3ed13ccd",
+          "controlsSha256": "337c2a24db136b82be7a2d4f832419ef2972916119cd3d3634dbc4a36a88268a",
+          "localReportSha256": "992835ba18b3b8e08d63a40d326545255c7361ce9ee19dcc87bf94b884466753"
+        },
+        {
+          "stage": "post-rtc-usart-return-window",
+          "title": "USARTF0 holding-register transitions through the next transmitter control read",
+          "headline": "After the initial busy observation, both reference schedules exercised every interval between CPU instruction boundaries through the next USARTF0.CTRLA read. Each also tested a holding register still busy at that read.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 92,
+            "testedSchedules": 2,
+            "instructionBoundaries": [
+              46,
+              46
+            ],
+            "terminalClasses": {
+              "USART_DRE_SHIFT_TIMING 0x0133BE": 80,
+              "USART_DRE_SHIFT_TIMING 0x0133B3": 2,
+              "USART_DRE_SHIFT_TIMING 0x0133B4": 2,
+              "USART_DRE_SHIFT_TIMING 0x0133B5": 2,
+              "USART_DRE_SHIFT_TIMING 0x0133B6": 2,
+              "USART_DRE_SHIFT_TIMING 0x0133B7": 4
+            }
+          },
+          "stops": [
+            {
+              "path": "calendar-low-DRE-busy-edge-1",
+              "priorClock": 55214048,
+              "wordPc": "0x0133BF",
+              "observation": {
+                "i": 1,
+                "stillBusy": false,
+                "point": {
+                  "pc": 78783,
+                  "clock": 55214048,
+                  "mnemonic": "RET"
+                },
+                "queuedAt": 55213985,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55214306,
+                    "accepted": true
+                  }
+                ],
+                "immediateVector": 240
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 55214367,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy-edge-2",
+              "priorClock": 55214053,
+              "wordPc": "0x0133D0",
+              "observation": {
+                "i": 2,
+                "stillBusy": false,
+                "point": {
+                  "pc": 78800,
+                  "clock": 55214053,
+                  "mnemonic": "LD"
+                },
+                "queuedAt": 55213985,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55214306,
+                    "accepted": true
+                  }
+                ],
+                "immediateVector": 240
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 55214367,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy-through-control",
+              "priorClock": 55214113,
+              "wordPc": "0x0133B6",
+              "observation": {
+                "i": 46,
+                "stillBusy": true,
+                "point": {
+                  "pc": 78774,
+                  "clock": 55214113,
+                  "mnemonic": "LD"
+                },
+                "queuedAt": 55213985,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  }
+                ],
+                "immediateVector": null
+              },
+              "next": {
+                "pc": "0x0133B7",
+                "clock": 55214114,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy-edge-1",
+              "priorClock": 55215940,
+              "wordPc": "0x0133BF",
+              "observation": {
+                "i": 1,
+                "stillBusy": false,
+                "point": {
+                  "pc": 78783,
+                  "clock": 55215940,
+                  "mnemonic": "RET"
+                },
+                "queuedAt": 55215877,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55216198,
+                    "accepted": true
+                  }
+                ],
+                "immediateVector": 240
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 55216259,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy-edge-2",
+              "priorClock": 55215945,
+              "wordPc": "0x0133D0",
+              "observation": {
+                "i": 2,
+                "stillBusy": false,
+                "point": {
+                  "pc": 78800,
+                  "clock": 55215945,
+                  "mnemonic": "LD"
+                },
+                "queuedAt": 55215877,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55216198,
+                    "accepted": true
+                  }
+                ],
+                "immediateVector": 240
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 55216259,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy-through-control",
+              "priorClock": 55216005,
+              "wordPc": "0x0133B6",
+              "observation": {
+                "i": 46,
+                "stillBusy": true,
+                "point": {
+                  "pc": 78774,
+                  "clock": 55216005,
+                  "mnemonic": "LD"
+                },
+                "queuedAt": 55215877,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  }
+                ],
+                "immediateVector": null
+              },
+              "next": {
+                "pc": "0x0133B7",
+                "clock": 55216006,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low-DRE-busy-through-control",
+              "cycles": 55214114,
+              "instructions": 38221148,
+              "reads": 258400,
+              "pc": "0x0133B7",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "d93814fb1da55ceab1ca8fae2e90d6301360d6aa0c137444fe22ef52a3eae49c",
+              "traceSuffixSha256": "3932092a9a13efaf34268f0fca37a698a9e92cb561521c227f017232a92972df"
+            },
+            "high": {
+              "path": "1/calendar-high-DRE-busy-edge-2",
+              "cycles": 55216259,
+              "instructions": 38222492,
+              "reads": 258400,
+              "pc": "0x0133BE",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "264786af5f236751102dba91a4ad7413e17f5293d9afc2a2eba9e4cf1a619035",
+              "traceSuffixSha256": "6fa676485a61f36e32d65117a5f21fe2d2d51b6f0b3c185a0e2f240b794cd859"
+            }
+          },
+          "regressions": 607,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "8ad3ba1f2b2ffb81f79c33851754c479205180ce43477557ed6966d7ea0231ea",
+          "previous": "post-rtc-usart-dre-observation",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "64d1440aa0e203ab4b2c277240625794385fe80cb3c6a9b856bf928a4b4351a4",
+          "controlsSha256": "f175db3cfe8952a88f9d40d94932a111edefe1b609f8c9bdb72a3100764052a8",
+          "localReportSha256": "0f1cf4b24859c0fb812c59fc25d20a6de115525169d6fff7baddb647806dd498"
+        },
+        {
+          "stage": "post-rtc-usart-rearm-window",
+          "title": "USARTF0 arbitration across four writes to the interrupt level register",
+          "headline": "After the first USARTF0.CTRLA read, both pin schedules tested every instruction-boundary interval for the queued 0x68 through the fourth control write, plus a register still busy at that write. Each interval is a synthetic observation.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 332,
+            "testedSchedules": 2,
+            "casesPerSchedule": [
+              166,
+              166
+            ],
+            "controlWrites": 4
+          },
+          "stops": [
+            {
+              "path": "calendar-low-DRE-busy-through-control-fourth-write-edge-0",
+              "priorClock": 55214114,
+              "wordPc": "0x0133B7",
+              "observation": {
+                "i": 0,
+                "stillBusy": false,
+                "point": {
+                  "pc": 78775,
+                  "clock": 55214114,
+                  "mnemonic": "SBIW"
+                },
+                "queuedAt": 55213985,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55214185,
+                    "accepted": true
+                  }
+                ],
+                "immediateVector": 240
+              },
+              "next": {
+                "pc": "0x0133B8",
+                "clock": 55214246,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy-through-control-fourth-write-edge-164",
+              "priorClock": 55214363,
+              "wordPc": "0x0133BC",
+              "observation": {
+                "i": 164,
+                "stillBusy": false,
+                "point": {
+                  "pc": 78780,
+                  "clock": 55214363,
+                  "mnemonic": "ST X"
+                },
+                "queuedAt": 55213985,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55214434,
+                    "accepted": true
+                  }
+                ],
+                "immediateVector": 240
+              },
+              "next": {
+                "pc": "0x0133BD",
+                "clock": 55214494,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy-through-control-fourth-write-busy",
+              "priorClock": 55214363,
+              "wordPc": "0x0133BC",
+              "observation": {
+                "i": 165,
+                "stillBusy": true,
+                "point": {
+                  "pc": 78780,
+                  "clock": 55214363,
+                  "mnemonic": "ST X"
+                },
+                "queuedAt": 55213985,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  }
+                ],
+                "immediateVector": null
+              },
+              "next": {
+                "pc": "0x0133BD",
+                "clock": 55214364,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy-through-control-fourth-write-edge-0",
+              "priorClock": 55216006,
+              "wordPc": "0x0133B7",
+              "observation": {
+                "i": 0,
+                "stillBusy": false,
+                "point": {
+                  "pc": 78775,
+                  "clock": 55216006,
+                  "mnemonic": "SBIW"
+                },
+                "queuedAt": 55215877,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55216077,
+                    "accepted": true
+                  }
+                ],
+                "immediateVector": 240
+              },
+              "next": {
+                "pc": "0x0133B8",
+                "clock": 55216138,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy-through-control-fourth-write-edge-164",
+              "priorClock": 55216255,
+              "wordPc": "0x0133BC",
+              "observation": {
+                "i": 164,
+                "stillBusy": false,
+                "point": {
+                  "pc": 78780,
+                  "clock": 55216255,
+                  "mnemonic": "ST X"
+                },
+                "queuedAt": 55215877,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55216326,
+                    "accepted": true
+                  }
+                ],
+                "immediateVector": 240
+              },
+              "next": {
+                "pc": "0x0133BD",
+                "clock": 55216386,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy-through-control-fourth-write-busy",
+              "priorClock": 55216255,
+              "wordPc": "0x0133BC",
+              "observation": {
+                "i": 165,
+                "stillBusy": true,
+                "point": {
+                  "pc": 78780,
+                  "clock": 55216255,
+                  "mnemonic": "ST X"
+                },
+                "queuedAt": 55215877,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  }
+                ],
+                "immediateVector": null
+              },
+              "next": {
+                "pc": "0x0133BD",
+                "clock": 55216256,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low-DRE-busy-through-control-fourth-write-busy",
+              "cycles": 55214364,
+              "instructions": 38221313,
+              "reads": 258400,
+              "pc": "0x0133BD",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "c318bfd5126e2dc05089f6fac3d2d838c3eeda40013a7add18cf898bba8c17aa",
+              "traceSuffixSha256": "36f2758d997af2adf1375c185f359a4fbc015e347d136b29f153b788cb950ece"
+            },
+            "high": {
+              "path": "1/calendar-high-DRE-busy-through-control-fourth-write-edge-164",
+              "cycles": 55216386,
+              "instructions": 38222583,
+              "reads": 258400,
+              "pc": "0x0133BD",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "d002fc5752c0a084eac580829c08147bba20c04a0bcad7823677563749d03224",
+              "traceSuffixSha256": "1de0954f09ecf1f484e9a702316d0f031a298d71c47399c5fcb5024ceede3e6a"
+            }
+          },
+          "regressions": 607,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "d2703c1438f6f7116c8020b9f86806f402b4a8af1a6ade681903e0508bff2bca",
+          "previous": "post-rtc-usart-return-window",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "a7813cac8e62ffa8a74d8056d958128b9ee8530e835d95b31b23d2c1a547e3ae",
+          "controlsSha256": "a4f00c57d7cd76b47ef5f55e831f8d1fe5adb9410eff623be0891842d8c0e8bd",
+          "localReportSha256": "6b5b577d58346fabfe7e5c99c870077bd4ef5d08b672752dd4178501b6152f17"
+        },
+        {
+          "stage": "post-rtc-usart-character",
+          "title": "USARTF0 arbitration for the queued character 0x67",
+          "headline": "The firmware queued 0x67 after an early or late handoff on each of the two PORTF schedules. Both holding-register states were executed for this new character at its next interrupt arbitration.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 8,
+            "testedSchedules": 4,
+            "busyCases": 4
+          },
+          "stops": [
+            {
+              "path": "calendar-low-DRE-empty-next-busy",
+              "priorClock": 55214367,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55214306,
+                    "accepted": true
+                  }
+                ],
+                "secondState": "busy",
+                "queuedAt": 55214306,
+                "clock": 55214367,
+                "firstTiming": "early"
+              },
+              "next": {
+                "pc": "0x0133BF",
+                "clock": 55214369,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-low-DRE-empty-next-empty",
+              "priorClock": 55214367,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55214306,
+                    "accepted": true
+                  },
+                  {
+                    "word": 63,
+                    "cycle": 55214627,
+                    "accepted": true
+                  }
+                ],
+                "secondState": "empty",
+                "queuedAt": 55214306,
+                "clock": 55214367,
+                "firstTiming": "early"
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 55214688,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-empty-next-busy",
+              "priorClock": 55216259,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55216198,
+                    "accepted": true
+                  }
+                ],
+                "secondState": "busy",
+                "queuedAt": 55216198,
+                "clock": 55216259,
+                "firstTiming": "early"
+              },
+              "next": {
+                "pc": "0x0133BF",
+                "clock": 55216261,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-empty-next-empty",
+              "priorClock": 55216259,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55216198,
+                    "accepted": true
+                  },
+                  {
+                    "word": 63,
+                    "cycle": 55216519,
+                    "accepted": true
+                  }
+                ],
+                "secondState": "empty",
+                "queuedAt": 55216198,
+                "clock": 55216259,
+                "firstTiming": "early"
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 55216580,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy-through-control-fourth-write-edge-164-next-busy",
+              "priorClock": 55214494,
+              "wordPc": "0x0133BD",
+              "observation": {
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55214434,
+                    "accepted": true
+                  }
+                ],
+                "secondState": "busy",
+                "queuedAt": 55214434,
+                "clock": 55214494,
+                "firstTiming": "late"
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 55214496,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy-through-control-fourth-write-edge-164-next-empty",
+              "priorClock": 55214494,
+              "wordPc": "0x0133BD",
+              "observation": {
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55214434,
+                    "accepted": true
+                  },
+                  {
+                    "word": 63,
+                    "cycle": 55214565,
+                    "accepted": true
+                  }
+                ],
+                "secondState": "empty",
+                "queuedAt": 55214434,
+                "clock": 55214494,
+                "firstTiming": "late"
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 55214626,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy-through-control-fourth-write-edge-164-next-busy",
+              "priorClock": 55216386,
+              "wordPc": "0x0133BD",
+              "observation": {
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55216326,
+                    "accepted": true
+                  }
+                ],
+                "secondState": "busy",
+                "queuedAt": 55216326,
+                "clock": 55216386,
+                "firstTiming": "late"
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 55216388,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy-through-control-fourth-write-edge-164-next-empty",
+              "priorClock": 55216386,
+              "wordPc": "0x0133BD",
+              "observation": {
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55216326,
+                    "accepted": true
+                  },
+                  {
+                    "word": 63,
+                    "cycle": 55216457,
+                    "accepted": true
+                  }
+                ],
+                "secondState": "empty",
+                "queuedAt": 55216326,
+                "clock": 55216386,
+                "firstTiming": "late"
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 55216518,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low-DRE-empty-next-busy",
+              "cycles": 55214369,
+              "instructions": 38221303,
+              "reads": 258400,
+              "pc": "0x0133BF",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "9dc3762308f633e992e7537a621281f8c03aa4ad1ceed730f81fd4c5e09e556f",
+              "traceSuffixSha256": "63056ac849b38a2d24de9252e3fb7aeec4397850825509b38595a7f750b0cae5"
+            },
+            "high": {
+              "path": "1/calendar-high-DRE-busy-through-control-fourth-write-edge-164-next-empty",
+              "cycles": 55216518,
+              "instructions": 38222664,
+              "reads": 258400,
+              "pc": "0x0133BE",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "f89be22ed6f0d761258dc9252605d7855b5616bd0b3b5ee476e5f289988f2d7c",
+              "traceSuffixSha256": "1e123f39afd9e60e14929ec509ed1efb43daaf302683a534d0a2b2f98fb3d07c"
+            }
+          },
+          "regressions": 609,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "7219f352b641b4871779a667a76ed38dfb04aa78fb0f43b74af86076fbf46019",
+          "previous": "post-rtc-usart-rearm-window",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "9a10282216e14a8fe1cf31dc9da65d2f6c6602973e07c465ac10b89e802f57e9",
+          "controlsSha256": "381a64cbd72636898ef94e11e5898d90a260a11a2a393dbefc2d7b7153a17908",
+          "localReportSha256": "84299d32a239998e283cfc561a5ad4fd93422e88c884c3192b0604461e2b03b2"
+        },
+        {
+          "stage": "post-rtc-usart-message",
+          "title": "Startup serial message from the USARTF0 transmit buffer",
+          "headline": "Separate synthetic observations emptied each successive holding register at its first eligible arbitration on four incoming histories. Each history continued until the next independent boundary.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 4,
+            "testedSchedules": 4,
+            "acceptedDataBytes": [
+              10,
+              104,
+              103,
+              63,
+              13,
+              10
+            ],
+            "nextPortMask": 32
+          },
+          "stops": [
+            {
+              "path": "calendar-low-DRE-empty-next-empty-drain",
+              "priorClock": 55215330,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55214306,
+                    "accepted": true
+                  },
+                  {
+                    "word": 63,
+                    "cycle": 55214627,
+                    "accepted": true
+                  },
+                  {
+                    "word": 13,
+                    "cycle": 55214948,
+                    "accepted": true
+                  },
+                  {
+                    "word": 10,
+                    "cycle": 55215269,
+                    "accepted": true
+                  }
+                ],
+                "chain": [
+                  {
+                    "queuedAt": 55214627,
+                    "clock": 55214688,
+                    "at": 78782,
+                    "receivedInterrupt": 240,
+                    "nextPc": 78782,
+                    "nextClock": 55215009,
+                    "nextStop": "USART_DRE_SHIFT_TIMING",
+                    "accepted": [
+                      {
+                        "word": 13,
+                        "cycle": 55214948,
+                        "accepted": true
+                      }
+                    ]
+                  },
+                  {
+                    "queuedAt": 55214948,
+                    "clock": 55215009,
+                    "at": 78782,
+                    "receivedInterrupt": 240,
+                    "nextPc": 78782,
+                    "nextClock": 55215330,
+                    "nextStop": "USART_DRE_SHIFT_TIMING",
+                    "accepted": [
+                      {
+                        "word": 10,
+                        "cycle": 55215269,
+                        "accepted": true
+                      }
+                    ]
+                  },
+                  {
+                    "queuedAt": 55215269,
+                    "clock": 55215330,
+                    "at": 78782,
+                    "receivedInterrupt": 240,
+                    "nextPc": 31173,
+                    "nextClock": 55219037,
+                    "nextStop": "GPIO_UNRESOLVED_INPUT",
+                    "accepted": []
+                  }
+                ],
+                "initialWords": [
+                  10,
+                  104,
+                  103,
+                  63
+                ],
+                "firstTiming": "early"
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55219037,
+                "classification": "GPIO_UNRESOLVED_INPUT"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-empty-next-empty-drain",
+              "priorClock": 55217222,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55216198,
+                    "accepted": true
+                  },
+                  {
+                    "word": 63,
+                    "cycle": 55216519,
+                    "accepted": true
+                  },
+                  {
+                    "word": 13,
+                    "cycle": 55216840,
+                    "accepted": true
+                  },
+                  {
+                    "word": 10,
+                    "cycle": 55217161,
+                    "accepted": true
+                  }
+                ],
+                "chain": [
+                  {
+                    "queuedAt": 55216519,
+                    "clock": 55216580,
+                    "at": 78782,
+                    "receivedInterrupt": 240,
+                    "nextPc": 78782,
+                    "nextClock": 55216901,
+                    "nextStop": "USART_DRE_SHIFT_TIMING",
+                    "accepted": [
+                      {
+                        "word": 13,
+                        "cycle": 55216840,
+                        "accepted": true
+                      }
+                    ]
+                  },
+                  {
+                    "queuedAt": 55216840,
+                    "clock": 55216901,
+                    "at": 78782,
+                    "receivedInterrupt": 240,
+                    "nextPc": 78782,
+                    "nextClock": 55217222,
+                    "nextStop": "USART_DRE_SHIFT_TIMING",
+                    "accepted": [
+                      {
+                        "word": 10,
+                        "cycle": 55217161,
+                        "accepted": true
+                      }
+                    ]
+                  },
+                  {
+                    "queuedAt": 55217161,
+                    "clock": 55217222,
+                    "at": 78782,
+                    "receivedInterrupt": 240,
+                    "nextPc": 31173,
+                    "nextClock": 55219037,
+                    "nextStop": "GPIO_UNRESOLVED_INPUT",
+                    "accepted": []
+                  }
+                ],
+                "initialWords": [
+                  10,
+                  104,
+                  103,
+                  63
+                ],
+                "firstTiming": "early"
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55219037,
+                "classification": "GPIO_UNRESOLVED_INPUT"
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy-through-control-fourth-write-edge-164-next-empty-drain",
+              "priorClock": 55214893,
+              "wordPc": "0x0133D0",
+              "observation": {
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55214434,
+                    "accepted": true
+                  },
+                  {
+                    "word": 63,
+                    "cycle": 55214565,
+                    "accepted": true
+                  },
+                  {
+                    "word": 13,
+                    "cycle": 55214697,
+                    "accepted": true
+                  },
+                  {
+                    "word": 10,
+                    "cycle": 55214829,
+                    "accepted": true
+                  }
+                ],
+                "chain": [
+                  {
+                    "queuedAt": 55214565,
+                    "clock": 55214626,
+                    "at": 78782,
+                    "receivedInterrupt": 240,
+                    "nextPc": 78783,
+                    "nextClock": 55214758,
+                    "nextStop": "USART_DRE_SHIFT_TIMING",
+                    "accepted": [
+                      {
+                        "word": 13,
+                        "cycle": 55214697,
+                        "accepted": true
+                      }
+                    ]
+                  },
+                  {
+                    "queuedAt": 55214697,
+                    "clock": 55214758,
+                    "at": 78783,
+                    "receivedInterrupt": 240,
+                    "nextPc": 78800,
+                    "nextClock": 55214893,
+                    "nextStop": "USART_DRE_SHIFT_TIMING",
+                    "accepted": [
+                      {
+                        "word": 10,
+                        "cycle": 55214829,
+                        "accepted": true
+                      }
+                    ]
+                  },
+                  {
+                    "queuedAt": 55214829,
+                    "clock": 55214893,
+                    "at": 78800,
+                    "receivedInterrupt": 240,
+                    "nextPc": 31173,
+                    "nextClock": 55219037,
+                    "nextStop": "GPIO_UNRESOLVED_INPUT",
+                    "accepted": []
+                  }
+                ],
+                "initialWords": [
+                  10,
+                  104,
+                  103,
+                  63
+                ],
+                "firstTiming": "late"
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55219037,
+                "classification": "GPIO_UNRESOLVED_INPUT"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy-through-control-fourth-write-edge-164-next-empty-drain",
+              "priorClock": 55216785,
+              "wordPc": "0x0133D0",
+              "observation": {
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  },
+                  {
+                    "word": 103,
+                    "cycle": 55216326,
+                    "accepted": true
+                  },
+                  {
+                    "word": 63,
+                    "cycle": 55216457,
+                    "accepted": true
+                  },
+                  {
+                    "word": 13,
+                    "cycle": 55216589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 10,
+                    "cycle": 55216721,
+                    "accepted": true
+                  }
+                ],
+                "chain": [
+                  {
+                    "queuedAt": 55216457,
+                    "clock": 55216518,
+                    "at": 78782,
+                    "receivedInterrupt": 240,
+                    "nextPc": 78783,
+                    "nextClock": 55216650,
+                    "nextStop": "USART_DRE_SHIFT_TIMING",
+                    "accepted": [
+                      {
+                        "word": 13,
+                        "cycle": 55216589,
+                        "accepted": true
+                      }
+                    ]
+                  },
+                  {
+                    "queuedAt": 55216589,
+                    "clock": 55216650,
+                    "at": 78783,
+                    "receivedInterrupt": 240,
+                    "nextPc": 78800,
+                    "nextClock": 55216785,
+                    "nextStop": "USART_DRE_SHIFT_TIMING",
+                    "accepted": [
+                      {
+                        "word": 10,
+                        "cycle": 55216721,
+                        "accepted": true
+                      }
+                    ]
+                  },
+                  {
+                    "queuedAt": 55216721,
+                    "clock": 55216785,
+                    "at": 78800,
+                    "receivedInterrupt": 240,
+                    "nextPc": 31173,
+                    "nextClock": 55219037,
+                    "nextStop": "GPIO_UNRESOLVED_INPUT",
+                    "accepted": []
+                  }
+                ],
+                "initialWords": [
+                  10,
+                  104,
+                  103,
+                  63
+                ],
+                "firstTiming": "late"
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55219037,
+                "classification": "GPIO_UNRESOLVED_INPUT"
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low-DRE-empty-next-empty-drain",
+              "cycles": 55219037,
+              "instructions": 38223781,
+              "reads": 258400,
+              "pc": "0x0079C5",
+              "stop": "GPIO_UNRESOLVED_INPUT",
+              "prefixCuts": 49,
+              "evidenceSha256": "f79c6ca70f274d2c11d19ac435dc1437dddf710b1ca172fe399ce9f98840fffc",
+              "traceSuffixSha256": "9f8dd9d75839bd488db4bdc8877aea9e2f70db01b0297deb38689932d44090d7"
+            },
+            "high": {
+              "path": "1/calendar-high-DRE-busy-through-control-fourth-write-edge-164-next-empty-drain",
+              "cycles": 55219037,
+              "instructions": 38223979,
+              "reads": 258400,
+              "pc": "0x0079C5",
+              "stop": "GPIO_UNRESOLVED_INPUT",
+              "prefixCuts": 49,
+              "evidenceSha256": "ff036795965864a9314d281d13713e2abe4eb5a397ee45a4ca763d7bc9236d59",
+              "traceSuffixSha256": "26c5af9985e561696085d0850689271b1d356ac129b91debb9a39bae6664cd4d"
+            }
+          },
+          "regressions": 609,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "7a1fe82b2893cb16f7b9ba1eb148fec1dbd9d05c32e6ec776ff7241ce1beb6e0",
+          "previous": "post-rtc-usart-character",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "63bfd6e031dd4880fd1bccb5c07149c111042bd2538cff3ded7708384dd84f8a",
+          "controlsSha256": "8f87d841b384b8a88397aa6ab5ab9be235fd7722997354b45c1f1459ee40ca98",
+          "localReportSha256": "d41bb14afca121d490f086c1c8af81ab77331a952477fc5c8c2f127d40ae0038"
+        },
+        {
+          "stage": "post-rtc-usart-portf",
+          "title": "PORTF sample 1 following the startup serial message",
+          "headline": "After the firmware queued its six-byte serial message, each eligible pin history exercised all 64 admissible PORTF inputs at word PC 0x0079C5.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "gpioCases": 256,
+            "testedSchedules": 4,
+            "independentReplays": 8,
+            "sampleMasks": [
+              32
+            ]
+          },
+          "stops": [
+            {
+              "path": "calendar-low-DRE-empty-next-empty-drain/PF5=0",
+              "priorClock": 55219037,
+              "wordPc": "0x0079C5",
+              "observation": {
+                "raw": 8,
+                "mask": 32,
+                "masked": 0,
+                "cycle": 55219038,
+                "postAndSha256": "95f376d42b25cd81302499019c8587a77231187fadec637b6786a6fb952d4411",
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ]
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT"
+              }
+            },
+            {
+              "path": "calendar-low-DRE-empty-next-empty-drain/PF5=1",
+              "priorClock": 55219037,
+              "wordPc": "0x0079C5",
+              "observation": {
+                "raw": 40,
+                "mask": 32,
+                "masked": 32,
+                "cycle": 55219038,
+                "postAndSha256": "89241df22fd3052b8b333fea0814b656cf872f81c75987198f83d5dc6693cb55",
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ]
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-empty-next-empty-drain/PF5=0",
+              "priorClock": 55219037,
+              "wordPc": "0x0079C5",
+              "observation": {
+                "raw": 8,
+                "mask": 32,
+                "masked": 0,
+                "cycle": 55219038,
+                "postAndSha256": "176836ca25d39cde3bc50cea2e7fa0257da3578372117263728f1336e69273ad",
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ]
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-empty-next-empty-drain/PF5=1",
+              "priorClock": 55219037,
+              "wordPc": "0x0079C5",
+              "observation": {
+                "raw": 40,
+                "mask": 32,
+                "masked": 32,
+                "cycle": 55219038,
+                "postAndSha256": "aa09f86eaa6f11c41e19e012d0bfea4f35b48fe2eee52b30725805d32b667fbb",
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ]
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT"
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy-through-control-fourth-write-edge-164-next-empty-drain/PF5=0",
+              "priorClock": 55219037,
+              "wordPc": "0x0079C5",
+              "observation": {
+                "raw": 8,
+                "mask": 32,
+                "masked": 0,
+                "cycle": 55219038,
+                "postAndSha256": "20d2046d276422d7e6f62c3b5fe1d920fea2253b50472cb719fcfcddb3b959ba",
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ]
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT"
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy-through-control-fourth-write-edge-164-next-empty-drain/PF5=1",
+              "priorClock": 55219037,
+              "wordPc": "0x0079C5",
+              "observation": {
+                "raw": 40,
+                "mask": 32,
+                "masked": 32,
+                "cycle": 55219038,
+                "postAndSha256": "317fde5e833d0acf7ea87532186eb0fe5d5f8c52fef4c659188c00e2bcb4b85b",
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ]
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy-through-control-fourth-write-edge-164-next-empty-drain/PF5=0",
+              "priorClock": 55219037,
+              "wordPc": "0x0079C5",
+              "observation": {
+                "raw": 222,
+                "mask": 32,
+                "masked": 0,
+                "cycle": 55219038,
+                "postAndSha256": "74c8c7688549a92aee7511865941261ce9471a37338e2dab47dda52a624bd057",
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ]
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy-through-control-fourth-write-edge-164-next-empty-drain/PF5=1",
+              "priorClock": 55219037,
+              "wordPc": "0x0079C5",
+              "observation": {
+                "raw": 254,
+                "mask": 32,
+                "masked": 32,
+                "cycle": 55219038,
+                "postAndSha256": "029d780762df7ffcdd721b342cada58a0961df9cc38856c70d12b3752b893b11",
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ]
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT"
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low-DRE-empty-next-empty-drain/PF5=0",
+              "cycles": 55251293,
+              "instructions": 38239934,
+              "reads": 258400,
+              "pc": "0x0079C5",
+              "stop": "GPIO_UNRESOLVED_INPUT",
+              "prefixCuts": 49,
+              "evidenceSha256": "2a5085d73633aa9825f792ab151dde6cd552d8bff5370a5f05f1a3e303b1852a",
+              "traceSuffixSha256": "d64d90742f8d6abca2afc135e0d26935a041f2a9e0d4916bbe253bd44a419a73"
+            },
+            "high": {
+              "path": "1/calendar-high-DRE-busy-through-control-fourth-write-edge-164-next-empty-drain/PF5=1",
+              "cycles": 55251293,
+              "instructions": 38240137,
+              "reads": 258400,
+              "pc": "0x0079C5",
+              "stop": "GPIO_UNRESOLVED_INPUT",
+              "prefixCuts": 49,
+              "evidenceSha256": "afb0d5f78cd48c2e73898142a34782dd669e34e8e42992d36faa21995f805d2f",
+              "traceSuffixSha256": "0a5c39fe12f4b9f9f0996f11182083deaf866b13bba3a954ba9dc6bc9ef89c3f"
+            }
+          },
+          "regressions": 609,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "88fa24686e0265b57a94149e3528bb7c94ccea606e2ac079577098180a339fa9",
+          "previous": "post-rtc-usart-message",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "5468aee46c26d39b2851811cd34fe4441220b03f25a471079de51552f427328b",
+          "controlsSha256": "e40cba3ee3395da5185c4d73dfadccd4ac17e015688557aa0ea78f0272648143",
+          "localReportSha256": "700cb89232ebffef60503afaaf8a21e9a85eb513b9bd354bcec369b0ccfdd480"
+        },
+        {
+          "stage": "post-rtc-usart-baud-window",
+          "title": "Baud-rate bounds for the first USARTF0 holding-register handoff",
+          "headline": "Two divider conditions constrain the first holding-register handoff on the low and high PORTF histories. A separate normal-speed limit tests all four synthetic serial-message histories independently of the active divider.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 4,
+            "testedSchedules": 2,
+            "minimumClocks": {
+              "normalSpeed": 160,
+              "programmedPair": 2720,
+              "lowWritePair": 4160
+            },
+            "syntheticConflicts": [
+              {
+                "word": 103,
+                "earliest": 55214522,
+                "empty": 55214494,
+                "shortfall": 28
+              },
+              {
+                "word": 103,
+                "earliest": 55216414,
+                "empty": 55216386,
+                "shortfall": 28
+              }
+            ]
+          },
+          "stops": [
+            {
+              "path": "calendar-low-DRE-busy/register-pair",
+              "wordPc": "0x0133BE",
+              "priorClock": 55214046,
+              "observation": {
+                "setting": {
+                  "label": "register-pair",
+                  "bsel": 1049,
+                  "scale": -6
+                },
+                "duration": 2720,
+                "first": {
+                  "word": 10,
+                  "cycle": 55213589,
+                  "accepted": true
+                },
+                "queued": {
+                  "word": 104,
+                  "cycle": 55213985,
+                  "accepted": true
+                },
+                "busyThrough": 55216308,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x013499",
+                "clock": 55216310,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy/low-write-pair",
+              "wordPc": "0x0133BE",
+              "priorClock": 55214046,
+              "observation": {
+                "setting": {
+                  "label": "low-write-pair",
+                  "bsel": 25,
+                  "scale": 0
+                },
+                "duration": 4160,
+                "first": {
+                  "word": 10,
+                  "cycle": 55213589,
+                  "accepted": true
+                },
+                "queued": {
+                  "word": 104,
+                  "cycle": 55213985,
+                  "accepted": true
+                },
+                "busyThrough": 55217748,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55213589,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55213985,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x013499",
+                "clock": 55217750,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/register-pair",
+              "wordPc": "0x0133BE",
+              "priorClock": 55215938,
+              "observation": {
+                "setting": {
+                  "label": "register-pair",
+                  "bsel": 1049,
+                  "scale": -6
+                },
+                "duration": 2720,
+                "first": {
+                  "word": 10,
+                  "cycle": 55215481,
+                  "accepted": true
+                },
+                "queued": {
+                  "word": 104,
+                  "cycle": 55215877,
+                  "accepted": true
+                },
+                "busyThrough": 55218200,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x013499",
+                "clock": 55218202,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/low-write-pair",
+              "wordPc": "0x0133BE",
+              "priorClock": 55215938,
+              "observation": {
+                "setting": {
+                  "label": "low-write-pair",
+                  "bsel": 25,
+                  "scale": 0
+                },
+                "duration": 4160,
+                "first": {
+                  "word": 10,
+                  "cycle": 55215481,
+                  "accepted": true
+                },
+                "queued": {
+                  "word": 104,
+                  "cycle": 55215877,
+                  "accepted": true
+                },
+                "busyThrough": 55219640,
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "cycle": 55215481,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "cycle": 55215877,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55219036,
+                "classification": "GPIO_UNRESOLVED_INPUT"
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low-DRE-busy/register-pair",
+              "cycles": 55216310,
+              "instructions": 38222286,
+              "reads": 258400,
+              "pc": "0x013499",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "373dbc002c996e901a6bdcc5b122099c6288c7a4d890e8547d01782e281fe584",
+              "traceSuffixSha256": "522c482b59091b3b2ec2bc0dd337c0a82df29c91bc5c167d16cb2815d7016706"
+            },
+            "high": {
+              "path": "1/calendar-high-DRE-busy/register-pair",
+              "cycles": 55218202,
+              "instructions": 38223476,
+              "reads": 258400,
+              "pc": "0x013499",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "03276afb31240f3cf2378f5da3f565852a81357b94667905bb32add79f64e324",
+              "traceSuffixSha256": "fb1d5c0208936198c79645740ad9116ca4028ba14da08d1e2a5d29eeb2205be2"
+            }
+          },
+          "regressions": 609,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "8b09f4afea99facf35eef8974c57717dda99114dbe92f53ba511318b2d9a1668",
+          "previous": "post-rtc-usart-message",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "9c9465b107285b9a3e1d1f66caebb0989c2f919074f78068e9e0fc68bf51276f",
+          "controlsSha256": "25729064da4146da028ba714c3ee16b67e0670bf104e7fe35bb266e8c22c99cb",
+          "localReportSha256": "15c1411af55de0d40fb2366277130d15c23d12c5657b2e31563d57ead2a0b227"
+        },
+        {
+          "stage": "post-rtc-usart-paced-message",
+          "title": "Startup serial message under baud-paced handoff schedules",
+          "headline": "Each of 20 explicit 8N2 timing schedules transfers a queued character only after the preceding frame period. The two sampled first-edge offsets and tested fractional phases are conditional timing inputs.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 20,
+            "testedSchedules": 20,
+            "handoffs": 100,
+            "acceptedDataBytes": [
+              10,
+              104,
+              103,
+              63,
+              13,
+              10
+            ],
+            "nextClocks": [
+              55251293
+            ],
+            "nextMasks": [
+              64
+            ]
+          },
+          "stops": [
+            {
+              "path": "calendar-low-DRE-busy/register-pair/phase-0/offset-0",
+              "priorClock": 55214046,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 0,
+                "firstEdgeOffset": 0,
+                "fifthHandoff": 55228892,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy/register-pair/phase-0/offset-278",
+              "priorClock": 55214046,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 0,
+                "firstEdgeOffset": 278,
+                "fifthHandoff": 55229170,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy/register-pair/phase-1/offset-0",
+              "priorClock": 55214046,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 1,
+                "firstEdgeOffset": 0,
+                "fifthHandoff": 55228893,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy/register-pair/phase-1/offset-278",
+              "priorClock": 55214046,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 1,
+                "firstEdgeOffset": 278,
+                "fifthHandoff": 55229171,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy/register-pair/phase-2/offset-0",
+              "priorClock": 55214046,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 2,
+                "firstEdgeOffset": 0,
+                "fifthHandoff": 55228893,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy/register-pair/phase-2/offset-278",
+              "priorClock": 55214046,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 2,
+                "firstEdgeOffset": 278,
+                "fifthHandoff": 55229171,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy/register-pair/phase-3/offset-0",
+              "priorClock": 55214046,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 3,
+                "firstEdgeOffset": 0,
+                "fifthHandoff": 55228893,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy/register-pair/phase-3/offset-278",
+              "priorClock": 55214046,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 3,
+                "firstEdgeOffset": 278,
+                "fifthHandoff": 55229171,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy/low-write-pair/phase-0/offset-0",
+              "priorClock": 55214046,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "low-write-pair",
+                "phase": 0,
+                "firstEdgeOffset": 0,
+                "fifthHandoff": 55236469,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-low-DRE-busy/low-write-pair/phase-0/offset-415",
+              "priorClock": 55214046,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "low-write-pair",
+                "phase": 0,
+                "firstEdgeOffset": 415,
+                "fifthHandoff": 55236884,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/register-pair/phase-0/offset-0",
+              "priorClock": 55215938,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 0,
+                "firstEdgeOffset": 0,
+                "fifthHandoff": 55230784,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/register-pair/phase-0/offset-278",
+              "priorClock": 55215938,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 0,
+                "firstEdgeOffset": 278,
+                "fifthHandoff": 55231062,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/register-pair/phase-1/offset-0",
+              "priorClock": 55215938,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 1,
+                "firstEdgeOffset": 0,
+                "fifthHandoff": 55230785,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/register-pair/phase-1/offset-278",
+              "priorClock": 55215938,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 1,
+                "firstEdgeOffset": 278,
+                "fifthHandoff": 55231063,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/register-pair/phase-2/offset-0",
+              "priorClock": 55215938,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 2,
+                "firstEdgeOffset": 0,
+                "fifthHandoff": 55230785,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/register-pair/phase-2/offset-278",
+              "priorClock": 55215938,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 2,
+                "firstEdgeOffset": 278,
+                "fifthHandoff": 55231063,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/register-pair/phase-3/offset-0",
+              "priorClock": 55215938,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 3,
+                "firstEdgeOffset": 0,
+                "fifthHandoff": 55230785,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/register-pair/phase-3/offset-278",
+              "priorClock": 55215938,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "register-pair",
+                "phase": 3,
+                "firstEdgeOffset": 278,
+                "fifthHandoff": 55231063,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/low-write-pair/phase-0/offset-0",
+              "priorClock": 55215938,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "low-write-pair",
+                "phase": 0,
+                "firstEdgeOffset": 0,
+                "fifthHandoff": 55238361,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/low-write-pair/phase-0/offset-415",
+              "priorClock": 55215938,
+              "wordPc": "0x0133BE",
+              "observation": {
+                "model": "low-write-pair",
+                "phase": 0,
+                "firstEdgeOffset": 415,
+                "fifthHandoff": 55238776,
+                "words": [
+                  10,
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "extraPortReads": 1
+              },
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 55251293,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 64
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low-DRE-busy/register-pair/phase-0/offset-0",
+              "cycles": 55251293,
+              "instructions": 38239888,
+              "reads": 258400,
+              "pc": "0x0079C5",
+              "stop": "GPIO_UNRESOLVED_INPUT",
+              "prefixCuts": 49,
+              "evidenceSha256": "c32f7703c85fa11f9462019cfb1342c12b2aa3988cf1691604d1e4c080669de9",
+              "traceSuffixSha256": "68c6fb50065ece1cfcda1baa5f4ccadd039590799505938063d34b34362d180a"
+            },
+            "high": {
+              "path": "1/calendar-high-DRE-busy/register-pair/phase-3/offset-278",
+              "cycles": 55251293,
+              "instructions": 38240137,
+              "reads": 258400,
+              "pc": "0x0079C5",
+              "stop": "GPIO_UNRESOLVED_INPUT",
+              "prefixCuts": 49,
+              "evidenceSha256": "8ae48ac7c6b6afbb706baf81ed54d83f92e940ac034a434863f9239e40ff72ff",
+              "traceSuffixSha256": "e636700ecf4781a759bffdd6f0528de31c3993f5dd1f296bd3fcff849a53e23e"
+            }
+          },
+          "regressions": 609,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "a151e47de0735c1ab359e5ec943e51d88fc3c73da0d5e59b805fb5178666962d",
+          "previous": "post-rtc-usart-baud-window",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "930b71483dda3887e5b6aaf02868354cb2d969126ec2b4e655cef42a8cbb28c9",
+          "controlsSha256": "5c934d570698a4ba09969bf42c7161dc7ed5b1c24e96c9e4d74cf401c6e971c5",
+          "localReportSha256": "059605cec279f1e9084a8cec526a2601de71ee2ba8059438cf8492f9643bddab"
+        },
+        {
+          "stage": "post-rtc-usart-paced-wait",
+          "title": "Serial receive timeout after the baud-paced startup message",
+          "headline": "The two programmed-divider reference paths completed their six-byte startup messages with full 8N2 frame intervals. The low and high input schedules then continued through the receive loop with no incoming USART frame.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 2,
+            "testedSchedules": 2,
+            "pollsPerTimeout": 100,
+            "additionalPortSamples": 198
+          },
+          "stops": [
+            {
+              "path": "calendar-low-DRE-busy/register-pair/phase-0/offset-0/serial-wait",
+              "priorClock": 55251293,
+              "wordPc": "0x0079C5",
+              "observation": {
+                "returnClock": 58432754,
+                "attemptClock": 58432835,
+                "polls": 100,
+                "extraScans": 99
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 58433112,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/register-pair/phase-3/offset-278/serial-wait",
+              "priorClock": 55251293,
+              "wordPc": "0x0079C5",
+              "observation": {
+                "returnClock": 58438446,
+                "attemptClock": 58438527,
+                "polls": 100,
+                "extraScans": 99
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 58438804,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low-DRE-busy/register-pair/phase-0/offset-0/serial-wait",
+              "cycles": 58433112,
+              "instructions": 39833327,
+              "reads": 258400,
+              "pc": "0x0133BE",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "c2c2d4f52af6f222a47ae4fd4e7c9bb095808ce50e1ee5a29d060f7b58dc7e07",
+              "traceSuffixSha256": "d729af140083584a29e554b0a01ef164c6b7abbbf57964158fa2c393cb8ba4dd"
+            },
+            "high": {
+              "path": "1/calendar-high-DRE-busy/register-pair/phase-3/offset-278/serial-wait",
+              "cycles": 58438804,
+              "instructions": 39836917,
+              "reads": 258400,
+              "pc": "0x0133BE",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "b607c77180e9148fe0e1fea179485f1dbdd6f3511429447ec75e0fe44b4d6f1f",
+              "traceSuffixSha256": "ae2c3f4f61f3587327ab088a39e332ecf5ffda5d711d501ba8091602c2bf47bd"
+            }
+          },
+          "regressions": 609,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "17824bbc0c9079065c4ebed0ee4ab19c655b52ed1cd337edb5325a3530483803",
+          "previous": "post-rtc-usart-paced-message",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "a974cf2463274b8d46df873df56ac2dd118a769158bf626b85ddb1497d06bee8",
+          "controlsSha256": "1fdb7e922d6715ad8319636c750fee0cb84dbae935ec1f26b7198025127ebc07",
+          "localReportSha256": "f2cad820350eaf704d3bacbb5d5be2e4949cd84b81b21681a4fae5d76fe5a3f7"
+        },
+        {
+          "stage": "post-rtc-usart-paced-retry",
+          "title": "Second receive timeout after a baud-paced serial retry",
+          "headline": "Both programmed-divider reference profiles continued after their first receive timeout. The previous message had finished over three million peripheral clocks before the retry. The next four queued handoffs followed complete 8N2 frame periods.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 2,
+            "testedSchedules": 2,
+            "handoffs": 10,
+            "pollsPerTimeout": 100
+          },
+          "stops": [
+            {
+              "path": "calendar-low-DRE-busy/register-pair/phase-0/offset-0/serial-wait/paced-retry",
+              "wordPc": "0x0133BE",
+              "priorClock": 58433112,
+              "observation": {
+                "returnClocks": [
+                  58432754,
+                  61651931
+                ],
+                "retryWords": [
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "quietClocks": 3201098
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 61652289,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/register-pair/phase-3/offset-278/serial-wait/paced-retry",
+              "wordPc": "0x0133BE",
+              "priorClock": 58438804,
+              "observation": {
+                "returnClocks": [
+                  58438446,
+                  61661423
+                ],
+                "retryWords": [
+                  104,
+                  103,
+                  63,
+                  13,
+                  10
+                ],
+                "quietClocks": 3204619
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "clock": 61661781,
+                "classification": "USART_DRE_SHIFT_TIMING"
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low-DRE-busy/register-pair/phase-0/offset-0/serial-wait/paced-retry",
+              "cycles": 61652289,
+              "instructions": 41445619,
+              "reads": 258400,
+              "pc": "0x0133BE",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "912f7faa9a957f5b2bc7139d7bb9647062b05dec14871bace22de1a2fa33f273",
+              "traceSuffixSha256": "0bf50f4667ee10d0d33f20db89cd109f3f2eb4a78185572ceeafdcabf0f3048e"
+            },
+            "high": {
+              "path": "1/calendar-high-DRE-busy/register-pair/phase-3/offset-278/serial-wait/paced-retry",
+              "cycles": 61661781,
+              "instructions": 41451609,
+              "reads": 258400,
+              "pc": "0x0133BE",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "2c2d6501cffe7e89c584b97059ff34ab829d189d15afa3d032d7047f9758022c",
+              "traceSuffixSha256": "c15b56138bc1edb0ea2ac397157216995280d3d77ea5854a43f49e3003c9c2a6"
+            }
+          },
+          "regressions": 609,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "b492e0cc178f008fde1eb048a80be1ff564ea990bd017e343da6c2049167493d",
+          "previous": "post-rtc-usart-paced-wait",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "752e95d2f8e14ce8edc8d9724124b0e65bac5f17e3437e642f10ffbf936685aa",
+          "controlsSha256": "ce04835b616224029b0d2ce2309db33b43e294cb10a8b7a467f2807969456a48",
+          "localReportSha256": "18cd2f758347a8c496564d24b0dfcc4a336b5cb04b2909609ad3d1557d6f49ef"
+        },
+        {
+          "stage": "post-rtc-usart-paced-exit",
+          "title": "Exit from the ten-attempt serial handshake with the programmed baud divider",
+          "headline": "Both synthetic PORTF schedules kept PE2 high and supplied no incoming USART frame. At each of the eight remaining attempts the idle transmitter accepted the first byte, and the next four holding-register handoffs followed complete 8N2 frames.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 2,
+            "testedSchedules": 2,
+            "handoffs": 80,
+            "exitedRetryLoops": 2,
+            "timeoutReturns": 20,
+            "bstSourceByteCases": 65536,
+            "bstClock": 87184791
+          },
+          "stops": [
+            {
+              "path": "calendar-low-DRE-busy/register-pair/phase-0/offset-0/serial-wait/paced-retry/paced-exit",
+              "priorClock": 61652289,
+              "wordPc": "0x0133BE",
+              "exitClock": 87406608,
+              "receivePolls": 1000,
+              "acceptedWrites": 51,
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 87410524,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 128
+              }
+            },
+            {
+              "path": "calendar-high-DRE-busy/register-pair/phase-3/offset-278/serial-wait/paced-retry/paced-exit",
+              "priorClock": 61661781,
+              "wordPc": "0x0133BE",
+              "exitClock": 87448802,
+              "receivePolls": 1000,
+              "acceptedWrites": 51,
+              "next": {
+                "pc": "0x0079C5",
+                "clock": 87475036,
+                "classification": "GPIO_UNRESOLVED_INPUT",
+                "mask": 32
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/calendar-low-DRE-busy/register-pair/phase-0/offset-0/serial-wait/paced-retry/paced-exit",
+              "cycles": 87410524,
+              "instructions": 54347011,
+              "reads": 258400,
+              "pc": "0x0079C5",
+              "stop": "GPIO_UNRESOLVED_INPUT",
+              "prefixCuts": 49,
+              "evidenceSha256": "b5284054b0d67e8bc3b2ceb96487caf3950207c77005a4fb8e4b28fc54f6a196",
+              "traceSuffixSha256": "fb69294c98864cff6751737cfccc6e9ecd9bcda7d19b7a5b046fafbcaa6aafca"
+            },
+            "high": {
+              "path": "1/calendar-high-DRE-busy/register-pair/phase-3/offset-278/serial-wait/paced-retry/paced-exit",
+              "cycles": 87475036,
+              "instructions": 54387350,
+              "reads": 258400,
+              "pc": "0x0079C5",
+              "stop": "GPIO_UNRESOLVED_INPUT",
+              "prefixCuts": 49,
+              "evidenceSha256": "01bb2e3974f2e30f7f4703be9ad5b70588733ec09a42e392332e40b44edab95b",
+              "traceSuffixSha256": "2b07ce97a1e6bc57f7b5960e1b46a102b428b827fd0191cade78bb75427a631a"
+            }
+          },
+          "regressions": 611,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "c1fe323e8f09a8f33f672e5134bbfd0c22948a1466acefbb5f036c79674d7430",
+          "previous": "post-rtc-usart-paced-retry",
+          "coreSha256": "2cd4de20fe62211498b58b1849b5bd1606e226f712cd2c8b5d52ed0ea1c3d685",
+          "tapSha256": "bc658c443e587447b5dca23e8b67e0720733939c53648f0398e5a0a8a794778b",
+          "controlsSha256": "dd8f3cf0ff8ebb63ae291642674b71bbb914e81272ea3b2076735f51b947a4d5",
+          "localReportSha256": "83412570a4b9f27aa0e8c24cd20e9ee3a309a8bee9ea249738409fd958e63ca4"
+        },
+        {
+          "stage": "post-rtc-rtc-nack-enabled",
+          "title": "RTC offset and repeated-address NACKs with USARTF0 transmission enabled",
+          "headline": "All 32 active ADC and GPIO histories received a NACK for the offset and repeated read address in separate runs. The USART register history on every path starts with the observed transmitter enable before the ADC conversion.",
+          "counts": {
+            "standardResets": 6,
+            "coldStarts": 2,
+            "heldControls": 4,
+            "nativeFeatureCases": 64,
+            "testedSchedules": 32,
+            "deferredPaths": 0,
+            "reachedQueuedDre": 64,
+            "adcRegisterColdChecks": 4
+          },
+          "stops": [
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467860,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 0,
+                "phase": 0,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843307,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843703,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843764
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470831,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 0,
+                "phase": 0,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54846099,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846495,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846556
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468761,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 1,
+                "phase": 0,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844724,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845120,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845181
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471732,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 1,
+                "phase": 0,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847506,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54847902,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54847963
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467858,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 2,
+                "phase": 0,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843305,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843701,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843762
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470829,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 2,
+                "phase": 0,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54846097,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846493,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846554
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468769,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 3,
+                "phase": 0,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844727,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845123,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845184
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471740,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 3,
+                "phase": 0,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847504,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54847900,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54847961
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467858,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 4,
+                "phase": 0,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843305,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843701,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843762
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470829,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 4,
+                "phase": 0,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54846097,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846493,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846554
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468769,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 5,
+                "phase": 0,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844727,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845123,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845184
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471740,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 5,
+                "phase": 0,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847504,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54847900,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54847961
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467896,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 6,
+                "phase": 0,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843383,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843779,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843840
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470867,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 6,
+                "phase": 0,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54846100,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846496,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846557
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468832,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 7,
+                "phase": 0,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844820,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845216,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845277
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471803,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 7,
+                "phase": 0,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847587,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54847983,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54848044
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467923,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 8,
+                "phase": 11,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843405,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843801,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843862
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470894,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 8,
+                "phase": 11,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54846162,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846558,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846619
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468829,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 9,
+                "phase": 11,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844822,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845218,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845279
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471800,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 9,
+                "phase": 11,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847584,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54847980,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54848041
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467956,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 10,
+                "phase": 11,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843408,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843804,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843865
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470927,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 10,
+                "phase": 11,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54846185,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846581,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846642
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468867,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 11,
+                "phase": 11,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844820,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845216,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845277
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471838,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 11,
+                "phase": 11,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847607,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54848003,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54848064
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467956,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 12,
+                "phase": 11,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843408,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843804,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843865
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470927,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 12,
+                "phase": 11,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54846185,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846581,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846642
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468867,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 13,
+                "phase": 11,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844820,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845216,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845277
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471838,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 13,
+                "phase": 11,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847607,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54848003,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54848064
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467984,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 14,
+                "phase": 11,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843436,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843832,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843893
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470955,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 14,
+                "phase": 11,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54846228,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846624,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846685
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468865,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 15,
+                "phase": 11,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844823,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845219,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845280
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471836,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 15,
+                "phase": 11,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847605,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54848001,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54848062
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467987,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 16,
+                "phase": 87,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843439,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843835,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843896
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470958,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 16,
+                "phase": 87,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54846226,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846622,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846683
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468923,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 17,
+                "phase": 87,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844911,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845307,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845368
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471894,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 17,
+                "phase": 87,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847678,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54848074,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54848135
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467702,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 18,
+                "phase": 87,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843179,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843575,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843636
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470673,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 18,
+                "phase": 87,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54845941,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846337,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846398
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468618,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 19,
+                "phase": 87,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844611,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845007,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845068
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471589,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 19,
+                "phase": 87,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847318,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54847714,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54847775
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467702,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 20,
+                "phase": 87,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843179,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843575,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843636
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470673,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 20,
+                "phase": 87,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54845941,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846337,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846398
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468618,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 21,
+                "phase": 87,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844611,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845007,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845068
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471589,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 21,
+                "phase": 87,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847318,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54847714,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54847775
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467710,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 22,
+                "phase": 87,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843182,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843578,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843639
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470681,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 22,
+                "phase": 87,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54845939,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846335,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846396
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468666,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 23,
+                "phase": 87,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844624,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845020,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845081
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471637,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 23,
+                "phase": 87,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847416,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54847812,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54847873
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467712,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 24,
+                "phase": 131,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843179,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843575,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843636
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470683,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 24,
+                "phase": 131,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54845941,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846337,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846398
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468668,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 25,
+                "phase": 131,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844626,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845022,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845083
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471639,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 25,
+                "phase": 131,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847413,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54847809,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54847870
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467860,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 26,
+                "phase": 131,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843307,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843703,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843764
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470831,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 26,
+                "phase": 131,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54846099,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846495,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846556
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468696,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 27,
+                "phase": 131,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844624,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845020,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845081
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471667,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 27,
+                "phase": 131,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847416,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54847812,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54847873
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467860,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 28,
+                "phase": 131,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843307,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843703,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843764
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470831,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 28,
+                "phase": 131,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54846099,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846495,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846556
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468696,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 29,
+                "phase": 131,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844624,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845020,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845081
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471667,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 29,
+                "phase": 131,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847416,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54847812,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54847873
+              }
+            },
+            {
+              "path": "offset-nack-low",
+              "priorClock": 54467858,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 30,
+                "phase": 131,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54843305,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54843701,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54843762
+              }
+            },
+            {
+              "path": "read-address-nack-low",
+              "priorClock": 54470829,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 30,
+                "phase": 131,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54846097,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54846493,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54846554
+              }
+            },
+            {
+              "path": "offset-nack-high",
+              "priorClock": 54468769,
+              "wordPc": "0x0132FB",
+              "observation": {
+                "entryIndex": 31,
+                "phase": 131,
+                "mode": "offset-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54844727,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54845123,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54845184
+              }
+            },
+            {
+              "path": "read-address-nack-high",
+              "priorClock": 54471740,
+              "wordPc": "0x013312",
+              "observation": {
+                "entryIndex": 31,
+                "phase": 131,
+                "mode": "read-address-nack",
+                "dataWrites": [
+                  {
+                    "word": 10,
+                    "clock": 54847504,
+                    "accepted": true
+                  },
+                  {
+                    "word": 104,
+                    "clock": 54847900,
+                    "accepted": true
+                  }
+                ]
+              },
+              "next": {
+                "pc": "0x0133BE",
+                "classification": "USART_DRE_SHIFT_TIMING",
+                "clock": 54847961
+              }
+            }
+          ],
+          "cold": {
+            "low": {
+              "path": "0/offset-nack-low",
+              "cycles": 54843764,
+              "instructions": 37992581,
+              "reads": 256054,
+              "pc": "0x0133BE",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "80a4ba679f373e8bd97ba94852a5159857b49e7f353fda3916c92e1c95307d3d",
+              "traceSuffixSha256": "af29feafe9085f0531a95120ea9fdefa0464513f5501a952d8c12357c0373ea5"
+            },
+            "high": {
+              "path": "1/read-address-nack-high",
+              "cycles": 54847963,
+              "instructions": 37995322,
+              "reads": 256054,
+              "pc": "0x0133BE",
+              "stop": "USART_DRE_SHIFT_TIMING",
+              "prefixCuts": 49,
+              "evidenceSha256": "f03d8ecda7a4b1edcc57cfddb47222f7c8d266c038ee52056cf9a498d2ada987",
+              "traceSuffixSha256": "5bd17dd86f860793b18423d05181f1f5bbb897b40ba07ae04cade67c4e47b2b6"
+            }
+          },
+          "regressions": 607,
+          "firmwareSha256": "c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847",
+          "rawSha256": "ba6ce9bb758bf5b23736d7650f68836d990de89313544c43fbdf4ccd06f00a73",
+          "previous": "post-rtc-usart-queued",
+          "coreSha256": "6cb92973a85255f80b42ce36fd7858325e69e728c11bcb499484b1c9c56c12ca",
+          "tapSha256": "aa1df6c4f933ce20d25c5e5753af40619c0e4873994c4abc62abb5a4d90f6352",
+          "controlsSha256": "e780cf1bb26d72c0ff38e42260442bd048ad7ad4d0b841f1b976e8d2e2f667dd",
+          "localReportSha256": "05227f671b51d7fe5d2fd417e4c4ba650498cc284209df3adf144e16fdf81093"
         }
       ],
       "usartRegisterCrossCheck": {
@@ -61690,5 +67084,178 @@
         "data": 10
       }
     }
-  }
+  },
+  "verificationWindows": [
+    {
+      "startUtc": "2026-11-30T07:49:33Z",
+      "endUtc": "2026-11-30T13:49:33Z",
+      "nodeTestExecutions": 14579,
+      "pythonComparisons": 96,
+      "exportTests": 24,
+      "standardResets": 144,
+      "additionalResetVectorRuns": 112,
+      "verifiedStages": [
+        {
+          "stage": "post-rtc-usart-idle",
+          "nodeTests": 600,
+          "verificationSha256": "a676395db069aedd128cca159cd7c8300403f920e5dd1e52c2e4a02bb31d70f8"
+        },
+        {
+          "stage": "post-rtc-bus-2",
+          "nodeTests": 602,
+          "verificationSha256": "3de14b20c613fcb6d7e9f364aaa1780795b8584f4bb9f3c448f3acba9d2c56c8"
+        },
+        {
+          "stage": "post-rtc-usart-queued",
+          "nodeTests": 602,
+          "verificationSha256": "31bba524119368283c64d92f35d15825f650b5a0fc038f869516f62970d2e2f6"
+        },
+        {
+          "stage": "post-rtc-usart-dre-observation",
+          "nodeTests": 605,
+          "verificationSha256": "8bf82aa7d279be8bb1f9a4479152e5de1e6b179f28433cf27fe6679cceeceba7"
+        },
+        {
+          "stage": "post-rtc-bus-3",
+          "nodeTests": 605,
+          "verificationSha256": "bcdd31a02d502950bcb028e90a84968992beecc2f24e9534ab3f4e99dedf653c"
+        },
+        {
+          "stage": "post-rtc-usart-return-window",
+          "nodeTests": 607,
+          "verificationSha256": "394156efa4babf8be8ae3840b58c489a28b94d8eb5dbebfbcedf4532b3b6e730"
+        },
+        {
+          "stage": "post-rtc-rtc-nack-enabled",
+          "nodeTests": 607,
+          "verificationSha256": "8308addc3527d1bd9cf4ea1470c4c039af3c2dd2b21cd9f0726e9dada5304b3b"
+        },
+        {
+          "stage": "post-rtc-startup-language-low",
+          "nodeTests": 607,
+          "verificationSha256": "c0917f160e677d8fc657854ad99b50f2e5fb50caa9287a00136d461e20149ed4"
+        },
+        {
+          "stage": "post-rtc-startup-language-word",
+          "nodeTests": 607,
+          "verificationSha256": "666fcd8580ccd607b7ac02c1eb46bc3b310fb92fe4a2ffca4dbc8d345dc7dd87"
+        },
+        {
+          "stage": "post-rtc-usart-rearm-window",
+          "nodeTests": 607,
+          "verificationSha256": "d085ea8d87afc0802a4d0d2152e59606da9069e1f88bb487bd3af0eeb8550c13"
+        },
+        {
+          "stage": "post-rtc-usart-character",
+          "nodeTests": 609,
+          "verificationSha256": "2d65e4e846ab55f024b98bcd0401e37f4a0c30eecf0017c6614984791f97828a"
+        },
+        {
+          "stage": "post-rtc-usart-message",
+          "nodeTests": 609,
+          "verificationSha256": "155bda61f0d8d2f4a9e6e6a5a62cf51e39496dc7317363a3aae23198299c9836"
+        },
+        {
+          "stage": "post-rtc-usart-portf",
+          "nodeTests": 609,
+          "verificationSha256": "33c911ad3b067aa251de092df61dfeb24c4f6758307b3e22bd7916881b778f3b"
+        },
+        {
+          "stage": "post-rtc-startup-setting-low",
+          "nodeTests": 609,
+          "verificationSha256": "281b56cd1c5dc4ae67d4c38e98b07843162972ce384640665f580e80e53747c1"
+        },
+        {
+          "stage": "post-rtc-startup-minimal-signature",
+          "nodeTests": 609,
+          "verificationSha256": "91a0d4324d4ab3ce0272d0d546763f62fb8b797eef9ca317be994878441738c6"
+        },
+        {
+          "stage": "post-rtc-startup-calibration-range",
+          "nodeTests": 609,
+          "verificationSha256": "508350967eef3e9183cfe70a8bff73cbabd91e07c4abe2f07be107cf865defdf"
+        },
+        {
+          "stage": "post-rtc-usart-baud-window",
+          "nodeTests": 609,
+          "verificationSha256": "cdee00f42b925bf10eecdc38348ddc36ab8f763b3956a8ca1e31fea51bec44ba"
+        },
+        {
+          "stage": "post-rtc-usart-paced-message",
+          "nodeTests": 609,
+          "verificationSha256": "bac70ed960d8ae4a87608f6660582798db501fa3ccb6815f86ad37574d0f6da8"
+        },
+        {
+          "stage": "post-rtc-usart-paced-wait",
+          "nodeTests": 609,
+          "verificationSha256": "84fd062db5dee089860410b0a4692f51e4ae38966b72d19d3541bffacdf168b9"
+        },
+        {
+          "stage": "post-rtc-startup-pe2-window",
+          "nodeTests": 609,
+          "verificationSha256": "38ea44c5656f1032eb8cc94793dc8565cf0af1fd55476c339fd63f1e541e1413"
+        },
+        {
+          "stage": "post-rtc-startup-setting-word",
+          "nodeTests": 609,
+          "verificationSha256": "772eda8083699cb5d88fd4046b76f73a5e8930580a5f0b0baaeed72a3efc717b"
+        },
+        {
+          "stage": "post-rtc-usart-paced-retry",
+          "nodeTests": 609,
+          "verificationSha256": "17ed2de8d0d26f71f410d333f4ba15e83c5923d5e6cac1ee1f7c0c959cf8c892"
+        },
+        {
+          "stage": "post-rtc-usart-paced-exit",
+          "nodeTests": 611,
+          "verificationSha256": "874ee00d0384c6fc50b44c7bf968609c011341735d7ba972ea8e61b0b29a850d"
+        },
+        {
+          "stage": "post-rtc-startup-rtc-address",
+          "nodeTests": 611,
+          "verificationSha256": "549d2df67e8d7de8b8fb72106134f09f93bcf62519c9d14c55afff509fbdac49"
+        }
+      ],
+      "awaitingStageControls": [
+        "post-rtc-usart-portf-exit",
+        "post-rtc-startup-rtc-offset",
+        "post-rtc-startup-rtc-read-address",
+        "post-rtc-third-spic",
+        "post-rtc-usart-wait-polls",
+        "post-rtc-usart-retry-message",
+        "post-rtc-startup-tuning-low",
+        "post-rtc-calendar-spic-span",
+        "post-rtc-startup-tuning-word",
+        "post-rtc-startup-flag-0a",
+        "post-rtc-startup-flag-0b",
+        "post-rtc-startup-flag-11",
+        "post-rtc-startup-mode-0d",
+        "post-rtc-startup-block-0100",
+        "post-rtc-startup-marker-0405",
+        "post-rtc-bus-4",
+        "post-rtc-usart-portf-2",
+        "post-rtc-usart-portf-3",
+        "post-rtc-calendar-portf",
+        "post-rtc-span-2",
+        "post-rtc-port-2",
+        "post-rtc-bus-5",
+        "post-rtc-bus-6",
+        "post-rtc-bus-7",
+        "post-rtc-bus-8",
+        "post-rtc-bus-9",
+        "post-rtc-bus-10",
+        "post-rtc-bus-11",
+        "post-rtc-bus-12",
+        "post-rtc-bus-13",
+        "post-rtc-calendar-spic-span-2",
+        "post-rtc-calendar-portf-2",
+        "post-rtc-span-3",
+        "post-rtc-port-3",
+        "post-rtc-calendar-spic-span-3",
+        "post-rtc-calendar-portf-3",
+        "post-rtc-span-4",
+        "post-rtc-port-4"
+      ]
+    }
+  ]
 }
