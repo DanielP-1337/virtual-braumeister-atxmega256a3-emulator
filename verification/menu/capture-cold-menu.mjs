@@ -16,9 +16,13 @@ import {advanceQuietWait} from './quiet-menu-wait.mjs';
 import {advanceCalibration} from './quiet-calibration-wait.mjs';
 import {menuKeys,MenuKeySequence} from './menu-key-sequence.mjs';
 
-const {positionals,values}=parseArgs({allowPositionals:true,options:{eeprom:{type:'string'},'eeprom-ihex':{type:'string'},'rtc-sram':{type:'string'},'adc-code':{type:'string'},'until-heat-request':{type:'boolean'},literal:{type:'boolean'},'legacy-lds':{type:'boolean'}}});
+import {verifiedWifiStartup,wifiStartup} from './wifi-startup.mjs';
+
+const {positionals,values}=parseArgs({allowPositionals:true,options:{'wifi-startup':{type:'string'},eeprom:{type:'string'},'eeprom-ihex':{type:'string'},'rtc-sram':{type:'string'},'adc-code':{type:'string'},'until-heat-request':{type:'boolean'},literal:{type:'boolean'},'legacy-lds':{type:'boolean'}}});
 const [firmwarePath,profilePath,outputPath,key,...extra]=positionals;
-if(!outputPath||extra.length)throw new Error('Usage: node capture-cold-menu.mjs FIRMWARE.hex PROFILE.json NEW_OUTPUT_DIRECTORY [PF6,PF7,...] [--eeprom INTERNAL_4096_BYTE_IMAGE | --eeprom-ihex SPARSE_INTERNAL_IMAGE] [--rtc-sram 64_BYTE_IMAGE] [--adc-code 0..4095] [--until-heat-request] [--literal] [--legacy-lds]');
+if(!outputPath||extra.length)throw new Error('Usage: node capture-cold-menu.mjs FIRMWARE.hex PROFILE.json NEW_OUTPUT_DIRECTORY [PF6,PF7,...] [--eeprom INTERNAL_4096_BYTE_IMAGE | --eeprom-ihex SPARSE_INTERNAL_IMAGE] [--rtc-sram 64_BYTE_IMAGE] [--adc-code 0..4095] [--until-heat-request] [--wifi-startup measured|handshake|silent] [--literal] [--legacy-lds]');
+const wifiMode=values['wifi-startup'];
+if(wifiMode!==undefined&&!['measured','handshake','silent'].includes(wifiMode))throw new Error('Expected --wifi-startup measured, handshake, or silent');
 const keys=menuKeys(key), sequence=new MenuKeySequence(keys);
 const untilHeat=values['until-heat-request']??false;
 if(untilHeat&&!keys.length)throw new Error('Supply brew-start keys when waiting for a heat request');
@@ -66,7 +70,8 @@ m=resetProfileMachine(parseHex(fw.toString('utf8')),{
 });
 // This runner saves the SPIC display stream and never consumes SPIE diagnostic objects.
 m.spie.onAccess=null;m.spie.onTransfer=null;
-const {cpu}=m,serial=experimentalSerial(m),overlap=legacyLds?deferIdentifierStop(m,profile):[];
+const wifi=wifiMode?wifiStartup(m,wifiMode):null;
+const {cpu}=m,serial=experimentalSerial(m,3061,wifi?.transmit),overlap=legacyLds?deferIdentifierStop(m,profile):[];
 const idle={strict:false,d0Level:()=>m.usartd0.interrupts.ctrla,f0ReadyAt:serial.f0ReadyAt};
 let stop=null,observations=0,progress=Date.now(),waitingPairs=0,calibrationOrbits=0;
 const literal=values.literal??false;
@@ -74,13 +79,15 @@ while(!stop&&cpu.cycles<limit){
   if(!(observations++&0xffff)&&Date.now()-progress>120000){
     console.log(Math.floor(cpu.cycles/1e6)+' million emulator clocks');progress=Date.now();
   }
+  if(wifi?.complete){stop={kind:'wifi-mac-query'};break;}
   const pc=cpu.pc;
+  wifi?.observe(pc);
   if(!literal&&(pc===0x13570||pc===0x1358a)){
-    const skipped=advanceCalibration(m,serial,limit);
+    const skipped=advanceCalibration(m,serial,Math.min(limit,wifi?.next()??Infinity));
     if(skipped){calibrationOrbits+=skipped.rounds;continue;}
   }
   if(!literal&&(pc===0x13499||pc===0x134b3)){
-    const n=advanceQuietWait(m,idle,limit);
+    const n=advanceQuietWait(m,idle,Math.min(limit,wifi?.next()??Infinity));
     if(n){waitingPairs+=n;continue;}
   }
   if(pc===0xd87c&&displayFrom===null)displayFrom=wireSize;
@@ -126,7 +133,8 @@ while(!stop&&cpu.cycles<limit){
   }
 }
 stop??={kind:'clock-limit'};
-const success=['menu-dispatch-return','key-dispatch-return','heat-request'].includes(stop.kind);
+const success=wifi?stop.kind==='wifi-mac-query'&&verifiedWifiStartup(wifi.report):
+  ['menu-dispatch-return','key-dispatch-return','heat-request'].includes(stop.kind);
 const bus=returns.length===5?peer.verify(cpu.sram):null;
 const raw=wire.subarray(0,wireSize);
 writeFileSync(join(out,'power-on-spic.gz'),gzipSync(raw));
@@ -135,11 +143,11 @@ if(menuWire)writeFileSync(join(out,'menu-spic.gz'),gzipSync(menuWire));
 const report={firmwareSha256:digest(fw),scope:'Continuous reset with a measured MCP79412 profile and a conditional low-input board profile.',
   internalEeprom:m.storage.describe(),
   synthetic:{internalEeprom:eepromInput?'local input':'erased',oscillator:'A3 wake proxy',adcCalibration:'0x035A',adcSample:adcCode,adcPhase:0,pe2:'stable high',
-    portF:keys.length>1?'low on undriven pins, explicit key sequence after five dispatcher returns':'low on undriven pins, optional single high pulse after five dispatcher returns',spicRx:0,spieRx:0,usartF0:'empty receive queue, 3061-clock transmit interval',
+    portF:keys.length>1?'low on undriven pins, explicit key sequence after five dispatcher returns':'low on undriven pins, optional single high pulse after five dispatcher returns',spicRx:0,spieRx:0,usartF0:wifiMode??'empty receive queue, 3061-clock transmit interval',
     usartD0:'early ready at TXEN, conditional 160-clock initial frame and 3060.75-clock established 8N2 frame',
     directLoadTiming:cpu.directLoadTiming,pendingStop:legacyLds?'latched address with captured inter-transaction idle gap':'strict TWIE arbitration',rtcAfterCapture:'repeat final calendar',
     initialBatterySram:batterySram?'local 64-byte input image':'all zero'},
-  outcome:stop.kind,pc:cpu.pc,cycles:cpu.cycles,steps:cpu.steps,title,bus,overlap,irqs,returns,key,keyStart,keySamples,keyReads,
+  ...(wifi?{wifi:wifi.report,stop}:{}),outcome:stop.kind,pc:cpu.pc,cycles:cpu.cycles,steps:cpu.steps,title,bus,overlap,irqs,returns,key,keyStart,keySamples,keyReads,
   events:(sequence.current??sequence.actions.at(-1))?.events??[],keyDispatch:(sequence.current??sequence.actions.at(-1))?.dispatch??null,
   ...(keys.length>1?{actions:sequence.actions,pendingKey:sequence.current}:{}),
   ...(untilHeat?{brewReturns,heatRequest}:{}),

@@ -97,6 +97,7 @@
 !/verification/menu/foreground-timer.mjs
 !/verification/menu/capture-cold-menu.mjs
 !/verification/menu/cold-menu-inputs.mjs
+!/verification/menu/wifi-startup.mjs
 !/verification/menu/quiet-menu-wait.mjs
 !/verification/menu/quiet-calibration-wait.mjs
 !/verification/menu/decode-power-on-display.py

@@ -81,13 +81,13 @@ export function capturedMenuPeer(profile,initialSram=new Uint8Array(64)) {
   return {respond,verify};
 }
 
-export function experimentalSerial(machine,interval=3061){
+export function experimentalSerial(machine,interval=3061,onF0Transmit=null){
   const {usart,usartd0:d,cpu}=machine, ctx=()=>({pcWord:cpu.pc});
   const normal=usart.dataRegisterEmptyAt.bind(usart);
   let nextHolding=0,txEnd=0;
   usart.dataRegisterEmptyAt=c=>usart.unresolvedQueuedFrame===null?normal(c):c>=nextHolding;
   usart.onAccess=e=>{
-    if(e.register==='DATA'&&e.accepted){nextHolding=Math.max(e.cycle,txEnd);txEnd=nextHolding+interval;}
+    if(e.register==='DATA'&&e.accepted){nextHolding=Math.max(e.cycle,txEnd);txEnd=nextHolding+interval;onF0Transmit?.(e.value,txEnd);}
   };
   let enabled=false,preloaded=null,readyAt=0,endQuarters=0;
   const stats={accepted:0,rejected:0}, ready=c=>preloaded===null&&c>=readyAt;
