@@ -1,8 +1,8 @@
 // Follow independently variable SPIC wire bytes in the AVR register file and data SRAM.
 // Arithmetic or a branch on a variable operand ends the proof at its first use.
-const noRegisters = new Set(['NOP','RJMP','JMP','RCALL','CALL','RET','RETI','CLI','SEI','BRBC','BRBS','SBIC','SBIS','SBI','CBI']);
+const noRegisters = new Set(['NOP','RJMP','JMP','RCALL','CALL','RET','RETI','CLI','SEI','SET','CLT','BRBC','BRBS','SBIC','SBIS','SBI','CBI']);
 const twoRegisters = new Set(['ADD','ADC','SUB','SBC','AND','OR','EOR','CP','CPC','CPSE','MUL']);
-const oneRegister = new Set(['INC','DEC','SWAP','SBRC','SBRS','BST']);
+const oneRegister = new Set(['INC','DEC','SWAP','SBRC','SBRS','BST','BLD']);
 const immediate = new Set(['SBCI','SUBI','ANDI','ORI','CPI']);
 
 export function spicRegisterDataflow(firstFrame = 30) {

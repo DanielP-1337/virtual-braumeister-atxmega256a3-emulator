@@ -67083,6 +67083,116 @@
         "ctrlb": 24,
         "data": 10
       }
+    },
+    "postRtcForegroundBldToDacStatus": {
+      "scope": "Isolated foreground on two recorded RTC, ADC, and SPI histories",
+      "relativeClockOrigin": "Entry at word PC 0x007E9B on the two 95-million-clock snapshots",
+      "coldTimerCaptures": [
+        {
+          "level": "low",
+          "resetClock": 95184220,
+          "verifiedPrefixCuts": 49,
+          "sha256": "a9b827ad7fa9e37c246366500275e86e9e0ad8c2cba68f110d55d945b3156762"
+        },
+        {
+          "level": "high",
+          "resetClock": 95248733,
+          "verifiedPrefixCuts": 49,
+          "sha256": "60da1350a0c32543adfe4afa91c749587590d986931b28a8ffdb3b3525f54478"
+        }
+      ],
+      "stages": [
+        {
+          "name": "bld",
+          "wordPc": "0x0149FC",
+          "nodeTests": 612,
+          "pythonComparisons": 4,
+          "exportChecks": 1,
+          "resetExecutions": 6,
+          "nextWordPc": "0x014991",
+          "nextRelativeClock": {
+            "low": 486163810,
+            "high": 486157642
+          },
+          "verificationSha256": "cfaadf99102f2ef3814468ba38b27b46d99933686583314f095e1aaf7d2de1a2"
+        },
+        {
+          "name": "set",
+          "wordPc": "0x014991",
+          "nodeTests": 613,
+          "pythonComparisons": 4,
+          "exportChecks": 1,
+          "resetExecutions": 6,
+          "nextWordPc": "0x01074B",
+          "nextRelativeClock": {
+            "low": 486163884,
+            "high": 486157716
+          },
+          "verificationSha256": "1c79845642ca385b331d86349d3d15d588e7edfb4bb53cfb40b50bdd97bf652f"
+        },
+        {
+          "name": "tcd0",
+          "wordPc": "0x01074B",
+          "nodeTests": 614,
+          "pythonComparisons": 4,
+          "exportChecks": 1,
+          "resetExecutions": 6,
+          "nextWordPc": "0x010753",
+          "nextRelativeClock": {
+            "low": 486163892,
+            "high": 486157724
+          },
+          "verificationSha256": "3c2edbf9a45ee96f5dbe40b51946901ca66a6276eb03209562d3d8f0ba93b1ea"
+        },
+        {
+          "name": "tcd1",
+          "wordPc": "0x010753",
+          "nodeTests": 615,
+          "pythonComparisons": 4,
+          "exportChecks": 1,
+          "resetExecutions": 6,
+          "nextWordPc": "0x008052",
+          "nextRelativeClock": {
+            "low": 486166845,
+            "high": 486160677
+          },
+          "verificationSha256": "feee1fc98a7a540ab4ea94e25adb80ccb657af62a996465ecb22441639d569bf"
+        }
+      ],
+      "nextRead": {
+        "wordPc": "0x008052",
+        "dataAddress": "0x0325",
+        "register": "DACB.STATUS",
+        "channel": 0,
+        "mainMenuDispatched": false
+      }
+    },
+    "measuredIdentifierDac": {
+      "scope": "Foreground using the identifier from the controller's local capture.",
+      "stages": [
+        {
+          "stage": "menu-eui-dac-status",
+          "nodeTests": 616,
+          "verificationSha256": "6611d1d249d119e6f84aee848a137203ba8bcaa98318add3658cb2319daebd9f"
+        },
+        {
+          "stage": "menu-eui-dac-low",
+          "nodeTests": 617,
+          "verificationSha256": "369ccc53d0a6c0e934bd23aae5de0482d16b8ada898d8d7dd4da2c50e65b0c17"
+        },
+        {
+          "stage": "menu-eui-dac-high",
+          "nodeTests": 619,
+          "verificationSha256": "dc9f90a0eeacccf60a4d96bd11dafa8c4a687411159a003f30aaf25daa01ace3"
+        }
+      ],
+      "pythonComparisons": 12,
+      "exportTests": 3,
+      "standardResets": 18,
+      "channelZeroSamplesPerHistory": 7755,
+      "firstSample": "0x082E",
+      "lastSample": "0x0800",
+      "nextWordPc": "0x0132B2"
     }
   },
   "verificationWindows": [
@@ -67399,6 +67509,176 @@
           "verificationSha256": "3e1de551cf888d9e08aab8f6911c0fd52d225fa83b780fd7af6b462c5416a3cf"
         }
       ]
+    },
+    {
+      "startUtc": "2026-11-30T22:44:17Z",
+      "endUtc": "2026-12-01T04:44:17Z",
+      "lastStageVerifiedUtc": "2026-12-01T01:21:49.449Z",
+      "nodeTestExecutions": 8048,
+      "pythonComparisons": 52,
+      "exportTests": 13,
+      "standardResets": 78,
+      "verifiedStages": [
+        {
+          "stage": "menu6-rtc-address",
+          "nodeTests": 619,
+          "verificationSha256": "eb10dbb6ed96f5ebf6847bee1051f5900a3fb222bf1aea56717ffffa7aa90ca1"
+        },
+        {
+          "stage": "menu6-rtc-offset",
+          "nodeTests": 619,
+          "verificationSha256": "865aa6b96e841cb6986a793b75245ca40905714adaa74e50392a350b0b8f4a52"
+        },
+        {
+          "stage": "menu6-rtc-seconds",
+          "nodeTests": 619,
+          "verificationSha256": "15b3e95415f7177ca4e8f1f84ee94d9f20d1b798751c2a54bb9a16b527620333"
+        },
+        {
+          "stage": "menu6-rtc-minutes",
+          "nodeTests": 619,
+          "verificationSha256": "cbf940b774568c718b4f977f2614d00680e2d93cacb9c4b7d035a73f66cfd4bc"
+        },
+        {
+          "stage": "menu6-rtc-hours",
+          "nodeTests": 619,
+          "verificationSha256": "6f8afe117d0969969c4c72308ae02e23efabd5e57f870735637e2125da858608"
+        },
+        {
+          "stage": "menu6-rtc-weekday",
+          "nodeTests": 619,
+          "verificationSha256": "49e7b5164979c1c6c2f5d7a4e73994b1973c7027ddf44b5cfd1f15fa1e9ce669"
+        },
+        {
+          "stage": "menu6-rtc-date",
+          "nodeTests": 619,
+          "verificationSha256": "d02be7004928bd3c19119db05dbdf086e11b64744981e289cf1c7db4d08329f4"
+        },
+        {
+          "stage": "menu6-rtc-month",
+          "nodeTests": 619,
+          "verificationSha256": "d36cb7bb582d61d817248b4c66eef29b5ca20752fa7d8a7421b8273fe7a970a4"
+        },
+        {
+          "stage": "menu6-rtc-year",
+          "nodeTests": 619,
+          "verificationSha256": "09c2005a06e1f10692b63e7bc7b6b7250336e724155c326b132fda75add3c033"
+        },
+        {
+          "stage": "menu6-rtc-control",
+          "nodeTests": 619,
+          "verificationSha256": "f06feb92bf6861e2fdca763ed259db1ce176c8ffcfcffe89a0af45be4239ca15"
+        },
+        {
+          "stage": "menu6-foreground-menu",
+          "nodeTests": 619,
+          "verificationSha256": "922c13b0eff7a9543c73cafd17c2473eb4d34388be5ea47c742862d417b4db59"
+        },
+        {
+          "stage": "menu6-rtc-date-branch",
+          "nodeTests": 619,
+          "verificationSha256": "790f779aaef5eacdca29bc99267b963befe96636e06c67c45308b8cad707df93"
+        },
+        {
+          "stage": "menu6-clt",
+          "nodeTests": 620,
+          "verificationSha256": "38c67a5268b25031f5b5c67296a0c86ebfba074c050926fd96aafce3612ff95f"
+        }
+      ],
+      "awaitingStageControls": [
+        "menu6-stopped-tcd0-output",
+        "menu6-usartd0-timeouts",
+        "menu6-rtc-sram-write-20",
+        "menu6-rtc-sram-write-24",
+        "menu6-high-menu-title",
+        "menu6-calibration-gates",
+        "menu6-native-menu-title",
+        "menu6-native-full-menu",
+        "menu6-physical-input-dispatch",
+        "menu6-pe2-calibration-resets"
+      ],
+      "supplementalEvidence": {
+        "scope": "Continuous reset and isolated key experiments on local diagnostic builds.",
+        "capturedReads": 4,
+        "matchedBusEvents": 88,
+        "identifierBytesMatchedInSram": 8,
+        "unmeasuredRtcSram": {
+          "address": "0x6F",
+          "reads": [
+            {
+              "offset": "0x20",
+              "length": 4
+            },
+            {
+              "offset": "0x24",
+              "length": 50
+            }
+          ],
+          "testByte": 0
+        },
+        "lowDispatchReturns": [
+          {
+            "returnNumber": 1,
+            "clocks": 859364520,
+            "menuSpicBytes": 260331
+          },
+          {
+            "returnNumber": 5,
+            "clocks": 861171866,
+            "menuSpicBytes": 271247
+          }
+        ],
+        "highFirstDispatch": {
+          "clocks": 887948240,
+          "menuSpicBytes": 260331
+        },
+        "highContinuation": {
+          "returns": 3,
+          "wordPc": "0x014E58",
+          "clocks": 924326725,
+          "stop": "UNHANDLED_MMIO"
+        },
+        "documentedLdsStrictTwi": {
+          "pairedLoadStoreCases": 384,
+          "deferredAddressWrites": 0,
+          "menuWireMatched": true,
+          "dispatchReturns": [
+            {
+              "returnNumber": 1,
+              "clocks": 860278488,
+              "menuSpicBytes": 260331
+            },
+            {
+              "returnNumber": 5,
+              "clocks": 862131697,
+              "menuSpicBytes": 271247
+            }
+          ]
+        },
+        "opaquePixels": 76800,
+        "independentlyMatchedMenuPixels": 65696,
+        "coldBootKey": {
+          "pin": "PF4",
+          "dispatchState": 8000,
+          "returnedState": 8101,
+          "clocks": 888046806
+        },
+        "isolatedKeyStates": {
+          "PF4": 8101,
+          "PF5": 4006,
+          "PF6": 2015,
+          "PF7": 6111
+        }
+      },
+      "publicationRecheck": {
+        "stage": "menu-publish-dec01",
+        "nodeTests": 626,
+        "verificationSha256": "24bddb3e68098b5973dfe6d19cac56c62e825e63fadbe26201431d57adc23354",
+        "pythonComparisons": 4,
+        "exportTests": 1,
+        "standardResets": 6,
+        "comparedAgainst": "menu6-clt"
+      }
     }
   ]
 }

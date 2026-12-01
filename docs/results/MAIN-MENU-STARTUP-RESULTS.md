@@ -1,6 +1,45 @@
 # Following startup to the main menu
 
-BrewControl 1.1.27 drew the German menu title and product name in an isolated replay from two saved startup states. The last fully checked cold starts reached the foreground before the title copy. At word PC `0x010EB4`, the SRAM buffer at data address `0x460F` holds the localized title and its terminating zero. The display-write experiment below follows the firmware through the drawing routine's return.
+BrewControl 1.1.27 drew its German main menu in a continuous emulator run from word PC zero. The firmware sent the title, product name and four menu choices to SPIC. After five returns from the menu dispatcher, a simulated PF4 press opened **Einstellungen**. The reset-to-menu and key experiments used a local diagnostic harness with additional USART timing and CPU instruction support. The standard reset tests exercise the published emulator at the stopping points in the [verification record](reset-runs.json).
+
+## Continuous reset with captured MCP79412 reads
+
+The original program executed with PMIC interrupt arbitration active. The emulator matched all 88 bus events across four recorded transactions, including each final master NACK and STOP. The controller read eight bytes at `0x6F/0x00`, eight identifier bytes at `0x57/0xF0`, then two more eight-byte blocks at `0x6F/0x00`. The identifier also matched data SRAM `0x4754–0x475B` byte for byte. At word PC `0x010EB4`, the SRAM buffer at `0x460F` contained the German title and its terminating zero. [Power-on capture methodology](../hardware/README.md#measured-power-on-read)
+
+| Input schedule | Firmware landmark | Emulator clocks | Menu SPIC bytes |
+| --- | --- | ---: | ---: |
+| Low, early USARTD0 timing | Returned from drawing the title at `0x00D882` | 850,833,707 | 196,190 |
+| Low, clocked USARTD0 | First return from the menu dispatcher to `0x007FB4` | 859,364,520 | 260,331 |
+| Low, clocked USARTD0 | Fifth return to `0x007FB4`, state 101 and mode 0 | 861,171,866 | 271,247 |
+| High, late USARTD0 timing | Returned from the menu dispatcher at `0x007FB4` | 887,948,240 | 260,331 |
+| Low, documented LDS timing and strict TWIE | First return to `0x007FB4` | 860,278,488 | 260,331 |
+| Low, documented LDS timing and strict TWIE | Fifth return to `0x007FB4`, state 101 and mode 0 | 862,131,697 | 271,247 |
+
+The high-input run drew 79 windows comprising 86,179 pixel writes. They covered 65,696 distinct positions on the 320 × 240 logical screen. The bottom row reads **Einstellungen**, **Manuell**, **Braustart**, and **Rezept**. One decoder used the firmware's drawing calls and another consumed only SPIC MOSI and the two PORTC control lines. Their menu pixels agreed.
+
+Both input schedules used an erased internal EEPROM, synthetic ADC calibration `0x035A`, an oscillator startup proxy, and PE2 held high. The recorded date takes a timer and USARTD0 initialization path that the earlier all-zero calendar skipped. With the published CPU timing, the next address store on the low schedule arrived 25 clocks before the identifier STOP. That diagnostic run held the next START until the STOP completed. A separate local experiment used two clocks for direct I/O loads and three for SRAM loads. With this timing the strict TWIE completed the same four transactions in order, and all 271,247 menu frames matched the low-schedule replay. The timing comparison exercised 384 load/store cases. The analyzer recorded SDA and SCL. Physical CPU and PE2 timing remain open. [AVR instruction timing for LDS](https://onlinedocs.microchip.com/oxy/GUID-0B644D8F-67E7-49E6-82C9-1B2B9ABE6A0D-en-US-23/GUID-42EBE7FA-6359-4986-827E-28F00A3B2FAF.html) · [XMEGA A master address register](https://ww1.microchip.com/downloads/en/DeviceDoc/doc8077.pdf#page=218)
+
+Beyond the fourth measured STOP the low schedule read four battery-backed SRAM bytes at `0x6F/0x20` and 50 at `0x6F/0x24`. The test peer supplied zeros there and reused the last captured calendar for a later read. The capture contained another 8.182 seconds of idle bus. It provides no values for those 54 SRAM positions. Exhaustive single-byte sweeps on the continuous startup path remain open. SPI replies, ADC sensor readings, serial timings, and undriven PORTF levels also came from the test profiles. The high-input continuation completed three dispatcher returns and stopped at an unhandled peripheral access at `0x014E58` after 924,326,725 clocks.
+
+Separate reset experiments drove PE2 low at clocks 28,302,000 and 60,302,000. The firmware accepted both edges through the PORTE interrupt and wrote `0x1A` and `0xA4` to the low and high USARTF0 baud registers. With only the first edge, the second calibration wait timed out. These experiments establish the firmware response to a supplied edge sequence. The board capture covered only the I²C pins.
+
+### Display and key verification
+
+The low-input cold boot sent 587,961 SPIC frames through the fifth dispatcher return. Decoding the complete stream yielded all 76,800 pixels. The foreground menu stream independently reproduced 65,696 of those pixels. During initialization the firmware sent 320 extra identical near-white pixels to a full-screen window, then reset both cursor registers. Discarding the excess and wrapping it to the top of the screen yielded identical images. The low-input and documented-LDS runs produced identical RGBA pixels in both decodes. [Power-on display decoder](../../verification/menu/decode-power-on-display.py)
+
+The standalone local replay used the original HEX and the owner's decoded capture. After the fifth return it drove PF4 through the regular TCC0 interrupt and debounce path. The foreground selected state 8000 and returned from the settings handler in state 8101 at 888,046,806 clocks. Separate experiments starting at the menu exercised each of the four inputs. PF4, PF5, PF6, and PF7 returned in states 8101, 4006, 2015, and 6111 respectively. The physical button wiring and panel pixels have yet to be compared with the board.
+
+With a local SPIC/PORTC stream, the following command reconstructs the screen at the fifth dispatcher return. The input is a gzip file of byte pairs, each containing the PORTC display-control bits followed by the MOSI byte. The PulseView recording contains I²C traffic and is decoded separately. [Capture decoder](../../scripts/read-mcp79412-capture.py)
+
+```powershell
+python verification/menu/decode-power-on-display.py .\private\power-on-spic.gz .\private\main-menu.png --power-on clip --frames 587961
+```
+
+### Regression and reset coverage
+
+Thirteen stages completed independent regression and reset checks in the November 30–December 1 verification window. They covered the RTC address and offset responses, all eight calendar bytes, an isolated foreground menu draw, the captured date branch, and `CLT`. Each calendar-byte sweep tried all 256 values on both histories with earlier bytes fixed. The first twelve stages passed 619 Node tests each and the last passed 620. In total, 8,048 Node test executions, 52 Python comparisons, 13 synthetic export checks, and 78 reset executions passed. Each stage ran the strict, erased, and timed resets twice. [Per-stage verification record](reset-runs.json)
+
+The publication check passed all 626 Node regressions, four Python comparisons, and the synthetic export test. The strict, erased, and timed resets each reproduced their reference twice. All 11 historical traces and 16 original inputs matched their recorded hashes. A fresh decode of the owner's PulseView file matched the four local transactions byte for byte.
 
 ## Six verified stages
 
@@ -78,7 +117,29 @@ node verification/menu/verify-main-menu.mjs .\BrewControl-1-1-27.hex receive-tim
 
 In an isolated continuation of the post-RTC foreground, the firmware consumed an ADCA sample at `0x0108AE`. On each of the two histories all 4,096 ADC codes at divider phase zero reached another conversion at `0x01089E`. Sweeping all 256 phases at ADC code zero produced five timing groups per history. The low history at code zero and the high history at maximum code later encountered instruction `BLD R25,7` at `0x0149FC`. A separate CPU implementation candidate executed it and both histories then reached opcode `0x9468` at `0x014991`. These observations locate two CPU instructions on an isolated route. Their clock counts do not measure a full boot time.
 
-The candidate passed the standalone BLD instruction test and the Node regression cases, including reruns of tests that initially lacked a temporary directory. At the end of the window it had reproduced the strict reset twice and the erased and timed resets once each. One repeat of each of those latter two controls was still open.
+The BLD candidate was subsequently integrated into the emulator. The strict, erased, and timed resets each reproduced the reference twice. All 612 Node tests passed, including 131,072 BLD cases covering every destination register, bit position, incoming register byte, and transfer bit. Four Python comparisons and the synthetic export test also passed. The first BLD retired at relative clock 486,163,095 on the low history and 486,156,927 on the high history. [BLD regression](../../tests/bld.test.mjs)
+
+## From SET to the DAC status read
+
+Both post-RTC histories reached the following three instructions in order. The low history used ADC code 0 and zero SPI replies. The high history used ADC code 4095 and `0xFF` SPI replies. The clocks below start at entry to the isolated serial-request loop. Each continuation reproduced the preceding stop's registers, SRAM, instruction-route hash, and SPI wire hash.
+
+| Word PC | Firmware action | Next stop | Relative stop clock, low / high |
+| --- | --- | --- | ---: |
+| `0x014991` | `SET` changed SREG from `0x82` to `0xC2` in one clock. | `0x01074B` | 486,163,884 / 486,157,716 |
+| `0x01074B` | Four stores wrote zero to both bytes of `TCD0.CCCBUF` and `TCD0.CCDBUF`. Both valid flags were set. | `0x010753` | 486,163,892 / 486,157,724 |
+| `0x010753` | Two stores wrote zero to `TCD1.CCABUF`. The timers subsequently transferred all three pending words to their active compare registers. | `0x008052` | 486,166,845 / 486,160,677 |
+
+For the two timers, fresh reset-vector runs reproduced 49 checkpoints on each history and matched the archived CPU, SRAM, TWI, and SPI results at clocks 95,184,220 and 95,248,733. Restoring each timer's counter, compare buffers, valid flags, and CPU TEMP at that clock preserves its prescaler phase throughout the isolated foreground. Each active compare word that the firmware replaced held `0x0EFF`. TCD1 channel B held `0x0CFF` on both histories through the DAC stop. [Timer restoration](../../verification/menu/foreground-timer.mjs) · [TCD0 regression](../../tests/foreground-tcd0.test.mjs) · [TCD1 regression](../../tests/foreground-tcd1.test.mjs)
+
+The SET, TCD0, and TCD1 stages passed 613, 614, and 615 Node tests, respectively. Each stage also passed four Python comparisons and the synthetic export test, matched 11 historical traces, and verified 16 original input files. Including BLD, all 24 standard reset executions matched their references. The separate direct peripheral LDS timing probe still measures one emulator clock against two documented clocks. [Verification record](reset-runs.json) · [SET regression](../../tests/set.test.mjs)
+
+At `0x008052`, instruction `LDD R18,Z+5` reads `DACB.STATUS` at data address `0x0325`. Both histories have `Z = 0x0320` and pass channel zero. The following instructions select bit 0 (`CH0DRE`), which indicates whether channel 0 can accept new data. The status read was the stopping point for this earlier experiment, before the main-menu dispatch at `0x007FB2` and title copy at `0x010EB4`. [XMEGA A manual, section 26.10.6](https://ww1.microchip.com/downloads/en/DeviceDoc/doc8077.pdf)
+
+### DAC writes with the measured identifier
+
+The measured identifier first reached all eight expected SRAM locations on both reset histories. The foreground then completed three DAC stages. It read status `0x01` at `0x008052`, staged the low byte `0x2E` at `0x00804E`, and committed the high byte `0x08` at `0x00804F`. Both histories issued the same 7,755 channel-zero samples, from `0x082E` to `0x0800`. The next RTC address attempt at `0x0132B2` occurred at relative clocks 509,162,070 and 509,453,427. The three stages passed 616, 617, and 619 Node tests respectively, four Python comparisons and one export test per stage, and 18 standard reset executions in total. [Status regression](../../tests/dacb-status.test.mjs) · [Low-byte regression](../../tests/dacb-ch0-data-low.test.mjs) · [High-byte regression](../../tests/dacb-ch0-data-high.test.mjs)
+
+On the captured-date reset path, the firmware also wrote zero to `TCD0.CTRLC` with the timer stopped at `0x01355A`. The low-input run then reached `USARTD0.CTRLA` at `0x013513` after 4,739,622 clocks. A previous PWM interval left the previous compare output unknown until the stopped write established zero. The original two-history stage check expected the previous output to be zero, so it has no completed stage receipt. The synthetic regression exercises the unknown-to-known transition. [Stopped-timer regression](../../tests/tcd0-ctrlc.test.mjs)
 
 ## Drawing the menu branch from the two snapshots
 
@@ -86,7 +147,7 @@ An isolated call to the menu branch at `0x00D87C` used the SRAM, GPIO latches an
 
 With zero replies, both snapshots ran through the drawing helper, copied “Hauptmenü” at `0x010EB4` and returned to `0x00D882` after 196,190 outgoing SPIC bytes. Repeating with `0xFF` replies reproduced each program-counter trace and MOSI stream. The register and SRAM dataflow check tracked every received byte through this return. The MOSI digest was `b776d3d67b31f7da81014e8f7b4386e2ac6152a7bfe50067bb1b157ba5626305`.
 
-The high-schedule capture contains 31 drawing windows and 65,164 transmitted grayscale pixels. Replaying the firmware's window addresses and pixel triplets recovers the words **Hauptmenü** and **Speidels Braumeister**. The logical image spans 320 × 188, with 55,468 distinct painted positions. Unwritten positions are transparent. This image covers the isolated branch through its return. The physical panel and a complete cold boot into an interactive menu still need independent observation. [Display-write decoder](../../verification/menu/decode-display-writes.py)
+The high-schedule capture contains 31 drawing windows and 65,164 transmitted grayscale pixels. Replaying the firmware's window addresses and pixel triplets recovers the words **Hauptmenü** and **Speidels Braumeister**. The logical image spans 320 × 188, with 55,468 distinct painted positions. Unwritten positions are transparent. This image covers the isolated branch through its return. The continuous reset experiment above follows the later screen writes. Direct observation of the physical panel remains open. [Display-write decoder](../../verification/menu/decode-display-writes.py)
 
 To reproduce the image, point the capture program at the local firmware and the common prefix for the native evidence, cold-reset receipt, SRAM snapshot, and peripheral snapshot. The program verifies the hashes of these inputs and follows each SPIC read with the emulator's register dataflow checker. The decoder uses the captured PORTC control bits, outgoing bytes, and window-setting calls. The decoded RGBA pixels have SHA-256 `5767d3b46c41ee8ba23d8fcddaecd4842af109804063744d737b4dbee9170fed`. Both programs use their language's standard library. [Firmware capture program](../../verification/menu/capture-display.mjs)
 

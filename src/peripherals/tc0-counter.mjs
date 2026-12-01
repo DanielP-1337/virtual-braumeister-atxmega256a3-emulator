@@ -24,7 +24,12 @@ export class TC0Counter {
   snapshot() { return { cnt: this.cnt, temp: this.temp }; }
   snapshotPeriod() { return { per: this.per, cnt: this.cnt, temp: this.temp }; }
 
-  countUp(edges) { return countTimerUp(this, edges, this.clock?.waveform); }
+  countUp(edges) {
+    const waveform = this.clock?.waveform;
+    // A PWM edge can change the output flip-flops independently of a CPU write.
+    if (edges > 0 && waveform?.updateAtBottom) waveform.compareOutput = null;
+    return countTimerUp(this, edges, waveform);
+  }
 
   register(registry, { context = () => ({}), mapCounter = true, mapPeriod = false, onPeriodAccess = this.onAccess,
     mapCompareC = false, mapCompareD = false, onCompareAccess = this.onAccess, fault } = {}) {

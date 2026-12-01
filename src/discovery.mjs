@@ -47,6 +47,7 @@ export function decodeAt(cpu, pc = cpu.pc) {
       register: 16 + ((op >>> 4) & 15), immediate: (op & 15) | ((op >>> 4) & 240),
     } };
   }
+  if ((op & 0xfe08) === 0xf800) return { ...base, mnemonic: 'BLD', operands: { register: d, bit: op & 7 } };
   if ((op & 0xfe08) === 0xfa00) return { ...base, mnemonic: 'BST', operands: { register: d, bit: op & 7 } };
   if ((op & 0xfc08) === 0xfc00 || (op & 0xfd00) === 0x9900) {
     const io=(op & 0xfd00)===0x9900, set=!!(op & 0x200);
@@ -88,6 +89,8 @@ export function decodeAt(cpu, pc = cpu.pc) {
   if (op === 0) base.mnemonic = 'NOP';
   if (op === 0x9508) base.mnemonic = 'RET';
   if (op === 0x9518) base.mnemonic = 'RETI';
+  if (op === 0x9468) base.mnemonic = 'SET';
+  if (op === 0x94e8) base.mnemonic = 'CLT';
   if (op === 0x9478) base.mnemonic = 'SEI';
   if (op === 0x94f8) base.mnemonic = 'CLI';
   return base;

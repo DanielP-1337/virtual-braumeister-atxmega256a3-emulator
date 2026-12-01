@@ -43,6 +43,8 @@
 !/scripts/spie-input.mjs
 !/scripts/adca-input.mjs
 !/scripts/twie-input.mjs
+!/scripts/read-mcp79412-capture.py
+!/scripts/mcp79412-read-profile.mjs
 !/scripts/production-signature-input.mjs
 !/scripts/probe-cores.mjs
 !/scripts/restore-discovery.mjs
@@ -78,6 +80,8 @@
 !/verification/menu/verify-main-menu.mjs
 !/verification/menu/decode-display-writes.py
 !/verification/menu/capture-display.mjs
+!/verification/menu/foreground-timer.mjs
+!/verification/menu/decode-power-on-display.py
 
 !/verification/adca/
 /verification/adca/*

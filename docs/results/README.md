@@ -1,6 +1,6 @@
 # BrewControl 1.1.27 reset results
 
-The original firmware drew the German main menu in an isolated replay from two captured startup states. Two reset runs followed the foreground through about 105 million clocks, and longer continuations reached the serial handshake. The startup report gives the exact checkpoints, the RTC memory ranges read later, and the commands to reproduce the menu image. [Main-menu startup checkpoints](MAIN-MENU-STARTUP-RESULTS.md)
+The original firmware drew the German main menu from reset in a local diagnostic run. Five dispatcher returns kept the menu in state 101. A simulated PF4 press subsequently opened Einstellungen. The report lists both timing experiments, the measured bus traffic, the synthetic inputs and the limits of the public reset profiles. [Main-menu startup checkpoints](MAIN-MENU-STARTUP-RESULTS.md)
 
 A hardware power-on capture confirmed that a Braumeister controller reads all eight MCP79412 identifier bytes at `0x57`, then starts a separate RTC access at `0x6F`. [Measured power-on read](../hardware/README.md#measured-power-on-read)
 

@@ -111,6 +111,11 @@ export class XmegaCPU {
       const loadPair = postIncrementLoadPair(op);
       let next = this.pc + 1, cycles = 1, name, skip;
       if (op === 0) name = 'NOP';
+      else if (op === 0x9468 || op === 0x94e8) {
+        name = op === 0x9468 ? 'SET' : 'CLT';
+        this.checkPcTarget(next);
+        this.sreg = op === 0x9468 ? this.sreg | 0x40 : this.sreg & 0xbf;
+      }
       else if (op === 0x9478 || op === 0x94f8) {
         this.checkPcTarget(next);
         if (op === 0x9478) {
@@ -135,6 +140,12 @@ export class XmegaCPU {
         name = 'CPSE';
         const leftValue = this.r[d], rightValue = this.r[rr];
         skip = { taken: leftValue === rightValue, leftRegister: d, rightRegister: rr, leftValue, rightValue, skippedWords: 0 };
+      }
+      else if ((op & 0xfe08) === 0xf800) {
+        name = 'BLD';
+        this.checkPcTarget(next);
+        const mask = 1 << (op & 7);
+        this.r[d] = (this.r[d] & ~mask) | ((this.sreg & 0x40) ? mask : 0);
       }
       else if ((op & 0xfe08) === 0xfa00) {
         name = 'BST';

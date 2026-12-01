@@ -39,6 +39,12 @@ Decoding SDA at the rising edge of SCL and sampling it again midway through each
 
 The raw capture, the byte-by-byte decode, and the board’s EUI-64 are stored locally under `private/mcp79412-pulseview/`. The SHA-256 digest of the complete `einschalten.sr` capture is `c3784997d4839798dba5ee4e86c21b022747d0f65742046b5df4a9448bf98fe2`.
 
+The controller read the calendar once, the identifier once, then the calendar twice more. Each read returned eight bytes. The decoder checks address and data acknowledgments through the final NACK and STOP. Its output JSON contains the device identifier. Write it to a new file under `private/`. The TWIE test peer checks the address, offset, and preceding bus events before supplying a byte from this file. [Capture decoder](../../scripts/read-mcp79412-capture.py) · [TWIE peer and synthetic example](../../tests/mcp79412-read-profile.test.mjs)
+
+```powershell
+python scripts/read-mcp79412-capture.py .\private\mcp79412-pulseview\einschalten.sr .\private\mcp79412-reads.json
+```
+
 ### Capturing the power-on read at 0x57
 
 ![MCP79412 below C35, with the package dot at lower left. SCL is the second upper lead from the right, SDA is the upper right lead, and ground is the lower right lead.](mcp79412-i2c.png)

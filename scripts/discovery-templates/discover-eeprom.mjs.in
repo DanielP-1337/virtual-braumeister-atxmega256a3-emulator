@@ -318,7 +318,7 @@ try {
     const d0WaveformAccesses = [];
     if (D0Waveform) {
       d0Waveform = new D0Waveform('TCD0', { clock: d0Clock, onAccess: e => d0WaveformAccesses.push(e) });
-      d0Waveform.register(c.bus.mmio, { context: timerDContext, fault: timerDFault });
+      d0Waveform.register(c.bus.mmio, { context: timerDContext, fault: timerDFault, mapCompareOutput: true });
     }
     const timerClockAccesses = [];
     const timer = TimerClock ? new TimerClock({ counter, onAccess: e => timerClockAccesses.push(e) }) : null;
