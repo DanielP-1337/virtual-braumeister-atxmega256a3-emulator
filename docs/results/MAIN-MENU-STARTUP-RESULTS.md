@@ -1,6 +1,6 @@
 # Following startup to the main menu
 
-BrewControl 1.1.27 drew its German main menu in a continuous emulator run from word PC zero. The firmware sent the title, product name and four menu choices to SPIC. After five returns from the menu dispatcher, a simulated PF4 press opened **Einstellungen**. The reset-to-menu and key experiments used a local diagnostic harness with additional USART timing and CPU instruction support. The standard reset tests exercise the published emulator at the stopping points in the [verification record](reset-runs.json).
+BrewControl 1.1.27 drew its German main menu in a continuous emulator run from word PC zero. The firmware sent the title, product name and four menu choices to SPIC. After five returns from the menu dispatcher, individual simulated key presses opened all four choices. The first runs used a local diagnostic harness. The repository now includes a cold-start runner for the low-input schedule. The standard reset tests exercise the stopping points in the [verification record](reset-runs.json).
 
 ## Continuous reset with captured MCP79412 reads
 
@@ -19,7 +19,7 @@ The high-input run drew 79 windows comprising 86,179 pixel writes. They covered 
 
 Both input schedules used an erased internal EEPROM, synthetic ADC calibration `0x035A`, an oscillator startup proxy, and PE2 held high. The recorded date takes a timer and USARTD0 initialization path that the earlier all-zero calendar skipped. With the published CPU timing, the next address store on the low schedule arrived 25 clocks before the identifier STOP. That diagnostic run held the next START until the STOP completed. A separate local experiment used two clocks for direct I/O loads and three for SRAM loads. With this timing the strict TWIE completed the same four transactions in order, and all 271,247 menu frames matched the low-schedule replay. The timing comparison exercised 384 load/store cases. The analyzer recorded SDA and SCL. Physical CPU and PE2 timing remain open. [AVR instruction timing for LDS](https://onlinedocs.microchip.com/oxy/GUID-0B644D8F-67E7-49E6-82C9-1B2B9ABE6A0D-en-US-23/GUID-42EBE7FA-6359-4986-827E-28F00A3B2FAF.html) · [XMEGA A master address register](https://ww1.microchip.com/downloads/en/DeviceDoc/doc8077.pdf#page=218)
 
-Beyond the fourth measured STOP the low schedule read four battery-backed SRAM bytes at `0x6F/0x20` and 50 at `0x6F/0x24`. The test peer supplied zeros there and reused the last captured calendar for a later read. The capture contained another 8.182 seconds of idle bus. It provides no values for those 54 SRAM positions. Exhaustive single-byte sweeps on the continuous startup path remain open. SPI replies, ADC sensor readings, serial timings, and undriven PORTF levels also came from the test profiles. The high-input continuation completed three dispatcher returns and stopped at an unhandled peripheral access at `0x014E58` after 924,326,725 clocks.
+Beyond the fourth measured STOP the low schedule read four battery-backed SRAM bytes at `0x6F/0x20` and 50 at `0x6F/0x24`. The test peer supplied zeros there and reused the last captured calendar for a later read. The capture contained another 8.182 seconds of idle bus. The contents of those 54 positions on the physical controller remain unknown. SPI replies, ADC sensor readings, serial timings, and undriven PORTF levels also came from the test profiles. The earlier high-input continuation stopped at `0x014E58` after three dispatcher returns and 924,326,725 clocks. The December 1 checks below cover that access and sweep all 54 byte positions.
 
 Separate reset experiments drove PE2 low at clocks 28,302,000 and 60,302,000. The firmware accepted both edges through the PORTE interrupt and wrote `0x1A` and `0xA4` to the low and high USARTF0 baud registers. With only the first edge, the second calibration wait timed out. These experiments establish the firmware response to a supplied edge sequence. The board capture covered only the I²C pins.
 
@@ -139,7 +139,7 @@ At `0x008052`, instruction `LDD R18,Z+5` reads `DACB.STATUS` at data address `0x
 
 The measured identifier first reached all eight expected SRAM locations on both reset histories. The foreground then completed three DAC stages. It read status `0x01` at `0x008052`, staged the low byte `0x2E` at `0x00804E`, and committed the high byte `0x08` at `0x00804F`. Both histories issued the same 7,755 channel-zero samples, from `0x082E` to `0x0800`. The next RTC address attempt at `0x0132B2` occurred at relative clocks 509,162,070 and 509,453,427. The three stages passed 616, 617, and 619 Node tests respectively, four Python comparisons and one export test per stage, and 18 standard reset executions in total. [Status regression](../../tests/dacb-status.test.mjs) · [Low-byte regression](../../tests/dacb-ch0-data-low.test.mjs) · [High-byte regression](../../tests/dacb-ch0-data-high.test.mjs)
 
-On the captured-date reset path, the firmware also wrote zero to `TCD0.CTRLC` with the timer stopped at `0x01355A`. The low-input run then reached `USARTD0.CTRLA` at `0x013513` after 4,739,622 clocks. A previous PWM interval left the previous compare output unknown until the stopped write established zero. The original two-history stage check expected the previous output to be zero, so it has no completed stage receipt. The synthetic regression exercises the unknown-to-known transition. [Stopped-timer regression](../../tests/tcd0-ctrlc.test.mjs)
+On the captured-date reset path, the firmware also wrote zero to `TCD0.CTRLC` with the timer stopped at `0x01355A`. The low-input run then reached `USARTD0.CTRLA` at `0x013513` after 4,739,622 clocks. A previous PWM interval left the compare output unknown until the stopped write established zero. The original check had expected the previous output to be zero. The corrected two-history check reproduced the transition and passed 626 Node regressions, four firmware comparisons, the export test, and two runs of each of the three reset scenarios. [Stopped-timer regression](../../tests/tcd0-ctrlc.test.mjs)
 
 ## Drawing the menu branch from the two snapshots
 
@@ -157,3 +157,72 @@ node verification/menu/capture-display.mjs .\BrewControl-1-1-27.hex $snapshot hi
 python verification/menu/decode-display-writes.py .\menu-wire.bin.gz .\menu-operations.json .\menu.png
 node verification/menu/capture-display.mjs .\BrewControl-1-1-27.hex $snapshot high zero .\request startup-request
 ```
+
+## December 1 cold-start checks
+
+The cold-start command takes the released firmware, a locally decoded MCP79412 capture and a new output directory. With no key argument, it stops at the fifth dispatcher return. Passing `PF4`, `PF5`, `PF6` or `PF7` continues through a single debounced key press. The optional `--rtc-sram` argument accepts a 64-byte image of RTC offsets `0x20–0x5F`. Its default is all zero. For the ATxmega's internal EEPROM, use `--eeprom` with a 4,096-byte binary image or `--eeprom-ihex` with a sparse Intel HEX image. Omitting both selects an erased EEPROM. Missing bytes in a sparse image stay unknown until the firmware programs them. The local JSON records the input profiles, return clocks, verified controller reads, and both SPI stream hashes. [Cold-start runner](../../verification/menu/capture-cold-menu.mjs) · [Display decoder](../../verification/menu/decode-power-on-display.py)
+
+```powershell
+python scripts/read-mcp79412-capture.py .\private\mcp79412-pulseview\einschalten.sr .\private\startup-reads.json
+node verification/menu/capture-cold-menu.mjs .\BrewControl-1-1-27.hex .\private\startup-reads.json .\private\manual-key PF5
+$run = Get-Content -Raw .\private\manual-key\result.json | ConvertFrom-Json
+$frameCount = $run.returns[4].frame
+python verification/menu/decode-power-on-display.py .\private\manual-key\power-on-spic.gz .\private\manual-key\main-menu.png --power-on clip --frames $frameCount
+```
+
+The firmware reached five main-menu returns from reset on the low-input schedule. With the documented AVRxm timing for the 32-bit LDS instruction, the first return occurred at 860,278,488 clocks and the fifth at 862,131,697. The master completed all four measured MCP79412 transactions using strict TWIE arbitration. The same 271,247 menu bytes appeared on SPIC as in the earlier low-input run. The two schedules produced the same 320 × 240 main-menu image. [Microchip AVR Instruction Set Manual, LDS timing](https://onlinedocs.microchip.com/oxy/GUID-0B644D8F-67E7-49E6-82C9-1B2B9ABE6A0D-en-US-23/GUID-42EBE7FA-6359-4986-827E-28F00A3B2FAF.html)
+
+The project cold-start command also ran from reset to the end of the four captured reads. All 88 timestamped bus events, CPU registers, 86,957,797 instructions, 148,030,746 clocks, and the internal EEPROM matched the instruction-by-instruction historical reference. Four SRAM cells, `0x4870–0x4873`, held the different SPI replies supplied by the two input profiles. Repeating the reference with the same SPI replies reproduced all 16,384 SRAM bytes. [SPI receive buffer](../SPIC-231490-DATENFLUSS.md)
+
+### Menu screens
+
+Each cold run below applied a single synthetic PORTF pulse after the fifth menu return. The timer interrupt sampled the input, the firmware debounced it, and the foreground dispatched the resulting key. Each 320 × 240 image shows the final SPIC frame at the return listed in the table.
+
+| Input | Main-menu choice | State on return | Clock on return | LDS and TWIE timing |
+| --- | --- | ---: | ---: | --- |
+| PF4 | Einstellungen | 8101 | 888,046,806 | Earlier low-input schedule |
+| PF5 | Manuell | 4006 | 895,008,005 | Documented LDS, strict TWIE |
+| PF6 | Braustart | 2015 | 877,467,616 | Documented LDS, strict TWIE |
+| PF7 | Rezept | 6111 | 891,684,671 | Documented LDS, strict TWIE |
+
+| PF4 · Settings | PF5 · Manual operation |
+| --- | --- |
+| ![Settings screen with Sprache highlighted](menu-screens/pf4-settings.png) | ![Manual operation showing target and actual temperatures and pump and heater controls](menu-screens/pf5-manual.png) |
+
+| PF6 · Brew start | PF7 · Recipe |
+| --- | --- |
+| ![Brew start selection with Rezept 1 highlighted and an empty title bar](menu-screens/pf6-brew-start.png) | ![Recipe menu titled Rezept with Rezept 1 highlighted](menu-screens/pf7-recipe.png) |
+
+To reproduce a submenu image, decode the complete `power-on-spic.gz` stream with `--power-on clip` and omit the `--frames` limit in the example above. Each stream painted all 76,800 pixels. Both supported ways of handling excess writes at the edge of the display window produced the same pixels for each image.
+
+### GPIO, RTC, and EEPROM checks
+
+On the earlier high-input schedule the firmware reached `ST Z+,R26` at word PC `0x014E58` with Z equal to zero. The A3 maps its general-purpose I/O registers at these data addresses. The firmware wrote ASCII `0` to GPIOR0 and a terminator to GPIOR1, then read both bytes back. A new cold execution reproduced the complete CPU state and SRAM at the earlier stop and performed 12 general-purpose I/O accesses. Its fourth and fifth dispatcher returns reached states 2030 and 2110 at 933,668,337 and 935,419,639 clocks. The reconstructed screen at the fifth return asks “Wasser eingefüllt?”. [Microchip XMEGA A Manual, section 4.18.1](https://ww1.microchip.com/downloads/en/DeviceDoc/doc8077.pdf#page=41)
+
+After the four measured transactions, the emulated firmware requested four bytes from RTC battery-backed SRAM offset `0x20` and 50 bytes from offset `0x24`. The two cold schedules used synthetic battery SRAM contents. A separate firmware replay varied each position across all 256 values on both schedules, for 27,648 cases. Starting at the actual byte request, each case executed the foreground and intervening interrupt handlers through the SRAM store. The checks compared the wire state, CPU registers, clock, instruction count and SRAM against the corresponding native checkpoints.
+
+Four full cold boots crossed two test patterns for each block. With the 50-byte block set to zero, either four-byte header produced 271,247 menu SPI bytes and a fifth return at 862,131,697 clocks. Filling the 50-byte block with `0xFF` increased the menu stream to 276,665 bytes and the number of subsequent RTC transactions from six to 14. The fifth return occurred at 864,178,816 clocks with a zero header and one clock later with an `0xFF` header. All four runs produced identical colors at every one of the 76,800 screen positions.
+
+The first byte at RTC SRAM offset `0x24` selects which internal EEPROM record the firmware requests. At `0x010569` it copies the first 49 received bytes from ATxmega SRAM `0x41D6` to `0x3216`. The call at `0x010579` requests 16 bytes at offset `0x0060 + 16 × selector` for destination `0x4579`. We executed every selector value on both histories. Values 0–249 read the 4 KiB internal EEPROM, with an unknown image stopping at the first missing byte. Values 250–255 reach data addresses `0x2000–0x205F` after the routine adds the mapping base. Those six cases read ordinary SRAM and return even with an unknown EEPROM image. The original controller's selector remains unmeasured. [Reproducible firmware check](../../verification/menu/verify-main-menu.mjs)
+
+```powershell
+node verification/menu/verify-main-menu.mjs .\BrewControl-1-1-27.hex rtc-record-selector
+```
+
+In the next name-selection routine, the first byte of that 16-byte record determines when the firmware constructs a default program name. All 256 first-byte values were exercised in each of the four languages. A first byte of `0xFF` selects “Automatik”, “Automatic”, “Automatique”, or “Automático” and appends the program number. Selector zero produces “Automatik1” in German. The other 255 first-byte values take the stored-name path.
+
+On the high-input path with documented LDS timing, strict TWIE arbitration also completed all 88 captured bus events. The first menu returned in state 101 and emitted the same display bytes as the earlier high-input run. With all four key inputs still high, the next four returns visited states 6111, 6010, 6010, and 6510. This difference arose after the first menu had appeared.
+
+The three captured RTC control bytes configure a 1 Hz square wave. One experiment placed two falling edges on PE2 exactly 32 million emulator clocks apart. Fitting their phase to the first inter-START interval gave a residual of −180 clocks at a nominal 32 MHz. The two intervals held out of the fit differed by −5,004 and −36,522 clocks. A separate execution ran every instruction through the fourth STOP and reproduced the accelerated run's CPU, SRAM, EEPROM, interrupts and bus events. The recording establishes timing on SDA and SCL. A measurement of PE2 would establish the board's edge phase. [Controller measurements](../hardware/README.md#measured-power-on-read)
+
+The current TWIE model can emit the last NACK and STOP at the same clock. Two reset runs tested the measured delay by aligning the model event with either the rising or falling edge of the final NACK clock. Both reproduced the first 21 bus events and received all eight identifier bytes. The next address write at word PC `0x0132B2` occurred 721 or 889 emulator clocks before the pending STOP. Reproducing the hardware interval requires establishing when the CPU sees the bus as ready for that write. [Measured NACK and STOP edges](../hardware/README.md#measured-power-on-read)
+
+With the two calibration edges present, the firmware rewrote USARTF0's low baud register. The resulting 8N2 configuration used BSEL 1050 and BSCALE −6, equivalent to 3,063.5 peripheral clocks per frame on average. Rounding the fractional holding-register boundary down or up gave the same 17 accepted startup bytes. With PE2 held high, the firmware initially wrote the low byte before the high byte and reached the first data write at `0x01343B` without rewriting the low byte. The logic analyzer recorded I²C; the serial waveform remains unmeasured. [Microchip XMEGA A Manual, Table 21-1](https://ww1.microchip.com/downloads/en/DeviceDoc/doc8077.pdf#page=233) · [Baud-rate registers](https://ww1.microchip.com/downloads/en/DeviceDoc/doc8077.pdf#page=250)
+
+The first nine December 1 stages completed 54 reference reset executions. The ninth stage passed 640 Node tests. Two subsequent stages covered the integrated bank of 16 general-purpose I/O registers and the RTC battery SRAM reads. Each passed 643 Node tests, four firmware comparisons, the export test, and two executions of each of the strict, erased, and timed resets. The RTC verification rechecked all 108 stored byte positions across the two input histories and repeated 2,048 single-byte trials for the four-byte header.
+
+Six additional boots supplied only internal EEPROM offsets `0x0000–0x0001`. Language words 0 through 3 survived initialization. The firmware repaired 4 and `0xFFFF` to 0. In all six runs the next missing input was EEPROM offset `0x0006` at word PC `0x014E8C`. These results cover the initial language selection through that read.
+
+The power-on capture contains 396 SCL pulses across its four measured reads. Four timing trials from reset completed all 22 bus events of the first calendar read. They crossed two CPU clock conversions with rising and falling flag-edge alignments. With each transaction aligned to its own START, the nominal 32 MHz rising-edge trial reached the next address store at word PC `0x0132B2` 1,086 clocks before the identifier STOP. CPU-to-wire timing across these transactions remains open.
+
+The published revision passed 645 Node regression tests, four firmware comparisons, and the synthetic export test. The strict, erased, and timed reset scenarios each ran twice and matched their references. The integrity check matched 11 historical traces and 16 original files. All four PNGs matched a fresh decode of their complete SPI streams byte for byte.

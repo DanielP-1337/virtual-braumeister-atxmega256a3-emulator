@@ -1,5 +1,5 @@
 // Application-independent diagnostic runner. Does not change PC or install peripherals.
-import { decodeRightShiftMnemonic, decodeWordImmediateOperands, postIncrementLoadPair, ExecutionFault } from './xmega.mjs';
+import { decodeRightShiftMnemonic, decodeWordImmediateOperands, autoUpdateLoadPair, ExecutionFault } from './xmega.mjs';
 
 const registerMnemonics = new Map([[0x0800, 'SBC'], [0x0c00, 'ADD'], [0x1800, 'SUB'], [0x1c00, 'ADC'], [0x2000, 'AND'], [0x2800, 'OR'], [0x2c00, 'MOV']]);
 
@@ -20,6 +20,9 @@ export function decodeAt(cpu, pc = cpu.pc) {
   }
   const rightShift = decodeRightShiftMnemonic(op);
   if (rightShift) return { ...base, mnemonic: rightShift, operands: { register: d } };
+  if ((op & 0xff88) === 0x0300) {
+    return { ...base, mnemonic: 'MULSU', operands: { leftRegister: 16 + ((op >>> 4) & 7), rightRegister: 16 + (op & 7) } };
+  }
   if ((op & 0xfc00) === 0x9c00) {
     return { ...base, mnemonic: 'MUL', operands: { leftRegister: d, rightRegister: rr } };
   }
@@ -53,6 +56,7 @@ export function decodeAt(cpu, pc = cpu.pc) {
     const io=(op & 0xfd00)===0x9900, set=!!(op & 0x200);
     return {...base,mnemonic:io?(set?'SBIS':'SBIC'):(set?'SBRS':'SBRC'),operands:{bit:op&7,...(io?{addressByte:(op>>>3)&31}:{register:d,value:cpu.r[d]})}};
   }
+  if ((op & 0xfe0f) === 0x9401) return { ...base, mnemonic: 'NEG', operands: { register: d } };
   if ((op & 0xfe0f) === 0x9400) return { ...base, mnemonic: 'COM', operands: { register: d } };
   if ((op & 0xfe0f) === 0x9402) return { ...base, mnemonic: 'SWAP', operands: { register: d } };
   if ((op & 0xfe0f) === 0x9403) return { ...base, mnemonic: 'INC', operands: { register: d } };
@@ -60,10 +64,11 @@ export function decodeAt(cpu, pc = cpu.pc) {
   if ((op & 0xfe0f) === 0x900c) {
     return { ...base, mnemonic: 'LD', operands: { register: d, pointer: 'X', postIncrement: false, addressByte: cpu.pair(26) } };
   }
-  const loadPair = postIncrementLoadPair(op);
+  const loadPair = autoUpdateLoadPair(op);
   if (loadPair !== null) {
     const pointer = 'XYZ'[(loadPair - 26) / 2];
-    return { ...base, mnemonic: 'LD', operands: { register: d, pointer, postIncrement: true } };
+    const update = (op & 1) ? { postIncrement: true } : { preDecrement: true, addressByte: (cpu.pair(loadPair) - 1) & 0xffff };
+    return { ...base, mnemonic: 'LD', operands: { register: d, pointer, ...update } };
   }
   if ((op & 0xfe0f) === 0x920c || (op & 0xfe0f) === 0x920d || (op & 0xfe0f) === 0x9201) {
     const postIncrement = (op & 1) !== 0;

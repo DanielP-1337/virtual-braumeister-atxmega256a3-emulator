@@ -19,6 +19,12 @@
 /docs/results/*
 !/docs/results/*.md
 !/docs/results/reset-runs.json
+!/docs/results/menu-screens/
+/docs/results/menu-screens/*
+!/docs/results/menu-screens/pf4-settings.png
+!/docs/results/menu-screens/pf5-manual.png
+!/docs/results/menu-screens/pf6-brew-start.png
+!/docs/results/menu-screens/pf7-recipe.png
 
 !/scripts/
 /scripts/*
@@ -81,6 +87,10 @@
 !/verification/menu/decode-display-writes.py
 !/verification/menu/capture-display.mjs
 !/verification/menu/foreground-timer.mjs
+!/verification/menu/capture-cold-menu.mjs
+!/verification/menu/cold-menu-inputs.mjs
+!/verification/menu/quiet-menu-wait.mjs
+!/verification/menu/quiet-calibration-wait.mjs
 !/verification/menu/decode-power-on-display.py
 
 !/verification/adca/
@@ -95,6 +105,7 @@
 /verification/gpio/*
 !/verification/gpio/check-spie-native-registers.mjs
 !/verification/gpio/spic-register-dataflow.mjs
+!/verification/gpio/reset-profile-machine.mjs
 !/verification/gpio/check-spic-register-dataflow.mjs
 
 !/verification/cpu/

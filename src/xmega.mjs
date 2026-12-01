@@ -23,17 +23,25 @@ const rightShiftMnemonics = [null, 'ASR', 'LSR', 'ROR'];
 export function decodeRightShiftMnemonic(opcode) {
   return (opcode & 0xfe0c) === 0x9404 ? rightShiftMnemonics[opcode & 3] : null;
 }
-// Post-increment LD uses distinct low nibbles for X, Y, and Z.
-export function postIncrementLoadPair(opcode) {
+// X, Y, and Z have distinct encodings for auto-updating loads.
+export function autoUpdateLoadPair(opcode) {
   switch (opcode & 0xfe0f) {
-    case 0x900d: return 26;
-    case 0x9009: return 28;
-    case 0x9001: return 30;
+    case 0x900d:
+    case 0x900e: return 26;
+    case 0x9009:
+    case 0x900a: return 28;
+    case 0x9001:
+    case 0x9002: return 30;
     default: return null;
   }
 }
+export function postIncrementLoadPair(opcode) {
+  return (opcode & 1) ? autoUpdateLoadPair(opcode) : null;
+}
 export class XmegaCPU {
-  constructor(image, { sramFill = 0xa5, eeprom = null } = {}) {
+  constructor(image, { sramFill = 0xa5, eeprom = null, directLoadTiming = 'legacy' } = {}) {
+    if (directLoadTiming !== 'legacy' && directLoadTiming !== 'avrxm') throw new RangeError('Unknown direct LDS timing profile');
+    this.directLoadTiming = directLoadTiming;
     this.bus = new MemoryBus(image, this, { sramFill, eeprom });
     this.flash = this.bus.flash; this.present = this.bus.present;
     this.sram = this.bus.sram; this.eeprom = this.bus.eeprom;
@@ -108,7 +116,7 @@ export class XmegaCPU {
       const d = (op >>> 4) & 31, rr = (op & 15) | ((op >>> 5) & 16);
       const imm = (op & 15) | ((op >>> 4) & 240);
       const rightShift = decodeRightShiftMnemonic(op);
-      const loadPair = postIncrementLoadPair(op);
+      const loadPair = autoUpdateLoadPair(op);
       let next = this.pc + 1, cycles = 1, name, skip;
       if (op === 0) name = 'NOP';
       else if (op === 0x9468 || op === 0x94e8) {
@@ -203,10 +211,14 @@ export class XmegaCPU {
         this.checkPcTarget(next);
         this.r[d] = this.compare(this.r[d], this.r[rr], withCarry ? this.sreg & 1 : 0, withCarry);
       }
-      else if ((op & 0xfc00) === 0x9c00) {
-        name = 'MUL';
+      else if ((op & 0xfc00) === 0x9c00 || (op & 0xff88) === 0x0300) {
+        const signedLeft = (op & 0xff88) === 0x0300;
+        name = signedLeft ? 'MULSU' : 'MUL';
         this.checkPcTarget(next);
-        const product = this.r[d] * this.r[rr]; // Sample both inputs before overwriting R1:R0.
+        const leftByte = this.r[signedLeft ? 16 + ((op >>> 4) & 7) : d];
+        const rightByte = this.r[signedLeft ? 16 + (op & 7) : rr];
+        const left = signedLeft && leftByte >= 128 ? leftByte - 256 : leftByte;
+        const product = (left * rightByte) & 0xffff;
         this.setPair(0, product);
         this.sreg = (this.sreg & 0xfc) | (product === 0 ? 2 : 0) | (product >>> 15);
         cycles = 2;
@@ -240,6 +252,11 @@ export class XmegaCPU {
         this.r[d] = result;
         this.sreg = (this.sreg & 0xe0) | ((negative ^ overflow) << 4) | (overflow << 3) |
           (negative << 2) | (result === 0 ? 2 : 0) | carry;
+      }
+      else if ((op & 0xfe0f) === 0x9401) {
+        name = 'NEG';
+        this.checkPcTarget(next);
+        this.r[d] = this.compare(0, this.r[d], 0, false);
       }
       else if ((op & 0xfe0f) === 0x9400) {
         name = 'COM';
@@ -351,16 +368,18 @@ export class XmegaCPU {
         if (postIncrement) this.setPair(pair, (address + 1) & 0xffff);
       } else if ((op & 0xfe0f) === 0x900c || loadPair !== null) {
         name = 'LD';
-        const pair = loadPair ?? 26, postIncrement = loadPair !== null;
-        if (postIncrement && (d === pair || d === pair + 1)) {
+        const pair = loadPair ?? 26;
+        const preDecrement = loadPair !== null && !(op & 1);
+        if (loadPair !== null && (d === pair || d === pair + 1)) {
           const pointer = 'XYZ'[(pair - 26) / 2];
-          this.fault('Undefined LD Rd,' + pointer + '+ with destination overlapping ' + pointer, { classification: 'UNDEFINED_OPERANDS' });
+          const form = preDecrement ? '-' + pointer : pointer + '+';
+          this.fault('Undefined LD Rd,' + form + ' with destination overlapping ' + pointer, { classification: 'UNDEFINED_OPERANDS' });
         }
         this.checkPcTarget(next);
-        const address = this.pair(pair); // The A3 data map fits in the 16-bit pointer.
-        cycles = address < 0x1000 ? 1 : 2; // The bus adds the mapped EEPROM read wait.
+        const address = (this.pair(pair) - (preDecrement ? 1 : 0)) & 0xffff;
+        cycles = (address < 0x1000 ? 1 : 2) + (preDecrement ? 1 : 0); // AVRxm, plus any mapped EEPROM wait.
         this.r[d] = this.read(address, this.cycles + cycles);
-        if (postIncrement) this.setPair(pair, (address + 1) & 0xffff);
+        if (loadPair !== null) this.setPair(pair, preDecrement ? address : (address + 1) & 0xffff);
       } else if ((op & 0xd000) === 0x8000) {
         // 10q0 qqsr rrrr pqqq: p selects Y; s selects store.
         const q = (op & 7) | ((op >>> 7) & 0x18) | ((op >>> 8) & 0x20);
@@ -376,7 +395,10 @@ export class XmegaCPU {
       } else if ((op & 0xfe0f) === 0x9000 || (op & 0xfe0f) === 0x9200) {
         const store = !!(op & 0x200); name = store ? 'STS' : 'LDS';
         const address = this.word(this.pc + 1); next++;
-        cycles = store || address >= 0x1000 ? 2 : 1;
+        // AVR Instruction Set Manual, LDS (32-bit encoding). The AVRxm column gives
+        // three clocks for SRAM and saves one clock in internal I/O space.
+        // Retain the original timing profile for archived discovery and reset traces.
+        cycles = store ? 2 : (this.directLoadTiming === 'avrxm' ? 3 : 2) - Number(address < 0x1000);
         this.checkPcTarget(next);
         if (store) cycles += this.write(address, this.r[d], this.cycles + cycles);
         else this.r[d] = this.read(address, this.cycles + cycles);

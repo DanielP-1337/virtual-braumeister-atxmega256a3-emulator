@@ -2,7 +2,7 @@
 // Arithmetic or a branch on a variable operand ends the proof at its first use.
 const noRegisters = new Set(['NOP','RJMP','JMP','RCALL','CALL','RET','RETI','CLI','SEI','SET','CLT','BRBC','BRBS','SBIC','SBIS','SBI','CBI']);
 const twoRegisters = new Set(['ADD','ADC','SUB','SBC','AND','OR','EOR','CP','CPC','CPSE','MUL']);
-const oneRegister = new Set(['INC','DEC','SWAP','SBRC','SBRS','BST','BLD']);
+const oneRegister = new Set(['INC','DEC','NEG','SWAP','SBRC','SBRS','BST','BLD']);
 const immediate = new Set(['SBCI','SUBI','ANDI','ORI','CPI']);
 
 export function spicRegisterDataflow(firstFrame = 30) {
@@ -21,8 +21,8 @@ export function spicRegisterDataflow(firstFrame = 30) {
   }
   function pointerFor(op) {
     if ((op & 0xd000) === 0x8000) return op & 8 ? 28 : 30;
-    if ((op & 0xfe0f) === 0x9009) return 28;
-    return (op & 15) === 1 ? 30 : 26;
+    if ([0x9009,0x900a].includes(op & 0xfe0f)) return 28;
+    return [1,2].includes(op & 15) ? 30 : 26;
   }
   function checkPointer(pair) {
     mustBeKnown(pair,'address'); mustBeKnown(pair+1,'address');
@@ -79,7 +79,10 @@ export function spicRegisterDataflow(firstFrame = 30) {
       assign(dest,lo);assign(dest+1,hi);
     } else if (name==='LDI') assign(16+((op>>>4)&15),null);
     else if (name==='EOR'&&d===r) assign(d,null);
-    else if (twoRegisters.has(name)) {
+    else if (name==='MULSU') {
+      mustBeKnown(16+((op>>>4)&7),name);mustBeKnown(16+(op&7),name);
+      assign(0,null);assign(1,null);
+    } else if (twoRegisters.has(name)) {
       mustBeKnown(d,name);mustBeKnown(r,name);
       if(name==='MUL'){assign(0,null);assign(1,null);}
     } else if (immediate.has(name)) mustBeKnown(16+((op>>>4)&15),name);

@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseHex } from '../../src/hex.mjs';
-import { XmegaCPU } from '../../src/xmega.mjs';
+import { ExecutionFault, XmegaCPU } from '../../src/xmega.mjs';
+import { NVMController } from '../../src/peripherals/nvm.mjs';
 
 // The word PCs and byte addresses below describe the released BrewControl 1.1.27 image.
 const [file, experiment] = process.argv.slice(2);
-assert.ok(file && ['dispatch', 'title', 'serial-reply', 'startup-delay', 'startup-poll', 'receive-timeout'].includes(experiment),
-  'Usage: node verification/menu/verify-main-menu.mjs FIRMWARE.hex dispatch|title|serial-reply|startup-delay|startup-poll|receive-timeout');
+assert.ok(file && ['dispatch', 'title', 'serial-reply', 'startup-delay', 'startup-poll', 'receive-timeout', 'rtc-record-selector'].includes(experiment),
+  'Usage: node verification/menu/verify-main-menu.mjs FIRMWARE.hex dispatch|title|serial-reply|startup-delay|startup-poll|receive-timeout|rtc-record-selector');
 const bytes = readFileSync(file);
 const firmwareSha256 = createHash('sha256').update(bytes).digest('hex');
 assert.equal(firmwareSha256, 'c5cea66ff95f62b9e487559d9b2177b84956033854a54ea670a7927731c71847');
@@ -250,7 +251,71 @@ function verifyReceiveTimeout() {
     entryWordPc: 0x7ea9, returnWordPc: returnPc, byteCases: 4 * 256, empty, newline, other};
 }
 
-const experiments = {title: verifyTitles, dispatch: verifyDispatcher, 'serial-reply': verifySerialReply,
+function verifyRtcRecordSelector() {
+  const receive = 0x41d6 - base, record = 0x3216 - base, destination = 0x4579 - base;
+  const eeprom = Uint8Array.from({ length: 4096 }, (_, index) => (31 * index + 17) & 255);
+  const results = [];
+  for (const known of [true, false]) {
+    const cpu = new XmegaCPU(image, { eeprom: known ? eeprom : null });
+    const nvm = new NVMController();
+    nvm.register(cpu.bus.mmio, { clock: () => cpu.cycles, fault: (message, details) => cpu.fault(message, details) });
+    cpu.bus.attachEEPROM(nvm);
+    const counts = { knownEeprom: known, fromEeprom: 0, fromSram: 0, unknownEepromStops: 0 };
+    for (let selector = 0; selector < 256; selector++) {
+      cpu.sram.fill(0xbb);
+      for (let i = 0; i < 96; i++) cpu.sram[i] = (13 * i + 3) & 255;
+      for (let i = 0; i < 50; i++) cpu.sram[receive + i] = (selector + i) & 255;
+      cpu.r.fill(0);
+      cpu.pc = 0x10564;
+      cpu.sp = 0x5fff;
+      cpu.sreg = 0;
+      nvm.registers[12] = 0;
+      const offset = 0x60 + 16 * selector, source = 0x1000 + offset;
+      const fromEeprom = source < base;
+      const expected = fromEeprom ? eeprom.slice(offset, offset + 16) : cpu.sram.slice(source - base, source - base + 16);
+      const start = cpu.steps;
+      let reads = 0, called = false, fault;
+      try {
+        while (cpu.pc !== 0x1057b) {
+          assert.ok(cpu.steps - start < 600, 'Record selector did not return');
+          if (cpu.pc === 0x10579) {
+            assert.deepEqual(cpu.sram.subarray(record, record + 49), cpu.sram.subarray(receive, receive + 49));
+            assert.equal(cpu.sram[record + 49], 0xbb);
+            assert.deepEqual([cpu.pair(22), cpu.pair(24), cpu.pair(20)], [offset, destination + base, 16]);
+            called = true;
+          }
+          for (const a of cpu.step().accesses) {
+            if (a.kind === 'read' && a.addressByte >= source && a.addressByte < source + 16 &&
+                (a.space === 'sram' || a.space === 'eeprom')) {
+              assert.equal(a.addressByte, source + reads++);
+              assert.equal(a.space, fromEeprom ? 'eeprom' : 'sram');
+            }
+          }
+        }
+      } catch (error) {
+        if (!(error instanceof ExecutionFault)) throw error;
+        fault = error;
+      }
+      assert.ok(called);
+      if (fromEeprom && !known) {
+        assert.deepEqual([fault?.classification, cpu.pc, fault?.addressByte, reads], ['UNKNOWN_EEPROM_DATA', 0x14d5a, source, 0]);
+        counts.unknownEepromStops++;
+      } else {
+        assert.equal(fault, undefined);
+        assert.equal(reads, 16);
+        assert.equal(cpu.sp, 0x5fff);
+        assert.deepEqual(cpu.sram.slice(destination, destination + 16), expected);
+        if (fromEeprom) counts.fromEeprom++;
+        else counts.fromSram++;
+      }
+    }
+    assert.deepEqual([counts.fromEeprom, counts.fromSram, counts.unknownEepromStops], [known ? 250 : 0, 6, known ? 0 : 250]);
+    results.push(counts);
+  }
+  return { entryWordPc: 0x10564, returnWordPc: 0x1057b, selectorsPerProfile: 256, profiles: results };
+}
+
+const experiments = {title: verifyTitles, dispatch: verifyDispatcher, 'serial-reply': verifySerialReply, 'rtc-record-selector': verifyRtcRecordSelector,
   'startup-delay': verifyStartupDelay, 'startup-poll': verifyStartupPoll, 'receive-timeout': verifyReceiveTimeout};
 const result = experiments[experiment]();
 console.log(JSON.stringify({status: 'pass', scope: 'Isolated firmware subroutine', firmwareSha256, ...result}, null, 2));

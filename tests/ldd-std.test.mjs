@@ -101,7 +101,12 @@ test('nearby pre/postincrement encodings remain unsupported; failed NVM read has
   prepare(c,0x9009,28,0x2000); c.sram[0]=0x4e;
   assert.equal(c.step().mnemonic,'LD');
   assert.deepEqual([c.r[0],c.pair(28),c.cycles],[0x4e,0x2001,2]);
-  for(const op of [0x9002,0x900a,0x9202,0x9209,0x920a]) {
+  for (const [op,pair] of [[0x9002,30],[0x900a,28],[0x900e,26]]) {
+    prepare(c,op,pair,0x2001); c.sram[0]=0x76;
+    assert.equal(c.step().mnemonic,'LD');
+    assert.deepEqual([c.r[0],c.pair(pair),c.cycles],[0x76,0x2000,3]);
+  }
+  for(const op of [0x9202,0x9209,0x920a]) {
     prepare(c,op,30,0x2000); assert.throws(()=>c.step(),/Unsupported instruction/);
   }
   prepare(c,0x8537,30,0x1c0); const r=discover(c);

@@ -1,8 +1,10 @@
 // ATxmega256A3 USARTF0 baud rate register B, XMEGA A manual section 21.15.7.
+import { USARTF0 } from './usart.mjs';
 export const USARTF0_BAUDCTRLB = 0x0ba7;
 
-export class USARTF0BaudHighControl {
-  constructor({ low, onAccess = null }) {
+export class USARTBaudHighControl {
+  constructor({ layout = USARTF0, low, onAccess = null }) {
+    this.layout = layout;
     this.low = low;
     this.onAccess = onAccess;
     this.reset();
@@ -21,24 +23,26 @@ export class USARTF0BaudHighControl {
   register(registry, { context = () => ({}), fault = (message, details) => {
     throw Object.assign(new Error(message), details);
   } } = {}) {
-    if (this.registered) throw new Error('USARTF0 high baud control already registered');
+    if (this.registered) throw new Error(this.layout.name + ' high baud control already registered');
     const access = (kind, value, cycle) => {
       const before = this.onAccess ? this.snapshot() : null;
       const reserved = kind === 'write' && (value >>> 4) === 8;
       if (kind === 'write' && !reserved) this.baudctrlb = value;
       this.onAccess?.({ origin: 'peripheral-model', eventType: 'usart-access', ...context(),
-        peripheral: 'USARTF0', register: 'BAUDCTRLB', addressByte: USARTF0_BAUDCTRLB, kind,
+        peripheral: this.layout.name, register: 'BAUDCTRLB', addressByte: this.layout.base + 7, kind,
         cycle, value, completed: !reserved, ...(reserved ? { classification: 'USART_RESERVED_BSCALE' } : {}),
         before, after: this.snapshot() });
-      if (reserved) return fault('Reserved USARTF0 BSCALE encoding (0x8)', {
-        classification: 'USART_RESERVED_BSCALE', accessKind: kind, addressByte: USARTF0_BAUDCTRLB, attemptedValue: value,
+      if (reserved) return fault('Reserved ' + this.layout.name + ' BSCALE encoding (0x8)', {
+        classification: 'USART_RESERVED_BSCALE', accessKind: kind, addressByte: this.layout.base + 7, attemptedValue: value,
       });
       return value;
     };
-    registry.map(USARTF0_BAUDCTRLB, {
+    registry.map(this.layout.base + 7, {
       read: cycle => access('read', this.baudctrlb, cycle),
       write: (value, cycle) => access('write', value, cycle),
     });
     this.registered = true;
   }
 }
+
+export { USARTBaudHighControl as USARTF0BaudHighControl };

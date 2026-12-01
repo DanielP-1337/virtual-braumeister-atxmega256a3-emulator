@@ -1,6 +1,8 @@
 // ATxmega256A3 USARTF0, XMEGA A manual section 21.15.4.
-export const USARTF0_CTRLB = 0x0ba4;
-export const USARTF0_DATA = 0x0ba0;
+export const USARTF0 = Object.freeze({ name: 'USARTF0', base: 0x0ba0, dreVectorWord: 0x00f0 });
+export const USARTD0 = Object.freeze({ name: 'USARTD0', base: 0x09a0, dreVectorWord: 0x00b2 });
+export const USARTF0_CTRLB = USARTF0.base + 4;
+export const USARTF0_DATA = USARTF0.base;
 const RXEN = 0x10, TXEN = 0x08;
 const WRITABLE = RXEN | TXEN | 0x07; // CLK2X, MPCM, TXB8
 
@@ -35,8 +37,9 @@ export function parseDreObservation(input) {
   return Object.freeze({queuedAt, observedAt, state: match[3]});
 }
 
-export class USARTF0Control {
-  constructor({ onAccess = null, frameFormat = null, dreObservation = null } = {}) {
+export class USARTControl {
+  constructor({ layout = USARTF0, onAccess = null, frameFormat = null, dreObservation = null } = {}) {
+    this.layout = layout;
     this.onAccess = onAccess;
     this.frameFormat = frameFormat;
     this.dreObservation = dreObservation;
@@ -80,42 +83,42 @@ export class USARTF0Control {
 
   register(registry, { context = () => ({}), mapTransmitData = false, mapTransmitQueue = false,
     fault = (message, details) => { throw Object.assign(new Error(message), details); } } = {}) {
-    if (this.registered) throw new Error('USARTF0 control already registered');
-    if (mapTransmitData && (registry.handlers.has(USARTF0_DATA) || registry.handlers.has(USARTF0_CTRLB))) {
-      throw new Error('USARTF0 transmit register mapping collision');
+    if (this.registered) throw new Error(this.layout.name + ' control already registered');
+    if (mapTransmitData && (registry.handlers.has(this.layout.base) || registry.handlers.has(this.layout.base + 4))) {
+      throw new Error(this.layout.name + ' transmit register mapping collision');
     }
-    registry.map(USARTF0_CTRLB, {
+    registry.map(this.layout.base + 4, {
       read: cycle => this.access('read', this.ctrlb, cycle, context),
       write: (value, cycle) => {
-        if (!this.dataRegisterEmptyAt(cycle) && (value & TXEN)) return this.requireShiftClock(USARTF0_CTRLB, value, fault);
+        if (!this.dataRegisterEmptyAt(cycle) && (value & TXEN)) return this.requireShiftClock(this.layout.base + 4, value, fault);
         if (this.unclockedFrame !== null && ((this.ctrlb ^ value) & (TXEN | 4))) {
-          return this.requireShiftClock(USARTF0_CTRLB, value, fault);
+          return this.requireShiftClock(this.layout.base + 4, value, fault);
         }
         return this.access('write', value, cycle, context);
       },
     });
     if (mapTransmitData) {
-      registry.map(USARTF0_DATA, { write: (value, cycle) => this.writeData(value, cycle, context, fault, mapTransmitQueue) });
+      registry.map(this.layout.base, { write: (value, cycle) => this.writeData(value, cycle, context, fault, mapTransmitQueue) });
     }
     this.registered = true;
   }
 
   requireShiftClock(addressByte, value, fault) {
-    return fault('USARTF0 needs transmit shift-register timing', {
+    return fault(this.layout.name + ' needs transmit shift-register timing', {
       classification: 'USART_TX_SHIFT_TIMING', addressByte, accessKind: 'write', attemptedValue: value,
     });
   }
 
   writeData(value, cycle, context, fault, mapTransmitQueue) {
     const before = this.transmitBuffer, accepted = this.dataRegisterEmptyAt(cycle);
-    if (accepted === null) return this.requireShiftClock(USARTF0_DATA, value, fault);
+    if (accepted === null) return this.requireShiftClock(this.layout.base, value, fault);
     let loaded = false;
     if (accepted) {
       const word = value | ((this.ctrlb & 1) << 8);
       if (this.ctrlb & TXEN) {
         const frame = this.frameFormat?.();
         if (frame?.mode !== 'asynchronous' || !frame.dataBits || (this.unclockedFrame !== null && !mapTransmitQueue)) {
-          return this.requireShiftClock(USARTF0_DATA, value, fault);
+          return this.requireShiftClock(this.layout.base, value, fault);
         }
         const character = word & ((1 << frame.dataBits) - 1);
         if (this.unclockedFrame === null) {
@@ -137,8 +140,8 @@ export class USARTF0Control {
         this.transmitBuffer = word;
       }
     }
-    this.onAccess?.({ origin: 'peripheral-model', eventType: 'usart-access', ...context(), peripheral: 'USARTF0',
-      register: 'DATA', addressByte: USARTF0_DATA, kind: 'write', cycle, value, completed: true, accepted,
+    this.onAccess?.({ origin: 'peripheral-model', eventType: 'usart-access', ...context(), peripheral: this.layout.name,
+      register: 'DATA', addressByte: this.layout.base, kind: 'write', cycle, value, completed: true, accepted,
       before: { transmitBuffer: before }, after: { transmitBuffer: this.transmitBuffer },
       ...(loaded ? { loadedFrame: this.unclockedFrame } : {}),
       ...(this.unresolvedQueuedFrame === null ? {} : accepted ? { acceptedFrame: this.unresolvedQueuedFrame, holdingEmpty: null } : { holdingEmpty: false }) });
@@ -149,8 +152,10 @@ export class USARTF0Control {
     const before = this.onAccess ? this.snapshot() : null;
     if (kind === 'write') this.ctrlb = value & WRITABLE;
     this.onAccess?.({ origin: 'peripheral-model', eventType: 'usart-access', ...context(),
-      peripheral: 'USARTF0', register: 'CTRLB', addressByte: USARTF0_CTRLB, kind,
+      peripheral: this.layout.name, register: 'CTRLB', addressByte: this.layout.base + 4, kind,
       cycle, value, completed: true, before, after: this.snapshot() });
     return value;
   }
 }
+
+export { USARTControl as USARTF0Control };

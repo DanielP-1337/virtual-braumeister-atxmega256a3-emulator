@@ -1,10 +1,12 @@
 // ATxmega256A3 USARTF0.CTRLA, XMEGA A manual section 21.15.3.
+import { USARTF0 } from './usart.mjs';
 export const USARTF0_CTRLA = 0x0ba3;
 export const USARTF0_DRE_VECTOR_WORD = 0x00f0;
 const WRITABLE_LEVELS = 0x3f;
 
-export class USARTF0InterruptControl {
-  constructor({ onAccess = null, dataRegisterEmpty = () => true } = {}) {
+export class USARTInterruptControl {
+  constructor({ layout = USARTF0, onAccess = null, dataRegisterEmpty = () => true } = {}) {
+    this.layout = layout;
     this.onAccess = onAccess;
     this.dataRegisterEmpty = dataRegisterEmpty;
     this.reset();
@@ -24,10 +26,10 @@ export class USARTF0InterruptControl {
     if (!level) return null;
     const empty = this.dataRegisterEmpty(cycle);
     if (empty === false) return null;
-    const request = { peripheral: 'USARTF0', vectorWord: USARTF0_DRE_VECTOR_WORD, level, source: 'dre' };
+    const request = { peripheral: this.layout.name, vectorWord: this.layout.dreVectorWord, level, source: 'dre' };
     if (empty === null) request.uncertainty = {
       classification: 'USART_DRE_SHIFT_TIMING',
-      reason: 'USARTF0 DRE arbitration depends on when the queued character entered the shift register',
+      reason: this.layout.name + ' DRE arbitration depends on when the queued character entered the shift register',
     };
     return request;
   }
@@ -42,20 +44,22 @@ export class USARTF0InterruptControl {
   }
 
   register(registry, { context = () => ({}) } = {}) {
-    if (this.registered) throw new Error('USARTF0 interrupt control already registered');
+    if (this.registered) throw new Error(this.layout.name + ' interrupt control already registered');
     const access = (kind, value, cycle) => {
       const before = this.onAccess ? this.snapshot() : null;
       // Selecting a level configures the source. Its interrupt flag belongs to STATUS.
       if (kind === 'write') this.ctrla = value & WRITABLE_LEVELS;
       this.onAccess?.({ origin: 'peripheral-model', eventType: 'usart-access', ...context(),
-        peripheral: 'USARTF0', register: 'CTRLA', addressByte: USARTF0_CTRLA, kind, cycle, value,
+        peripheral: this.layout.name, register: 'CTRLA', addressByte: this.layout.base + 3, kind, cycle, value,
         completed: true, before, after: this.snapshot() });
       return value;
     };
-    registry.map(USARTF0_CTRLA, {
+    registry.map(this.layout.base + 3, {
       read: cycle => access('read', this.ctrla, cycle),
       write: (value, cycle) => access('write', value, cycle),
     });
     this.registered = true;
   }
 }
+
+export { USARTInterruptControl as USARTF0InterruptControl };
