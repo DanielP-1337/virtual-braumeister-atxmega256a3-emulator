@@ -1,5 +1,5 @@
 // Application-independent diagnostic runner. Does not change PC or install peripherals.
-import { decodeRightShiftMnemonic, decodeWordImmediateOperands, autoUpdateLoadPair, ExecutionFault } from './xmega.mjs';
+import { decodeRightShiftMnemonic, decodeWordImmediateOperands, autoUpdateLoadPair, indirectStorePair, ExecutionFault } from './xmega.mjs';
 
 const registerMnemonics = new Map([[0x0800, 'SBC'], [0x0c00, 'ADD'], [0x1800, 'SUB'], [0x1c00, 'ADC'], [0x2000, 'AND'], [0x2800, 'OR'], [0x2c00, 'MOV']]);
 
@@ -70,11 +70,12 @@ export function decodeAt(cpu, pc = cpu.pc) {
     const update = (op & 1) ? { postIncrement: true } : { preDecrement: true, addressByte: (cpu.pair(loadPair) - 1) & 0xffff };
     return { ...base, mnemonic: 'LD', operands: { register: d, pointer, ...update } };
   }
-  if ((op & 0xfe0f) === 0x920c || (op & 0xfe0f) === 0x920d || (op & 0xfe0f) === 0x9201) {
+  const storePair = indirectStorePair(op);
+  if (storePair !== null) {
     const postIncrement = (op & 1) !== 0;
-    const z = (op & 15) === 1, pointer = z ? 'Z' : 'X';
+    const pointer = 'XYZ'[(storePair - 26) / 2];
     return { ...base, mnemonic: 'ST ' + pointer + (postIncrement ? '+' : ''),
-      operands: { register: d, pointer, postIncrement, addressByte: cpu.pair(z ? 30 : 26), value: cpu.r[d] } };
+      operands: { register: d, pointer, postIncrement, addressByte: cpu.pair(storePair), value: cpu.r[d] } };
   }
   if ((op & 0xd000) === 0x8000) {
     const displacement = (op & 7) | ((op >>> 7) & 0x18) | ((op >>> 8) & 0x20);

@@ -1,5 +1,7 @@
 # Following startup to the main menu
 
+BrewControl also issued a first heating request and completed five timed mash rests. A separate short recipe reached the “Brauvorgang beendet” screen in a continuous boot. [Recipe, temperature, and display evidence](BREW-START-PROCESS-RESULTS.md)
+
 BrewControl 1.1.27 drew its German main menu in a continuous emulator run from word PC zero. The firmware sent the title, product name and four menu choices to SPIC. After five returns from the menu dispatcher, individual simulated key presses opened all four choices. The first runs used a local diagnostic harness. The repository now includes a cold-start runner for the low-input schedule. The standard reset tests exercise the stopping points in the [verification record](reset-runs.json).
 
 ## Continuous reset with captured MCP79412 reads

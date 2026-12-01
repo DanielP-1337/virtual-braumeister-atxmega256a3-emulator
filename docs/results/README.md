@@ -1,5 +1,7 @@
 # BrewControl 1.1.27 reset results
 
+The original firmware drew “Brauvorgang beendet” (“brewing complete”) in a continuous boot with a short synthetic recipe. A separate boot completed all five timed mash rests. [Brew process and verification](BREW-START-PROCESS-RESULTS.md) · [Brewing screen gallery](brew-screens/README.md)
+
 The original firmware drew the German main menu from reset in a local diagnostic run. Five dispatcher returns kept the menu in state 101. A simulated PF4 press subsequently opened Einstellungen. The report lists both timing experiments, the measured bus traffic, the synthetic inputs and the limits of the public reset profiles. [Main-menu startup checkpoints](MAIN-MENU-STARTUP-RESULTS.md)
 
 A hardware power-on capture confirmed that a Braumeister controller reads all eight MCP79412 identifier bytes at `0x57`, then starts a separate RTC access at `0x6F`. [Measured power-on read](../hardware/README.md#measured-power-on-read)

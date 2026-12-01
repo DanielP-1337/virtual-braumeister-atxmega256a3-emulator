@@ -38,6 +38,15 @@ export function autoUpdateLoadPair(opcode) {
 export function postIncrementLoadPair(opcode) {
   return (opcode & 1) ? autoUpdateLoadPair(opcode) : null;
 }
+export function indirectStorePair(opcode) {
+  switch (opcode & 0xfe0f) {
+    case 0x920c:
+    case 0x920d: return 26;
+    case 0x9209: return 28;
+    case 0x9201: return 30;
+    default: return null;
+  }
+}
 export class XmegaCPU {
   constructor(image, { sramFill = 0xa5, eeprom = null, directLoadTiming = 'legacy' } = {}) {
     if (directLoadTiming !== 'legacy' && directLoadTiming !== 'avrxm') throw new RangeError('Unknown direct LDS timing profile');
@@ -117,6 +126,7 @@ export class XmegaCPU {
       const imm = (op & 15) | ((op >>> 4) & 240);
       const rightShift = decodeRightShiftMnemonic(op);
       const loadPair = autoUpdateLoadPair(op);
+      const storePair = indirectStorePair(op);
       let next = this.pc + 1, cycles = 1, name, skip;
       if (op === 0) name = 'NOP';
       else if (op === 0x9468 || op === 0x94e8) {
@@ -355,9 +365,8 @@ export class XmegaCPU {
           this.sp = address;
         }
       }
-      else if ((op & 0xfe0f) === 0x920d || (op & 0xfe0f) === 0x920c || (op & 0xfe0f) === 0x9201) {
-        const pair = (op & 15) === 1 ? 30 : 26;
-        const pointer = pair === 30 ? 'Z' : 'X', postIncrement = Boolean(op & 1);
+      else if (storePair !== null) {
+        const pair = storePair, pointer = 'XYZ'[(pair - 26) / 2], postIncrement = Boolean(op & 1);
         name = 'ST ' + pointer + (postIncrement ? '+' : '');
         if (postIncrement && (d === pair || d === pair + 1)) {
           this.fault('Undefined ' + name + ' with source overlapping ' + pointer, {classification:'UNDEFINED_OPERANDS'});

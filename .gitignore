@@ -25,6 +25,11 @@
 !/docs/results/menu-screens/pf5-manual.png
 !/docs/results/menu-screens/pf6-brew-start.png
 !/docs/results/menu-screens/pf7-recipe.png
+!/docs/results/brew-screens/
+/docs/results/brew-screens/**
+!/docs/results/brew-screens/README.md
+!/docs/results/brew-screens/*/
+!/docs/results/brew-screens/*/*.png
 
 !/scripts/
 /scripts/*
@@ -84,6 +89,9 @@
 !/verification/menu/
 /verification/menu/*
 !/verification/menu/verify-main-menu.mjs
+!/verification/menu/verify-brew-start.mjs
+!/verification/menu/brew-test-eeprom.mjs
+!/verification/menu/menu-key-sequence.mjs
 !/verification/menu/decode-display-writes.py
 !/verification/menu/capture-display.mjs
 !/verification/menu/foreground-timer.mjs
