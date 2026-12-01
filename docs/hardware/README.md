@@ -1,5 +1,7 @@
 # Braumeister controller board
 
+The [Wi-Fi menu UART capture](../results/WIFI-MENU-UART-CAPTURE.md) records controller commands on D1 and module replies on D0 during an online session.
+
 ## ATxmega256A3 JTAG pins and header J6
 
 The four colored rings mark consecutive leads on the edge of the microcontroller facing J6. Count from the left in the photo. The white dot at the right end of this row identifies the microcontroller’s pin 1 corner. [ATxmega256A3 datasheet, Table 30-2](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-8068-8-and16-bit-AVR-XMEGA-A3-Microcontrollers_Datasheet.pdf#page=51)
