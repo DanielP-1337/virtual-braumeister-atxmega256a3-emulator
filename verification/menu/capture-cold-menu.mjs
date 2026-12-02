@@ -17,12 +17,26 @@ import {advanceCalibration} from './quiet-calibration-wait.mjs';
 import {menuKeys,MenuKeySequence} from './menu-key-sequence.mjs';
 
 import {verifiedWifiStartup,wifiStartup} from './wifi-startup.mjs';
+import {MeasuredWifiSession} from './wifi-session.mjs';
+import {receiveLoopbackPost} from './wifi-loopback.mjs';
+import {verifiedHttpReaction} from './wifi-http-reply.mjs';
 
-const {positionals,values}=parseArgs({allowPositionals:true,options:{'wifi-startup':{type:'string'},eeprom:{type:'string'},'eeprom-ihex':{type:'string'},'rtc-sram':{type:'string'},'adc-code':{type:'string'},'until-heat-request':{type:'boolean'},literal:{type:'boolean'},'legacy-lds':{type:'boolean'}}});
+const {positionals,values}=parseArgs({allowPositionals:true,options:{'wifi-startup':{type:'string'},'wifi-mac-response':{type:'string'},'wifi-session':{type:'string'},'wifi-loopback':{type:'boolean'},'wifi-cloud-enabled':{type:'boolean'},'wifi-http-response':{type:'boolean'},eeprom:{type:'string'},'eeprom-ihex':{type:'string'},'rtc-sram':{type:'string'},'adc-code':{type:'string'},'until-heat-request':{type:'boolean'},literal:{type:'boolean'},'legacy-lds':{type:'boolean'}}});
 const [firmwarePath,profilePath,outputPath,key,...extra]=positionals;
-if(!outputPath||extra.length)throw new Error('Usage: node capture-cold-menu.mjs FIRMWARE.hex PROFILE.json NEW_OUTPUT_DIRECTORY [PF6,PF7,...] [--eeprom INTERNAL_4096_BYTE_IMAGE | --eeprom-ihex SPARSE_INTERNAL_IMAGE] [--rtc-sram 64_BYTE_IMAGE] [--adc-code 0..4095] [--until-heat-request] [--wifi-startup measured|handshake|silent] [--literal] [--legacy-lds]');
+if(!outputPath||extra.length)throw new Error('Usage: node capture-cold-menu.mjs FIRMWARE.hex PROFILE.json NEW_OUTPUT_DIRECTORY [PF6,PF7,...] [--eeprom INTERNAL_4096_BYTE_IMAGE | --eeprom-ihex SPARSE_INTERNAL_IMAGE] [--rtc-sram 64_BYTE_IMAGE] [--adc-code 0..4095] [--until-heat-request] [--wifi-startup measured|handshake|silent] [--wifi-mac-response LOCAL_PROFILE.json | --wifi-session LOCAL_SESSION.json [--wifi-loopback [--wifi-cloud-enabled] [--wifi-http-response]]] [--literal] [--legacy-lds]');
 const wifiMode=values['wifi-startup'];
 if(wifiMode!==undefined&&!['measured','handshake','silent'].includes(wifiMode))throw new Error('Expected --wifi-startup measured, handshake, or silent');
+if(values['wifi-mac-response']!==undefined&&values['wifi-session']!==undefined)throw new Error('Choose a single Wi-Fi input profile');
+const macPath=values['wifi-mac-response']??values['wifi-session'];
+if(macPath!==undefined&&!['measured','handshake'].includes(wifiMode))throw new Error('MAC replay requires --wifi-startup measured or handshake');
+const macProfile=macPath===undefined?undefined:JSON.parse(readFileSync(macPath,'utf8').replace(/^\uFEFF/,''));
+if(values['wifi-loopback']&&!values['wifi-session'])throw new Error('Loopback requires a local Wi-Fi session profile');
+if(values['wifi-http-response']&&!values['wifi-loopback'])throw new Error('Returning an HTTP response requires --wifi-loopback');
+if(values['wifi-cloud-enabled']&&(!values['wifi-loopback']||!values.eeprom))throw new Error('The saved cloud option requires a virtual WLAN and a raw EEPROM input');
+const virtualMac=values['wifi-loopback']?Buffer.from(macProfile.frames.slice(2,8).map(frame=>frame.byte)):undefined;
+const session=values['wifi-session']===undefined?null:new MeasuredWifiSession(macProfile.exchanges,{
+  virtualMac,onRequest:(name,end)=>console.log('USARTF0',name,'at wire clock',end),
+});
 const keys=menuKeys(key), sequence=new MenuKeySequence(keys);
 const untilHeat=values['until-heat-request']??false;
 if(untilHeat&&!keys.length)throw new Error('Supply brew-start keys when waiting for a heat request');
@@ -36,6 +50,16 @@ const profile=JSON.parse(readFileSync(profilePath,'utf8').replace(/^\uFEFF/,''))
 const batterySram=values['rtc-sram']?readFileSync(values['rtc-sram']):undefined;
 const eepromInput = values.eeprom === undefined && values['eeprom-ihex'] === undefined ? undefined
   : loadEepromInput(values.eeprom,values['eeprom-ihex']);
+if(values.eeprom && macProfile?.settingsEepromSha256===eepromInput.provenance.sha256){
+  eepromInput.provenance={kind:'synthetic',label:'Reconstructed private Wi-Fi settings in the legacy EEPROM layout'};
+}
+if(values['wifi-cloud-enabled']){
+  // The settings menu persists 0xAA at EEPROM offset 0x11 to select mode 8.
+  eepromInput.bytes=Buffer.from(eepromInput.bytes);
+  eepromInput.bytes[0x11]=0xaa;
+  eepromInput.provenance={kind:'synthetic',label:'Local Wi-Fi EEPROM with the firmware cloud setting enabled'};
+  session.report.cloudSetting={source:'virtual-wlan',eepromOffset:0x11,value:0xaa};
+}
 const peer=capturedMenuPeer(profile,batterySram),out=resolve(outputPath);
 if(existsSync(out))throw new Error('Choose a new output directory to preserve previous runs');
 mkdirSync(out,{recursive:true});
@@ -70,7 +94,7 @@ m=resetProfileMachine(parseHex(fw.toString('utf8')),{
 });
 // This runner saves the SPIC display stream and never consumes SPIE diagnostic objects.
 m.spie.onAccess=null;m.spie.onTransfer=null;
-const wifi=wifiMode?wifiStartup(m,wifiMode):null;
+const wifi=wifiMode?wifiStartup(m,wifiMode,macProfile,session):null;
 const {cpu}=m,serial=experimentalSerial(m,3061,wifi?.transmit),overlap=legacyLds?deferIdentifierStop(m,profile):[];
 const idle={strict:false,d0Level:()=>m.usartd0.interrupts.ctrla,f0ReadyAt:serial.f0ReadyAt};
 let stop=null,observations=0,progress=Date.now(),waitingPairs=0,calibrationOrbits=0;
@@ -79,7 +103,12 @@ while(!stop&&cpu.cycles<limit){
   if(!(observations++&0xffff)&&Date.now()-progress>120000){
     console.log(Math.floor(cpu.cycles/1e6)+' million emulator clocks');progress=Date.now();
   }
-  if(wifi?.complete){stop={kind:'wifi-mac-query'};break;}
+  if(wifi?.complete){
+    if(wifi.stopReason==='wifi-connect-post'&&values['wifi-http-response']){
+      const http=await receiveLoopbackPost(session.post,{includeResponse:true});
+      session.deliverHttpResponse(http);
+    }else{stop={kind:wifi.stopReason};break;}
+  }
   const pc=cpu.pc;
   wifi?.observe(pc);
   if(!literal&&(pc===0x13570||pc===0x1358a)){
@@ -105,7 +134,7 @@ while(!stop&&cpu.cycles<limit){
     if(sequence.finish(ret,keySamples)&&!untilHeat){stop={kind:'key-dispatch-return'};break;}
     if(returns.length===5&&keyStart===null){
       menuEnd=wireSize;
-      if(!key){stop={kind:'menu-dispatch-return'};break;}
+      if(!key&&!session){stop={kind:'menu-dispatch-return'};break;}
       keyStart=cpu.cycles;
     }
     if(keyStart!==null)sequence.arm(cpu.cycles,keySamples);
@@ -133,7 +162,15 @@ while(!stop&&cpu.cycles<limit){
   }
 }
 stop??={kind:'clock-limit'};
-const success=wifi?stop.kind==='wifi-mac-query'&&verifiedWifiStartup(wifi.report):
+if(stop.kind==='wifi-connect-post'&&session?.post){
+  session.report.http=await receiveLoopbackPost(session.post);
+  session.report.bridgePosts=session.report.http.received;
+}
+let sessionReached=true;
+if(values['wifi-http-response'])sessionReached=stop.kind==='wifi-post-after-http'&&session.report.bridgePosts===1&&verifiedHttpReaction(session.report.httpReply);
+else if(virtualMac)sessionReached=stop.kind==='wifi-connect-post'&&session.report.bridgePosts===1;
+else if(session)sessionReached=stop.kind==='wifi-reply-outside-capture'&&session.report.commands.at(-1)?.name==='join';
+const success=wifi?wifi.complete&&sessionReached&&verifiedWifiStartup(wifi.report):
   ['menu-dispatch-return','key-dispatch-return','heat-request'].includes(stop.kind);
 const bus=returns.length===5?peer.verify(cpu.sram):null;
 const raw=wire.subarray(0,wireSize);

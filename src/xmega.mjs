@@ -41,7 +41,8 @@ export function postIncrementLoadPair(opcode) {
 export function indirectStorePair(opcode) {
   switch (opcode & 0xfe0f) {
     case 0x920c:
-    case 0x920d: return 26;
+    case 0x920d:
+    case 0x920e: return 26;
     case 0x9209: return 28;
     case 0x9201: return 30;
     default: return null;
@@ -61,7 +62,11 @@ export class XmegaCPU {
     this.hooks = this.bus.mmio.handlers; this.accesses = [];
   }
   fault(reason, details = {}) { throw new ExecutionFault(reason, { pcWord: this.pc, opcode: this.currentOpcode ?? null, ...details }); }
-  state() { return { pcWord: this.pc, cycles: this.cycles, registers: Array.from(this.r), sreg: this.sreg, sp: this.sp, rampz: this.rampz, eind: this.eind }; }
+  state() {
+    const registers = new Array(32);
+    for (let i = 0; i < registers.length; i++) registers[i] = this.r[i];
+    return { pcWord: this.pc, cycles: this.cycles, registers, sreg: this.sreg, sp: this.sp, rampz: this.rampz, eind: this.eind };
+  }
   pair(n) { return this.r[n] | (this.r[n + 1] << 8); }
   setPair(n, value) { this.r[n] = value & 255; this.r[n + 1] = (value >>> 8) & 255; }
   mapMMIO(address, handler) { this.bus.mmio.map(address, handler); }
@@ -221,14 +226,17 @@ export class XmegaCPU {
         this.checkPcTarget(next);
         this.r[d] = this.compare(this.r[d], this.r[rr], withCarry ? this.sreg & 1 : 0, withCarry);
       }
-      else if ((op & 0xfc00) === 0x9c00 || (op & 0xff88) === 0x0300) {
-        const signedLeft = (op & 0xff88) === 0x0300;
-        name = signedLeft ? 'MULSU' : 'MUL';
+      else if ((op & 0xfc00) === 0x9c00 || (op & 0xff00) === 0x0200 || (op & 0xff88) === 0x0300) {
+        const signedLeft = (op & 0xfc00) !== 0x9c00;
+        const signedRight = (op & 0xff00) === 0x0200;
+        name = signedRight ? 'MULS' : signedLeft ? 'MULSU' : 'MUL';
         this.checkPcTarget(next);
-        const leftByte = this.r[signedLeft ? 16 + ((op >>> 4) & 7) : d];
-        const rightByte = this.r[signedLeft ? 16 + (op & 7) : rr];
+        // Signed encodings start at R16. The MULSU mask fixes bit 3 of both fields to zero.
+        const leftByte = this.r[signedLeft ? 16 + ((op >>> 4) & 15) : d];
+        const rightByte = this.r[signedLeft ? 16 + (op & 15) : rr];
         const left = signedLeft && leftByte >= 128 ? leftByte - 256 : leftByte;
-        const product = (left * rightByte) & 0xffff;
+        const right = signedRight && rightByte >= 128 ? rightByte - 256 : rightByte;
+        const product = (left * right) & 0xffff;
         this.setPair(0, product);
         this.sreg = (this.sreg & 0xfc) | (product === 0 ? 2 : 0) | (product >>> 15);
         cycles = 2;
@@ -367,14 +375,17 @@ export class XmegaCPU {
       }
       else if (storePair !== null) {
         const pair = storePair, pointer = 'XYZ'[(pair - 26) / 2], postIncrement = Boolean(op & 1);
-        name = 'ST ' + pointer + (postIncrement ? '+' : '');
-        if (postIncrement && (d === pair || d === pair + 1)) {
+        const preDecrement = (op & 15) === 0xe;
+        name = 'ST ' + (preDecrement ? '-' : '') + pointer + (postIncrement ? '+' : '');
+        if ((postIncrement || preDecrement) && (d === pair || d === pair + 1)) {
           this.fault('Undefined ' + name + ' with source overlapping ' + pointer, {classification:'UNDEFINED_OPERANDS'});
         }
         this.checkPcTarget(next);
-        const address = this.pair(pair);
+        const address = (this.pair(pair) - Number(preDecrement)) & 0xffff;
+        cycles = preDecrement ? 2 : 1;
         cycles += this.write(address, this.r[d], this.cycles + cycles);
         if (postIncrement) this.setPair(pair, (address + 1) & 0xffff);
+        if (preDecrement) this.setPair(pair, address);
       } else if ((op & 0xfe0f) === 0x900c || loadPair !== null) {
         name = 'LD';
         const pair = loadPair ?? 26;

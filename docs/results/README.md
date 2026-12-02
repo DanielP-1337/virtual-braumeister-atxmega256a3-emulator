@@ -1,5 +1,7 @@
 # BrewControl 1.1.27 reset results
 
+Two cold starts completed the first HTTP exchange with a bridge on `127.0.0.1`. The firmware accepted `Start`, `OK`, and `Done` over USARTF0 and generated its next POST. [HTTP response handling](WIFI-HTTP-RESPONSE.md) · [Measured startup and first POST](WIFI-LOOPBACK-POST.md)
+
 The original firmware drew “Brauvorgang beendet” (“brewing complete”) in a continuous boot with a short synthetic recipe. A separate boot completed all five timed mash rests. [Brew process and verification](BREW-START-PROCESS-RESULTS.md) · [Brewing screen gallery](brew-screens/README.md)
 
 The original firmware drew the German main menu from reset in a local diagnostic run. Five dispatcher returns kept the menu in state 101. A simulated PF4 press subsequently opened Einstellungen. The report lists both timing experiments, the measured bus traffic, the synthetic inputs and the limits of the public reset profiles. [Main-menu startup checkpoints](MAIN-MENU-STARTUP-RESULTS.md)

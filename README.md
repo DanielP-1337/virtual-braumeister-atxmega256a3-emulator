@@ -13,6 +13,8 @@ node --test "tests/*.test.mjs"
 
 ## Current state
 
+BrewControl 1.1.27 sent a POST to a local HTTP bridge, read its HTTP 200 response over the emulated Redpine UART, and accepted the three lines `Start`, `OK`, and `Done`. It opened a new connection and generated its next POST 0.990 seconds later. [Firmware response handling and reset results](docs/results/WIFI-HTTP-RESPONSE.md)
+
 The original firmware completed a short synthetic recipe from reset, drawing **Brauvorgang beendet** after 1,190,028,590 emulator clocks. A separate recipe exercised all five timed mash rests through **Start Hopfenkochen?**. These runs used the controller's measured MCP79412 identifier, synthetic temperatures, and an accelerated process clock. [Brew-start and completion evidence](docs/results/BREW-START-PROCESS-RESULTS.md) · [Brewing screen gallery](docs/results/brew-screens/README.md)
 
 BrewControl 1.1.27 drew **Hauptmenü** from reset. Four emulator runs then opened **Einstellungen**, **Manuell**, **Braustart**, and **Rezept** with individual simulated button presses. Using documented LDS timing, the first menu dispatch returned after 860,278,488 clocks. Its display writes reconstructed all 320 × 240 pixels. The firmware matched four I²C reads from the controller's power-on recording and copied its eight identifier bytes to SRAM. The runs used synthetic inputs for the internal EEPROM, the 54 unmeasured RTC SRAM bytes, and board signals. [Four menu screens and their firmware states](docs/results/MAIN-MENU-STARTUP-RESULTS.md#menu-screens) · [Measured I²C traffic](docs/hardware/README.md#measured-power-on-read)

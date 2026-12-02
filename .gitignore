@@ -55,6 +55,7 @@
 !/scripts/adca-input.mjs
 !/scripts/twie-input.mjs
 !/scripts/read-mcp79412-capture.py
+!/scripts/read-wifi-mac-capture.py
 !/scripts/mcp79412-read-profile.mjs
 !/scripts/production-signature-input.mjs
 !/scripts/probe-cores.mjs
@@ -98,6 +99,9 @@
 !/verification/menu/capture-cold-menu.mjs
 !/verification/menu/cold-menu-inputs.mjs
 !/verification/menu/wifi-startup.mjs
+!/verification/menu/wifi-session.mjs
+!/verification/menu/wifi-loopback.mjs
+!/verification/menu/wifi-http-reply.mjs
 !/verification/menu/quiet-menu-wait.mjs
 !/verification/menu/quiet-calibration-wait.mjs
 !/verification/menu/decode-power-on-display.py

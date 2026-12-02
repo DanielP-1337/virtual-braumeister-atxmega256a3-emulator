@@ -20,8 +20,9 @@ export function decodeAt(cpu, pc = cpu.pc) {
   }
   const rightShift = decodeRightShiftMnemonic(op);
   if (rightShift) return { ...base, mnemonic: rightShift, operands: { register: d } };
-  if ((op & 0xff88) === 0x0300) {
-    return { ...base, mnemonic: 'MULSU', operands: { leftRegister: 16 + ((op >>> 4) & 7), rightRegister: 16 + (op & 7) } };
+  if ((op & 0xff00) === 0x0200 || (op & 0xff88) === 0x0300) {
+    const mnemonic = (op & 0xff00) === 0x0200 ? 'MULS' : 'MULSU';
+    return { ...base, mnemonic, operands: { leftRegister: 16 + ((op >>> 4) & 15), rightRegister: 16 + (op & 15) } };
   }
   if ((op & 0xfc00) === 0x9c00) {
     return { ...base, mnemonic: 'MUL', operands: { leftRegister: d, rightRegister: rr } };
@@ -74,6 +75,10 @@ export function decodeAt(cpu, pc = cpu.pc) {
   if (storePair !== null) {
     const postIncrement = (op & 1) !== 0;
     const pointer = 'XYZ'[(storePair - 26) / 2];
+    if ((op & 15) === 0xe) {
+      return { ...base, mnemonic: 'ST -' + pointer, operands: { register: d, pointer, preDecrement: true,
+        addressByte: (cpu.pair(storePair) - 1) & 0xffff, value: cpu.r[d] } };
+    }
     return { ...base, mnemonic: 'ST ' + pointer + (postIncrement ? '+' : ''),
       operands: { register: d, pointer, postIncrement, addressByte: cpu.pair(storePair), value: cpu.r[d] } };
   }
