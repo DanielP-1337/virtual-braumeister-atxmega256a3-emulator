@@ -57,6 +57,8 @@ The firmware stores successive SPIC replies in the four SRAM cells at `0x4870` t
 
 The [controller board reference](docs/hardware/README.md) shows the four JTAG pins next to J6 and identifies the MCP79412 clock and EEPROM. The [power-on capture guide](docs/hardware/README.md#capturing-the-power-on-read-at-0x57) marks the three logic analyzer connections for its I²C bus.
 
+Work on the internal EEPROM is paused after a continuity reading between the controller's PDI clock and data pins. The hardware notes contain the ESP32-C3 sketch, the annotated pin photos and the USB bench results. [Internal EEPROM readout](docs/hardware/README.md#reading-the-atxmega256a3-internal-eeprom-with-an-esp32-c3)
+
 ## Local firmware runs
 
 The MIT license covers the emulator, its tests, and the accompanying project tools. Third-party firmware remains subject to its own license. Supply your own local inputs for firmware experiments. Keep firmware, EEPROM images, Ghidra databases and exports, firmware-specific evidence, and generated traces outside version control. The `private/` folder is reserved for local evidence and scratch data.

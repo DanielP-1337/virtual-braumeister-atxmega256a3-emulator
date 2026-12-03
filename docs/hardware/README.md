@@ -17,6 +17,40 @@ The four colored rings mark consecutive leads on the edge of the microcontroller
 
 J6’s housing covers its solder pads in this view. On the solder side, look for a pin 1 marking or a single square pad like the one visible at J9. A continuity check on the unpowered board can establish whether all four J6 contacts match the table. [Microchip AVR JTAG header pinout](https://onlinedocs.microchip.com/oxy/GUID-DDB0017E-84E3-4E77-AAE9-7AC4290E5E8B-en-US-4/GUID-27BF3A3E-B61E-485F-8816-EBB7F5642827.html)
 
+## Reading the ATxmega256A3 internal EEPROM with an ESP32-C3
+
+**Readout paused on 2026-12-03.** The board owner reported continuity between pin 56 (PDI_DATA) and pin 57 (RESET/PDI_CLK) on the Braumeister controller. The resistance and the path between the pins remain unknown. The target's chip signature and EEPROM dump are still outstanding. Before reconnecting the C3, compare the resistance across those pins on the unpowered board in both probe directions with the resistance of the shorted meter leads.
+
+Arduino CLI 1.6.0 with Espressif Arduino core 2.0.17 built the sketch for `esp32:esp32:esp32c3:CDCOnBoot=cdc`. The upload to an ESP32-C3 revision 0.4 on COM5 passed flash verification. With only USB connected, both `ID` and `READ` returned `FEHLER Keine PDI-Antwort`, and the PowerShell capture stopped before creating an output file.
+
+In a separate test, the PowerShell script saved a synthetic 4096-byte capture and the emulator loaded every byte at the expected offset. The script rejected a bad checksum, a missing end record, an unexpected signature, a read-protection error and an existing destination file.
+
+The C3 supplies 3.3 V GPIO signals. In the ProtoStack AC-PG-USBASP User Guide v2.0 schematic (section 3), JP1 selects the target supply while the programmer's GPIOs are driven by the USB-powered ATmega8L. The logic levels on the purchased USBasp boards remain unverified.
+
+### Wiring and capture
+
+The [Arduino sketch](esp32c3_pdi_reader/esp32c3_pdi_reader.ino) uses two GPIOs on the C3. Wire the boards with power off. Power the C3 from USB and the isolated controller board from its own supply, with the mains, heater and pump disconnected. Check that the XMEGA logic supply is 3.3 V (VCC pin 53 against GND pin 52). Leave the C3 power pins open.
+
+| ESP32-C3 | ATxmega256A3 on the controller, TQFP-64 |
+|---|---|
+| GPIO4 | Pin 57, RESET/PDI_CLK |
+| GPIO5 through 330 Ω in series | Pin 56, bidirectional PDI_DATA |
+| GND | Controller GND, e.g. pin 52 |
+
+![ATxmega256A3 with J6 above it. On the right edge, the 8th and 9th leads from the top are PDI clock and data. The 12th and 13th are VCC and GND.](atxmega256a3-pdi.png)
+
+With J6 above the chip, pin 1 (PA3) is the rightmost lead on the top edge, immediately left of the white PCB dot by C34. Pin 64 (PA2) is the top lead on the right edge. [Close-up of the two leads](atxmega256a3-pin1.png) · [ATxmega A3 datasheet, Figure 2-1](https://www.microchip.com/content/dam/mchp/documents/OTH/ProductDocuments/DataSheets/Atmel-8068-8-and16-bit-AVR-XMEGA-A3-Microcontrollers_Datasheet.pdf#page=3)
+
+These are package pin numbers. Find accessible test pads by continuity to the MCU leads with the controller unpowered. PDI holds the controller in reset while reading. [ATxmega A3 datasheet, Tables 30-6 and 30-7](https://www.microchip.com/content/dam/mchp/documents/OTH/ProductDocuments/DataSheets/Atmel-8068-8-and16-bit-AVR-XMEGA-A3-Microcontrollers_Datasheet.pdf#page=53) · [Microchip AVR1612, PDI interface](https://ww1.microchip.com/downloads/en/Appnotes/doc8282.pdf)
+
+In the Arduino IDE, choose **ESP32C3 Dev Module**. For a board with native USB Serial/JTAG, enable **USB CDC On Boot**. Open the serial monitor at 115200 baud with a line ending and send `ID`. The expected response is `SIG 1E 98 42`. Sending `READ` checks the signature and the external read permission, reads all 4096 bytes twice during the same reset, and outputs Intel HEX at offsets `0x0000` through `0x0FFF` when both passes agree. For a file, close the serial monitor and run this command from the project directory. The capture script sends `READ` itself and verifies every record before saving. [PowerShell capture script](../../scripts/Save-PdiEeprom.ps1)
+
+```powershell
+.\scripts\Save-PdiEeprom.ps1 -Port COM5
+```
+
+The default output is `private/braumeister-eeprom.hex`. Use `-OutputFile` for another capture. The emulator accepts the file with `--eeprom-ihex`.
+
 ## Battery-backed clock and external EEPROM
 
 A separate close-up of the component side shows an eight-pin device marked `79412I` next to C35, the cylindrical crystal, and the CR2032 holder. The marking identifies a Microchip MCP79412. This chip combines a real-time clock, 128 bytes of general-purpose EEPROM, and an eight-byte protected EEPROM block that ships with a factory-programmed EUI-64 identifier. [Microchip MCP79412 datasheet, device selection and package markings](https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/ProductDocuments/DataSheets/MCP79410-MCP79411-MCP79412-Battery-Backed-I2C-RTCC-DS20002266.pdf)

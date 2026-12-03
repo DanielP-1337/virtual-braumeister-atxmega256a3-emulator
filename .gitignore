@@ -13,7 +13,12 @@
 !/docs/hardware/
 /docs/hardware/*
 !/docs/hardware/README.md
+!/docs/hardware/esp32c3_pdi_reader/
+/docs/hardware/esp32c3_pdi_reader/*
+!/docs/hardware/esp32c3_pdi_reader/esp32c3_pdi_reader.ino
 !/docs/hardware/j6-jtag.png
+!/docs/hardware/atxmega256a3-pdi.png
+!/docs/hardware/atxmega256a3-pin1.png
 !/docs/hardware/mcp79412-i2c.png
 !/docs/results/
 /docs/results/*
@@ -36,6 +41,7 @@
 !/scripts/ExportFirmware.java
 !/scripts/Export_XmegaRegisterReferences.java
 !/scripts/Invoke-Analysis.ps1
+!/scripts/Save-PdiEeprom.ps1
 !/scripts/Test-Exports.ps1
 !/scripts/Test-Pipeline.ps1
 !/scripts/Test-Poc001.ps1
