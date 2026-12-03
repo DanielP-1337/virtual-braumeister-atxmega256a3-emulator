@@ -12,6 +12,8 @@ export function parseHex(text, size = FLASH_SIZE) {
     if (!raw.trim()) continue;
     if (eof) fail(line, 'record after EOF');
     if (!/^:[0-9a-fA-F]+$/.test(raw) || raw.length % 2 !== 1) fail(line, 'invalid record syntax');
+    // Intel HEX encodes at most 255 data bytes per record.
+    if (raw.length > 521) fail(line, 'length mismatch');
     const bytes = Array.from(raw.slice(1).matchAll(/../g), m => parseInt(m[0], 16));
     if (bytes.length < 5 || bytes.length !== bytes[0] + 5) fail(line, 'length mismatch');
     if (bytes.reduce((a, b) => a + b, 0) % 256) fail(line, 'checksum mismatch');

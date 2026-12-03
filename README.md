@@ -1,6 +1,37 @@
 # Virtual Braumeister ATxmega256A3 Emulator
 
-A headless JavaScript emulator for the ATxmega256A3 in the legacy Speidel Braumeister 20 L brewing controller. It executes AVR instructions from the reset vector, with a word-addressed program counter and byte-addressed flash and data memory. The long-term goal is a browser-based emulator.
+A JavaScript emulator for the ATxmega256A3. The same instruction interpreter runs a standalone timer board in the browser and the legacy Speidel Braumeister 20 L controller experiments in Node.js. It executes AVR instructions from the reset vector, with a word-addressed program counter and byte-addressed flash and data memory.
+
+## Browser demo
+
+The demo starts with a freely licensed AVR program. At the 2 MHz reset clock, TCC0 counts through 15,624 with a divide-by-64 prescaler. Its low-level overflow interrupt toggles the active-high LED on PC0 every 500 ms of simulated time. The scope records the GPIO transitions. Slower hosts can take longer to execute the same number of clocks. [Open XMEGA Labor on GitHub Pages](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/) · [MIT firmware source](examples/timer-blink/blink.S) · [Assembled Intel HEX](examples/timer-blink/blink.hex)
+
+Select **HEX-Datei öffnen** to load your own ATxmega256A3 flash image (Intel HEX, up to 4 MiB of text). The image starts paused at the reset vector. Select **Starten** to run, **Einzelschritt** to advance one instruction or take a pending interrupt, and **Reset** to restart the loaded image. An unsupported instruction or register access stops execution with its word PC and diagnostic. File selection and execution work offline once the demo has loaded. Closing or reloading the tab discards the local image.
+
+The browser board provides GPIO, TCC0 and the interrupt controller. The headless brewing profile supplies additional board peripherals and inputs for BrewControl. Its display, Redpine link and external services such as Home Assistant and MySpeidel are separate integration work for the browser.
+
+For a local preview with Node.js 24.19, run the following command and open the loopback URL it prints. The server stages and serves only the public demo files.
+
+```sh
+node scripts/serve-pages.mjs
+```
+
+To reuse the board in another JavaScript host, pass an image from the HEX parser to `TimerBoard`. The callback receives the simulated clock count and PC0 drive (`0`, `1` or `null` for high impedance). Each `step()` advances the existing CPU core. [Board implementation](src/timer-board.mjs) · [Intel HEX parser](src/hex.mjs)
+
+```js
+import { parseHex } from './src/hex.mjs';
+import { TimerBoard } from './src/timer-board.mjs';
+
+const board = new TimerBoard(parseHex(hexText), { onPinChange: (cycle, drive) => console.log(cycle, drive) });
+while (board.cpu.cycles < 2_000_000) board.step();
+```
+
+To reproduce the included firmware with GNU AVR and avr-libc, run these commands from the repository root. GitHub Actions compares the rebuilt flash bytes with the shipped image and exercises the demo in Chrome before publishing.
+
+```sh
+avr-gcc -mmcu=atxmega256a3 -nostdlib -Wl,-e,_start -o blink.elf examples/timer-blink/blink.S
+avr-objcopy -j .text -O ihex blink.elf blink.hex
+```
 
 ## Run the tests
 
@@ -43,13 +74,14 @@ With PE2 held high through the run, the firmware executes `AND R18,R18` and `ST 
 
 With the write-data and read-address ACKs supplied, TWIE target `0x6F` returns eight zero bytes. A TCC0 interrupt samples PF4 while the eighth byte is pending. Both PF4 paths store it at SRAM `0x41DD` and finish the transaction with NACK and STOP. After SPIC reply 16, the overflow handler samples PF5 and PF6. Across those three samples the firmware uses masks `0x10`, `0x20`, and `0x40`. [TWIE receive timing](docs/results/TWIE-SIXTH-EIGHTH-READ-RESULTS.md) · [PF5 and PF6 samples](docs/results/PORTF-PF5-PF6-SPIC17-RESULTS.md)
 
-The firmware stores successive SPIC replies in the four SRAM cells at `0x4870` through `0x4873`. All 256 values were executed for each of replies 1 through 16 on both PF4 paths, and for replies 17 through 36 on all eight PF4/PF5/PF6 histories. After reply 28 the firmware replaces `00 02 06 00` with `00 28 00 06` in the transmit buffer starting at `0x476B`. Replies 27, 28, and 29 reach the next blocked read after 78, 261, and 78 clocks respectively. The historical reset probe uses one clock for direct peripheral LDS. The cold-menu runner uses the documented two clocks for that load. Matching physical board timing and building a browser UI remain open. [Reset profiles and verified milestones](docs/results/README.md) · [Direct LDS timing probe](verification/cpu/lds-mmio-timing.mjs)
+The firmware stores successive SPIC replies in the four SRAM cells at `0x4870` through `0x4873`. All 256 values were executed for each of replies 1 through 16 on both PF4 paths, and for replies 17 through 36 on all eight PF4/PF5/PF6 histories. After reply 28 the firmware replaces `00 02 06 00` with `00 28 00 06` in the transmit buffer starting at `0x476B`. Replies 27, 28, and 29 reach the next blocked read after 78, 261, and 78 clocks respectively. The historical reset probe uses one clock for direct peripheral LDS. The cold-menu runner uses the documented two clocks for that load. Matching the timing of the physical brewing controller remains open. [Reset profiles and verified milestones](docs/results/README.md) · [Direct LDS timing probe](verification/cpu/lds-mmio-timing.mjs)
 
 ## Repository contents
 
 | Path | Contents |
 |---|---|
 | `src/` | CPU, memory bus, peripherals, Intel HEX loader, and deterministic execution and discovery APIs |
+| `web/`, `examples/timer-blink/` | Browser workbench and the MIT timer LED firmware |
 | `tests/` | Independent instruction, timing, memory, peripheral, and runner tests |
 | `verification/` | Synthetic AVR assembly and comparison tools for GNU AVR and Atmel Studio |
 | `scripts/` | Headless Ghidra tooling, local execution runners, trace comparison, and EEPROM input handling |

@@ -1,0 +1,111 @@
+:root {
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  color: #172826;
+  background: #f5f6f2;
+  --ink: #172826;
+  --muted: #52635f;
+  --teal: #096352;
+  --line: #d3dbd4;
+  --mono: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+.shell { max-width: 1240px; margin: auto; padding: 0 42px }
+.masthead { border-bottom: 1px solid var(--line); background: #fcfdf9 }
+.masthead-inner, .brand, .controls, .card-head, .board-foot, .links, footer { display: flex; align-items: center }
+.masthead-inner { min-height: 65px; justify-content: space-between }
+a, .text-button { color: var(--teal); text-underline-offset: .23em; text-decoration-thickness: 1px }
+a:hover, .text-button:hover { color: #073f33; text-decoration-thickness: 2px }
+.brand { color: var(--ink); text-decoration: none; font-weight: 750; font-size: 1.15rem; letter-spacing: -.055em }
+.brand-light { font-weight: 410; margin-left: .28em }
+.brand-symbol { display: flex; align-items: center; justify-content: center; gap: 2px; width: 31px; height: 31px; margin-right: 10px; background: #155e50; border-radius: 6px }
+.brand-symbol i { width: 3px; height: 9px; background: #e0f1bb }
+.brand-symbol i:nth-child(2) { height: 17px }.brand-symbol i:nth-child(3) { height: 12px }
+.repo-link { font-size: .9rem; font-weight: 580 }
+.intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 39px 0 26px }
+h1, h2, h3, p { margin: 0 }
+h1 { font-size: clamp(2.4rem, 5vw, 3.65rem); line-height: 1.04; letter-spacing: -.065em; font-weight: 640 }
+.intro p { color: var(--muted); line-height: 1.5; margin-top: 9px }
+.controls { gap: 6px; flex-wrap: wrap }
+button { font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; color: var(--ink); background: #fff; border: 1px solid #bac8c0; padding: 9px 14px; border-radius: 6px; min-height: 39px }
+button:hover:enabled { background: #e9f1e9; border-color: #839d90 }
+button:disabled { opacity: .46; cursor: default }
+button.primary { background: var(--teal); color: white; border-color: var(--teal); display: inline-flex; gap: 9px; align-items: center; justify-content: center; min-width: 103px }
+button.primary:hover:enabled { background: #084c3e }
+button:focus-visible, a:focus-visible { outline: 3px solid #b95418; outline-offset: 3px }
+.play-icon { width: 11px; height: 12px; background: currentColor; clip-path: polygon(0 0,100% 50%,0 100%) }
+.primary.running .play-icon { clip-path: polygon(0 0,36% 0,36% 100%,64% 100%,64% 0,100% 0,100% 100%,0 100%) }
+.layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(290px, 1fr); gap: 18px }
+.card { min-width: 0; border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden }
+.card-head { min-height: 60px; padding: 13px 22px; justify-content: space-between; gap: 12px }
+.card-head h2 { font-size: 1.12rem; font-weight: 650; letter-spacing: -.025em }
+.format, .board-foot, .time-axis, .scope-labels, .file-summary small { font-size: .81rem; color: var(--muted) }
+.format, .board-foot b, .status, .time-axis, .scope-labels, .registers dd { font-family: var(--mono) }
+.status { display: inline-flex; align-items: center; gap: 7px; color: #40534c; font-size: .82rem }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #80928a }
+.status[data-state=running]::before { background: #15926b }
+.status[data-state=fault]::before { background: #bf511c }
+.bench { display: flex; flex-direction: column }
+.board-stage { display: grid; place-items: center; flex: 1; min-height: 225px; padding: 24px 6%; background-color: #e7ece5; background-image: radial-gradient(#b8c5bb .8px, transparent .9px); background-size: 12px 12px; border-block: 1px solid #d5ded5 }
+.pcb { position: relative; display: grid; place-items: center; width: 92%; max-width: 510px; height: 170px; padding: 20px 10%; border: 2px solid #305d50; border-radius: 13px; background: linear-gradient(118deg,#244f45,#326857 64%,#2c5e51); box-shadow: inset 0 0 0 3px #3e6e5f, 0 5px 0 #a6b4a9, 0 9px 12px #20382c24 }
+.mount { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #203d34; border: 2px solid #c5b579; box-shadow: 0 0 0 2px #274f42 }
+.nw,.sw { left: 10px }.ne,.se { right: 10px }.nw,.ne { top: 10px }.sw,.se { bottom: 10px }
+.schematic { width: 100%; display: flex; align-items: center; justify-content: center; color: #e1edde; font: .78rem var(--mono) }
+.processor { flex: 0 0 auto; position: relative; width: 93px; height: 93px; z-index: 1 }
+.package { position: absolute; inset: 5px; background: linear-gradient(135deg,#293531,#23302b); border: 1px solid #13221c; box-shadow: inset 1px 1px 0 #526157, 2px 3px 4px #14271d80; border-radius: 3px; display: flex; align-items: flex-start; justify-content: center; flex-direction: column; padding: 10px; line-height: 1.2; color: #cad7cc }
+.package::after { content: ""; position: absolute; left: 5px; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: #708176 }
+.package small { font-size: .63rem; color: #b6c4b8; margin-bottom: 3px }.package strong { font-size: .88rem; font-weight: 500 }
+.leads { position: absolute; background: repeating-linear-gradient(90deg, #babfb4 0 2px, transparent 2px 4px) }
+.leads.horizontal { inset: 0 13px }.leads.vertical { inset: 13px 0; background: repeating-linear-gradient(0deg,#babfb4 0 2px, transparent 2px 4px) }
+.signal-wire, .short-wire, .ground { height: 3px; background: #abc28e }
+.signal-wire { flex: 1 1 48px; min-width: 22px; position: relative }.short-wire { flex: 1 1 25px; min-width: 10px }
+.signal-wire span, .resistor span, .lamp-socket span { position: absolute; left: 50%; transform: translateX(-50%) }
+.signal-wire span { bottom: 8px }.resistor span { bottom: calc(100% + 6px) }
+.resistor { flex: 0 0 20px; height: 9px; position: relative; border-inline: 4px solid #d5d9c0; background: #303e35; box-shadow: 0 0 0 2px #688672 }
+.lamp-socket { position: relative; flex: 0 0 39px; height: 39px; padding: 5px; border: 1px solid #b8c99e; border-radius: 50% }
+.lamp-socket span { top: calc(100% + 8px) }
+#lamp { width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 34% 26%,#ab9274,#544f43 61%); box-shadow: inset 0 0 0 1px #34392e }
+#lamp[data-drive=high] { background: radial-gradient(circle at 38% 30%,#fff5b2,#ffcc59 35%,#f49b26 77%); box-shadow: 0 0 12px 5px #ffbe5366,0 0 25px 9px #ffac3a35 }
+.ground { flex: 0 1 26px; min-width: 10px; position: relative }
+.ground i { position: absolute; right: 0; top: 0; height: 17px; width: 3px; background: #abc28e }
+.ground i::before,.ground i::after { content:""; position:absolute; width:15px; height:2px; background:#abc28e; bottom:0; left:-6px }.ground i::after { bottom:-4px; left:-3px; width:9px }
+.board-foot { min-height: 40px; padding: 9px 22px; gap: 12px; justify-content: space-between }
+.board-foot b { color: var(--ink); font-weight: 500 }
+.firmware-content { padding: 0 22px 19px }
+.file-summary { display: flex; align-items: center; gap: 12px; padding: 12px 0 15px }
+.file-summary div { min-width: 0 }.file-summary strong,.file-summary small { display: block; overflow-wrap: anywhere }.file-summary strong { font: 600 1rem var(--mono) }.file-summary small { margin-top: 4px }
+.file-icon { width: 27px; height: 31px; border: 2px solid #437164; border-radius: 3px; position: relative; background: #eaf3ea; flex-shrink: 0 }
+.file-icon::after { content: ""; position: absolute; top: 11px; left: 5px; width: 12px; height: 2px; background: #699084; box-shadow: 0 5px #699084 }
+.file-button { width: 100%; color: var(--teal); background: #eff5ee; border-color: #b7cfc0 }
+.firmware-content p { font-size: .9rem; line-height: 1.45; color: var(--muted); margin-top: 7px }
+.demo-info { border-top: 1px solid var(--line); margin-top: 17px; padding-top: 13px }
+h3 { font-size: .94rem }.demo-info p { margin-top: 3px }
+.links { gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: .87rem }
+.text-button { font: inherit; padding: 0; border: 0; border-radius: 0; text-decoration: underline; background: none; min-height: 0 }
+.text-button:hover:enabled { background: none }
+.scope-body { display: flex; gap: 12px; padding: 8px 22px 21px }
+.scope-labels { height: 131px; padding: 9px 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: .77rem }
+.plot { min-width: 0; flex: 1 }
+canvas { display: block; width: 100%; height: 131px; background: #f3f6f1; border-radius: 3px }
+.time-axis { display: flex; justify-content: space-between; margin-top: 7px; font-size: .75rem }
+.registers { margin: 0; padding: 0 22px 16px }
+.registers div { min-height: 30px; border-top: 1px solid #e6ebe5; display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.registers dt { font-size: .89rem; color: var(--muted) }.registers small { font-size: .81rem }.registers dd { margin: 0; font-size: .9rem; font-variant-numeric: tabular-nums }
+.notice, noscript { display: block; margin: 0 0 14px; padding: 11px 15px; border-left: 3px solid #b76d34; background: #fff2dd; color: #633d21; line-height: 1.45; overflow-wrap: anywhere }
+[hidden] { display: none !important }
+footer { justify-content: space-between; gap: 16px; margin: 20px 0 28px; color: var(--muted); font-size: .82rem }
+@media (max-width: 880px) {
+  .shell { padding: 0 24px }.intro { align-items: flex-start; flex-direction: column; gap: 15px; padding-top: 29px }
+  .layout { grid-template-columns: minmax(0, 1.45fr) minmax(255px, 1fr); gap: 13px }
+  .board-stage { padding-inline: 4% }.pcb { width: 97%; padding-inline: 8% }
+}
+@media (max-width: 660px) {
+  .shell { padding: 0 16px }.masthead-inner { min-height: 54px }.layout { grid-template-columns: minmax(0, 1fr) }
+  .intro { padding: 24px 0 18px }.card-head { min-height: 51px; padding-inline: 16px }.controls { gap: 5px }
+  .firmware-content, .scope-body, .registers { padding-inline: 16px }.board-stage { min-height: 195px; padding-block: 17px }
+  .pcb { height: 154px }.board-foot { padding-inline: 16px }.scope { grid-row: 3 }
+}
+@media (max-width: 365px) {
+  .controls button { padding-inline: 10px }.processor { width: 79px; height: 79px }.package { padding: 7px }
+  .shell { padding: 0 10px }.pcb { padding-inline: 6% }.links { gap: 12px }
+}

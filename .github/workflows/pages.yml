@@ -1,0 +1,64 @@
+name: XMEGA browser demo
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'web/**'
+      - 'src/**'
+      - 'examples/timer-blink/**'
+      - 'tests/timer-board.test.mjs'
+      - 'scripts/build-pages.mjs'
+      - 'scripts/serve-pages.mjs'
+      - 'verification/browser/**'
+      - '.github/workflows/pages.yml'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Rebuild the MIT demo for the ATxmega256A3
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gcc-avr avr-libc
+          avr-gcc -mmcu=atxmega256a3 -nostdlib -Wl,-e,_start -o "$RUNNER_TEMP/blink.elf" examples/timer-blink/blink.S
+          avr-objcopy -j .text -O ihex "$RUNNER_TEMP/blink.elf" "$RUNNER_TEMP/blink.hex"
+          avr-objcopy -I ihex -O binary examples/timer-blink/blink.hex "$RUNNER_TEMP/shipped.bin"
+          avr-objcopy -I ihex -O binary "$RUNNER_TEMP/blink.hex" "$RUNNER_TEMP/rebuilt.bin"
+          cmp "$RUNNER_TEMP/shipped.bin" "$RUNNER_TEMP/rebuilt.bin"
+      - name: Exercise the timer firmware and stage the public site
+        run: |
+          node --test tests/timer-board.test.mjs
+          node scripts/build-pages.mjs
+      - name: Verify the browser and local file loading
+        run: |
+          npm ci --prefix verification/browser --ignore-scripts
+          node verification/browser/pages.mjs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/pages
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the tested site
+        id: deployment
+        uses: actions/deploy-pages@v5

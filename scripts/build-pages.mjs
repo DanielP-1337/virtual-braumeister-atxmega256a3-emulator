@@ -1,0 +1,34 @@
+import { copyFile, mkdir, readdir } from 'node:fs/promises';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+export const output = join(root, 'dist', 'pages');
+// This list is also the publishing boundary. The checkout can contain local
+// firmware, board captures, and private inputs alongside the public sources.
+export const files = [
+  'index.html', 'LICENSE', 'examples/timer-blink/blink.S', 'examples/timer-blink/blink.hex',
+  'web/app.mjs', 'web/scope.mjs', 'web/worker.mjs', 'web/style.css',
+  ...['hex', 'xmega', 'memory-bus', 'eeprom-storage', 'eeprom-mapping', 'timer-board']
+    .map(name => 'src/' + name + '.mjs'),
+  ...['ccp', 'gpio', 'mmio-registry', 'pmic', 'tcc0-clock', 'tcc0-counter', 'tcc0-ctrlb',
+    'tcc0-intctrla', 'tc0-clock', 'tc0-counter', 'tc0-compare', 'tc0-ctrlb',
+    'timer-clock', 'timer-compare', 'timer-registers', 'timer-waveform']
+    .map(name => 'src/peripherals/' + name + '.mjs'),
+];
+
+export async function buildPages() {
+  await mkdir(output, { recursive: true });
+  for (const entry of await readdir(output, { recursive: true, withFileTypes: true })) {
+    const name = relative(output, join(entry.parentPath, entry.name)).split(sep).join('/');
+    const expected = entry.isDirectory() ? files.some(file => file.startsWith(name + '/')) : entry.isFile() && files.includes(name);
+    if (!expected) throw new Error('Unexpected item in Pages output: ' + name);
+  }
+  for (const file of files) {
+    const destination = join(output, file);
+    await mkdir(dirname(destination), { recursive: true });
+    await copyFile(join(root, file), destination);
+  }
+  console.log('Built ' + files.length + ' public files in dist/pages.');
+}
+if (import.meta.main) await buildPages();

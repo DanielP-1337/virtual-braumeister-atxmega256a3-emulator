@@ -114,11 +114,14 @@ export class XmegaCPU {
     this.interruptEnableStep = this.steps + 1; // Execute the vector instruction before resampling.
     this.advanceCycles(2); // XMEGA A 12.4.2, PC-store portion after the interrupted instruction.
     pmic.acknowledge(request, this.cycles);
+    if (!before) return;
     return { eventType: 'interrupt-entry', afterStep: this.steps, interruptRequest: { ...request },
       vectorPcWord: target, returnPcWord: before.pcWord, before, after: this.state(), accesses: this.accesses };
   }
-  step() {
-    const before = this.state(); this.accesses = []; this.currentOpcode = null;
+  step({ trace = true } = {}) {
+    // Interactive runners can omit the two full register snapshots per opcode.
+    // Memory accesses, fault context and instruction/interrupt timing stay live.
+    const before = trace ? this.state() : null; this.accesses = []; this.currentOpcode = null;
     let interruptRequest = null;
     try {
       const pmic = this.bus.pmic;
@@ -452,9 +455,10 @@ export class XmegaCPU {
       }
       this.checkPcTarget(next);
       this.pc = next; this.steps++; this.advanceCycles(cycles);
+      if (!trace) return;
       return { eventType: 'instruction', step: this.steps, opcode: op, mnemonic: name, before, after: this.state(), accesses: this.accesses, ...(skip ? {skip} : {}) };
     } catch (error) {
-      if (!(error instanceof ExecutionFault)) throw error;
+      if (!trace || !(error instanceof ExecutionFault)) throw error;
       error.trace = { eventType: 'diagnostic', instructionCompleted: false, step: this.steps + 1, before, opcode: this.currentOpcode, accesses: this.accesses, fault: error.message,
         ...(interruptRequest ? { instructionAttempted: false, interruptRequest: { ...interruptRequest } } : {}) };
       throw error;
