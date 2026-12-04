@@ -5,13 +5,14 @@ const IVSEL = 0x40, RREN = 0x80;
 const BOOT_BASE_WORD = 0x20000;
 
 export class PMIC {
-  constructor({ sources = [], onAccess = null, onAcknowledge = null } = {}) {
+  constructor({ sources = [], onAccess = null, onAcknowledge = null, sourcesIdle = null } = {}) {
     // Each source presents its current request until the peripheral clears it.
     // Sampling by level also honors requests withdrawn before an instruction boundary.
     if (!sources.every(source => typeof source === 'function')) throw new TypeError('Expected PMIC request sources');
     this.sources = [...sources];
     this.onAccess = onAccess;
     this.onAcknowledge = onAcknowledge;
+    this.sourcesIdle = sourcesIdle;
     this.registered = false;
     this.reset();
   }
@@ -77,6 +78,7 @@ export class PMIC {
     const enabled = this.enabledLevels(cycle);
     const active = this.executingLevel;
     if (!enabled || active === 3) return null;
+    if (this.sourcesIdle?.(cycle)) return null;
     let best = null, bestRank = 0;
     for (const source of this.sources) {
       const request = source(cycle);

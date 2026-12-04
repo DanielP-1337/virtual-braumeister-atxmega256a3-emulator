@@ -1,7 +1,7 @@
 // Non-U XMEGA A, manual 8077I sections 25.8–25.10, 25.16 and 25.17.
 // One settled, unsigned, right-adjusted 12-bit measurement on an external CH0 input.
 export class ADCASingleConversion {
-  constructor({ clockPhase = null, results = [], defaultResult = null } = {}) {
+  constructor({ clockPhase = null, results = [], defaultResult = null, sampleInput = null } = {}) {
     if (clockPhase !== null && (!Number.isInteger(clockPhase) || clockPhase < 0 || clockPhase > 511)) {
       throw new RangeError('Expected an ADC prescaler phase from 0 through 511');
     }
@@ -12,6 +12,7 @@ export class ADCASingleConversion {
       throw new RangeError('Expected an unsigned 12-bit default ADC result');
     }
     this.defaultResult = defaultResult;
+    this.sampleInput = sampleInput;
     this.clockPhase = clockPhase;
     this.results = [...results];
     this.reset();
@@ -66,8 +67,16 @@ export class ADCASingleConversion {
   }
 
   advanceTo(adc, cycle) {
-    if (!this.pending || cycle < this.pending.lastComplete) return;
-    this.result = this.results[this.pending.index] ?? this.defaultResult;
+    const p = this.pending;
+    if (!p) return;
+    if (this.sampleInput && cycle >= p.firstStart && !Object.hasOwn(p, 'sample')) {
+      p.sample = this.sampleInput(p.inputPin, p.firstStart);
+      if (p.sample != null && (!Number.isInteger(p.sample) || p.sample < 0 || p.sample > 0xfff)) {
+        throw new RangeError('ADC sample must be an unsigned 12-bit code');
+      }
+    }
+    if (cycle < p.lastComplete) return;
+    this.result = this.results[p.index] ?? p.sample ?? this.defaultResult;
     adc.ch0Intflags |= 1;
     this.pending = null;
   }

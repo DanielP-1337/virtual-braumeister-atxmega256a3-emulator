@@ -2,36 +2,63 @@ import { parseHex } from '../src/hex.mjs';
 import { RESET_CLOCK_HZ, TimerBoard } from '../src/timer-board.mjs';
 import { PinTrace } from './scope.mjs';
 import { BraumeisterBoard, hasVerifiedWaitLoops } from '../boards/braumeister/board.mjs';
+import { TIME_TICKS_PER_SECOND } from '../src/peripherals/system-clock.mjs';
 
 let entry, localEntry, board, trace, fault;
 let profile = 'timer', latestRequest = 0;
 let running = false, timer;
 let startTime, startCycles, lastReport;
+let litres = 20, speed = 4;
+let startTicks = 0, rateTime, rateTicks, actualSpeed = null;
+const wake = new MessageChannel();
+let generation = 0, wakePending = false;
+wake.port1.onmessage = ({ data }) => {
+  if (data !== generation) return;
+  wakePending = false;
+  if (running) tick();
+};
 
 function reset(nextEntry, nextProfile) {
   const nextTrace = nextProfile === 'timer' ? new PinTrace() : null;
   const nextBoard = nextTrace
     ? new TimerBoard(nextEntry.image, { onPinChange: (cycle, drive) => nextTrace.record(cycle, drive) })
-    : new BraumeisterBoard(nextEntry.image, { verifiedWaitLoops: nextEntry.verifiedWaitLoops });
+    : new BraumeisterBoard(nextEntry.image, { verifiedWaitLoops: nextEntry.verifiedWaitLoops, litres, operatorPlayback: true });
   stop();
   entry = nextEntry;
   profile = nextProfile;
   trace = nextTrace;
   board = nextBoard;
   fault = null;
+  actualSpeed = null;
 }
 
 function stop() {
   clearTimeout(timer);
+  generation++;
+  wakePending = false;
   running = false;
 }
 
 function snapshot(type = 'state', details = {}) {
   const state = board.snapshot();
-  const pixels = board.display?.takeFrame();
-  self.postMessage({ type, ...details, profile, state, trace: trace?.window(state.cycles), pixels, running, fault,
+  let pixels;
+  if (board.verifiedWaitLoops && running) {
+    pixels = board.completeFrame;
+    board.completeFrame = null;
+  } else {
+    pixels = board.display?.takeFrame() ?? board.completeFrame;
+    board.completeFrame = null;
+  }
+  self.postMessage({ type, ...details, profile, state, trace: trace?.window(state.cycles), pixels, running, fault, actualSpeed,
     bytes: entry.image.count, clockHz: state.clockHz ?? RESET_CLOCK_HZ }, pixels ? [pixels.buffer] : []);
   lastReport = performance.now();
+}
+
+function anchor(now) {
+  startTime = rateTime = now;
+  startCycles = board.cpu.cycles;
+  startTicks = rateTicks = board.machine?.systemClock.timeAt(startCycles) ?? 0;
+  actualSpeed = null;
 }
 
 function halt(error) {
@@ -43,10 +70,12 @@ function halt(error) {
 function tick() {
   if (!running) return;
   const now = performance.now();
-  const due = startCycles + Math.floor((now - startTime) * RESET_CLOCK_HZ / 1000);
-  // Yield between batches even when the host cannot sustain the reset clock.
   const brewing = profile === 'braumeister';
-  const target = brewing ? board.cpu.cycles + 8_000_000 : Math.min(due, board.cpu.cycles + RESET_CLOCK_HZ / 20);
+  const clock = board.machine?.systemClock;
+  const due = brewing
+    ? clock.cycleAt(startTicks + Math.floor((now - startTime) * speed * TIME_TICKS_PER_SECOND / 1000))
+    : startCycles + Math.floor((now - startTime) * RESET_CLOCK_HZ / 1000);
+  const target = brewing ? due : Math.min(due, board.cpu.cycles + RESET_CLOCK_HZ / 20);
   try {
     while (board.cpu.cycles < target && performance.now() - now < 12) {
       if (brewing) board.runBatch(target);
@@ -55,11 +84,34 @@ function tick() {
   } catch (error) {
     halt(error);
   }
-  if (!running || performance.now() - lastReport >= 60) snapshot();
-  if (running) timer = setTimeout(tick, brewing || board.cpu.cycles < due ? 0 : 8);
+  const done = performance.now();
+  if (brewing && done - rateTime >= 750) {
+    const ticks = clock.timeAt(board.cpu.cycles);
+    actualSpeed = (ticks - rateTicks) * 1000 / ((done - rateTime) * TIME_TICKS_PER_SECOND);
+    rateTime = done; rateTicks = ticks;
+    // Drop accumulated wall-time debt on a slow or suspended host.
+    if (done - startTime - (ticks - startTicks) * 1000 / (speed * TIME_TICKS_PER_SECOND) > 250) {
+      startTime = done; startTicks = ticks;
+    }
+  }
+  if (!running || done - lastReport >= 75 || (board.completeFrame && done - lastReport >= 25)) snapshot();
+  if (running && brewing && board.cpu.cycles < due) {
+    if (!wakePending) { wakePending = true; wake.port2.postMessage(generation); }
+  } else if (running) timer = setTimeout(tick, brewing ? 4 : board.cpu.cycles < due ? 0 : 8);
 }
 
 self.onmessage = async ({ data }) => {
+  if (data.type === 'configure') {
+    if (![1, 2, 4, 8, 16].includes(data.speed) || ![10, 20].includes(data.litres)) return;
+    const changedSpeed = data.speed !== speed;
+    litres = data.litres; speed = data.speed;
+    if (board && profile === 'braumeister') {
+      if (board.kettle.litres !== litres) board.setVolume(litres);
+      if (running && changedSpeed) anchor(performance.now());
+      snapshot();
+    }
+    return;
+  }
   if (data.type === 'select-braumeister') {
     latestRequest = data.id;
     if (localEntry) {
@@ -96,8 +148,7 @@ self.onmessage = async ({ data }) => {
     return;
   }
   if (data.type === 'run' && !running && !fault) {
-    startCycles = board.cpu.cycles;
-    startTime = performance.now();
+    anchor(performance.now());
     running = true;
     snapshot();
     tick();

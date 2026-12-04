@@ -1,4 +1,8 @@
+import { ThermalPlot } from './thermal-plot.mjs';
 const byId = id => document.getElementById(id);
+const volume = byId('volume'), speed = byId('speed');
+const thermalPlot = new ThermalPlot(byId('thermal-plot'), byId('heat-start'), byId('heat-end'));
+const decimal = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const runButton = byId('run');
 const stepButton = byId('step');
 const resetButton = byId('reset');
@@ -16,7 +20,7 @@ const hex = (value, digits) => '0x' + value.toString(16).toUpperCase().padStart(
 const maxFileSize = 4 * 1024 * 1024;
 let worker = null, request = 0, demoText;
 let current = null, frame = null, loading = false, loadError = '', workerError = '';
-let shownProfile = 'timer';
+let shownProfile = 'timer', havePanelPixels = false;
 
 function showProfile(profile) {
   if (shownProfile === profile) return;
@@ -24,11 +28,12 @@ function showProfile(profile) {
   const brew = profile === 'braumeister';
   byId('timer-stage').hidden = byId('timer-scope').hidden = byId('timer-info').hidden = brew;
   byId('brew-stage').hidden = byId('brew-info').hidden = byId('panel-notes').hidden = !brew;
+  byId('brew-controls').hidden = byId('speed-row').hidden = !brew;
   byId('board-title').textContent = brew ? 'Braumeister 20 L' : 'Referenzplatine';
   byId('description').textContent = brew ? 'Steuerungsfirmware mit Display und vier Bedientasten ausführen.' : 'Firmware ausführen und den Ausgang PC0 im Browser beobachten.';
   byId('board-port').textContent = brew ? 'LCD · 320 × 240' : 'GPIO · PORTC.0';
   byId('machine-title').textContent = brew ? 'Prozessor & Display' : 'Prozessor & Timer';
-  byId('counter-label').textContent = brew ? 'AVR-Instruktionen' : 'TCC0.CNT / PER';
+  byId('counter-label').textContent = brew ? 'Gezählte AVR-Instruktionen' : 'TCC0.CNT / PER';
   byId('divider-label').textContent = brew ? 'SPI-Bytes (SPIC)' : 'Vorteiler';
   byId('irq-label').textContent = brew ? 'Geschriebene Pixel' : 'Overflow-Interrupts';
 }
@@ -72,6 +77,14 @@ function render() {
   const brew = profile === 'braumeister';
   showProfile(profile);
   const state = frame?.profile === profile ? frame.state : null;
+  if (brew) {
+    byId('water').textContent = decimal.format(state?.temperature ?? 12) + ' °C';
+    byId('fill').textContent = (state?.litres ?? volume.value) + ' L · 2.000 W';
+    byId('heat-status').textContent = state?.heating ? 'Heizung ein' : 'Heizung aus';
+    byId('heat-status').dataset.on = Boolean(state?.heating);
+    byId('actual-speed').textContent = frame?.running && Number.isFinite(frame.actualSpeed) ? decimal.format(frame.actualSpeed) + '×' : '–';
+    if (state) thermalPlot.record(state.elapsedSeconds, state.temperature);
+  }
   const phase = workerError || frame?.fault ? 'fault' : frame?.running ? 'running' : frame ? 'paused' : 'empty';
   const busy = loading || !state || !!workerError;
   status.dataset.state = phase;
@@ -85,7 +98,7 @@ function render() {
   resetButton.disabled = busy;
   byId('demo').hidden = brew || (current?.demo === true && !workerError);
   for (const key of softkeys) key.disabled = busy || !brew || phase !== 'running';
-  byId('lcd-empty').hidden = !brew || Boolean(state?.pixelWrites);
+  byId('lcd-empty').hidden = !brew || havePanelPixels;
   byId('lcd-empty').textContent = state ? (state.cycles ? 'Display wird initialisiert …' : 'Mit Starten einschalten') : 'Lokale Steuerungs-HEX öffnen';
   const details = [];
   if (loadError) details.push(loadError);
@@ -152,24 +165,31 @@ function getWorker() {
     }
     if (data.type === 'empty') {
       frame = current = null;
+      havePanelPixels = false;
+      thermalPlot.clear();
       lcdContext.clearRect(0, 0, lcd.width, lcd.height);
       if (data.id === request) loading = false;
       render();
       return;
     }
     if (data.type === 'ready') {
+      thermalPlot.clear();
       current = data.source;
       if (data.id === request) loading = false;
       workerError = '';
     }
     frame = data;
-    if (data.pixels) lcdContext.putImageData(new ImageData(data.pixels, lcd.width, lcd.height), 0, 0);
+    if (data.pixels) {
+      lcdContext.putImageData(new ImageData(data.pixels, lcd.width, lcd.height), 0, 0);
+      havePanelPixels = Boolean(data.state.pixelWrites);
+    }
     render();
     if (data.type === 'ready' && data.id === request && current.demo && !document.hidden) {
       next.postMessage({ type: 'run' });
     }
   };
   worker = next;
+  next.postMessage({ type: 'configure', litres: Number(volume.value), speed: Number(speed.value) });
   return next;
 }
 
@@ -224,6 +244,10 @@ modelSelect.onchange = () => {
   history.replaceState(null, '', url);
   selectModel();
 };
+volume.onchange = speed.onchange = () => {
+  worker?.postMessage({ type: 'configure', litres: Number(volume.value), speed: Number(speed.value) });
+  render();
+};
 for (const key of softkeys) key.onclick = () => worker?.postMessage({ type: 'key', pin: Number(key.dataset.pin) });
 document.addEventListener('keydown', event => {
   if (modelSelect.value !== 'braumeister' || !/^[1-4]$/.test(event.key) || event.repeat ||
@@ -238,5 +262,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && modelSelect.value === 'timer') worker?.postMessage({ type: 'pause' });
 });
 new ResizeObserver(drawScope).observe(canvas);
+new ResizeObserver(() => thermalPlot.draw()).observe(byId('thermal-plot'));
 if (new URL(location.href).searchParams.get('board') === 'braumeister') modelSelect.value = 'braumeister';
 selectModel();

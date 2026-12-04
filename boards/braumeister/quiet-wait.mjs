@@ -14,7 +14,7 @@ export function advanceQuietWait(m, state, limit) {
       cpu.steps < cpu.interruptEnableStep || cpu.bus.interruptsInhibited() ||
       !idleSpi(m.spic) || !idleSpi(m.spie) || m.twi.needsClock || m.adca.needsClock ||
       m.nvm.activity.pending || m.nvm.operation || state.strict || state.d0Level() ||
-      m.port.unobservedPins || (m.port.int0Mask & ~4) || now < 4_707_005 || now >= 8e9 ||
+      m.port.unobservedPins || (m.port.int0Mask & ~4) || now < 4_707_005 || now >= (state.endCycle ?? 8e9) ||
       m.pmic.pending(now)) return 0;
   const {divider} = timer.snapshot(now);
   if (!divider || !(m.tcc0.intctrla & 3) || m.tcc0.overflowFlag || (timer.waveform?.ctrlb & 7)) return 0;
@@ -22,7 +22,7 @@ export function advanceQuietWait(m, state, limit) {
   const firstTop = counter.cnt < counter.per ? counter.per - counter.cnt : firstWrap + counter.per;
   const overflow = (Math.floor(now/divider) + firstTop)*divider;
   const f0Ready = state.f0ReadyAt();
-  const boundary = Math.min(overflow, f0Ready > now ? f0Ready : Infinity, limit, 8e9);
+  const boundary = Math.min(overflow, f0Ready > now ? f0Ready : Infinity, limit, state.endCycle ?? 8e9);
   const pairs = Math.min(z-1, Math.floor((boundary-now)/4));
   if (pairs < 2) return 0;
   cpu.setPair(30,z-pairs);

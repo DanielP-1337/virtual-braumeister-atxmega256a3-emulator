@@ -37,6 +37,12 @@
 
     <div class="model-picker"><label for="board-model">Platinenmodell</label>
       <select id="board-model"><option value="timer">Referenzplatine · Timer-LED</option><option value="braumeister">Braumeister 20 L · Steuerung</option></select>
+      <div id="brew-controls" hidden>
+        <label for="volume">Malzrohr</label>
+        <select id="volume"><option value="10">10 L · kurzes Malzrohr</option><option value="20" selected>20 L · Standardmalzrohr</option></select>
+        <label for="speed">Tempo</label>
+        <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option><option value="16">16×</option></select>
+      </div>
     </div>
     <noscript>Bitte aktiviere JavaScript, um den Emulator auszuführen.</noscript>
     <p id="notice" class="notice" role="alert" hidden></p>
@@ -81,8 +87,9 @@
           <div class="demo-info" id="timer-info"><h3>Timer-Demo</h3><p>TCC0 schaltet die LED alle 500&nbsp;ms um.</p>
             <div class="links"><a href="./examples/timer-blink/blink.S" download>Quellcode</a><a href="./examples/timer-blink/blink.hex" download>Demo-HEX</a><button type="button" id="demo" class="text-button">Demo laden</button></div>
           </div>
-          <div class="demo-info" id="brew-info" hidden><h3>Steuerung starten</h3>
-            <p>Öffne deine HEX-Datei und wähle <strong>Starten</strong>. Die Firmware zeichnet das Display beim Kaltstart selbst. Das kann einige Minuten dauern.</p>
+          <div class="demo-info" id="brew-info" hidden><h3>Sud starten</h3>
+            <p>Wähle das Malzrohr, öffne deine HEX-Datei und drücke <strong>Starten</strong>. Mit den Tasten <kbd>1</kbd> bis <kbd>4</kbd> bedienst du die Firmware.</p>
+            <p>Der Kessel startet mit Leitungswasser bei 12 °C. Unter <strong>Braustart</strong> findest du den Beispielsud.</p>
           </div>
         </div>
       </section>
@@ -98,15 +105,18 @@
         </div>
       </section>
 
-      <section class="card panel-notes" id="panel-notes" aria-labelledby="keys-title" hidden>
-        <div class="card-head"><h2 id="keys-title">Bedienfeld</h2></div>
-        <p>Die Beschriftung am unteren Displayrand zeigt die aktuelle Funktion der vier Tasten. Klicke darunter auf die passende Taste oder drücke <kbd>1</kbd> bis <kbd>4</kbd> auf der Tastatur.</p>
-        <p><strong>Reset</strong> startet die geladene Firmware mit simuliertem, gelöschtem EEPROM neu.</p>
+      <section class="card panel-notes" id="panel-notes" aria-labelledby="heat-title" hidden>
+        <div class="card-head"><h2 id="heat-title">Temperaturverlauf</h2><span class="format" id="heat-status">Heizung aus</span></div>
+        <div class="heat-body"><div class="heat-reading"><strong id="water">12,0 °C</strong><span id="fill">20 L · 2.000 W</span></div>
+          <canvas id="thermal-plot" role="img" aria-label="Wassertemperatur in Grad Celsius über der simulierten Brauzeit"></canvas>
+          <div class="heat-axis"><span id="heat-start">0 min</span><span>Simulierte Brauzeit</span><span id="heat-end">1 min</span></div>
+        </div>
       </section>
       <section class="card diagnostics" aria-labelledby="machine-title">
         <div class="card-head"><h2 id="machine-title">Prozessor &amp; Timer</h2><span class="format" id="frequency">2 MHz</span></div>
         <dl class="registers">
           <div><dt>Simulierte Zeit</dt><dd id="elapsed">0,000 s</dd></div>
+          <div id="speed-row" hidden><dt>Erreichtes Tempo</dt><dd id="actual-speed">–</dd></div>
           <div><dt>PC <small>(Wort)</small></dt><dd id="pc">0x00000</dd></div>
           <div><dt id="counter-label">TCC0.CNT / PER</dt><dd id="counter">0 / 65.535</dd></div>
           <div><dt id="divider-label">Vorteiler</dt><dd id="divider">Aus</dd></div>

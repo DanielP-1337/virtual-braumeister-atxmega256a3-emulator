@@ -8,8 +8,9 @@ export const output = join(root, 'dist', 'pages');
 // firmware, board captures, and private inputs alongside the public sources.
 export const files = [
   'index.html', 'LICENSE', 'examples/timer-blink/blink.S', 'examples/timer-blink/blink.hex',
-  'web/app.mjs', 'web/scope.mjs', 'web/worker.mjs', 'web/style.css',
-  ...['board', 'machine', 'display', 'keys', 'rtc', 'serial', 'calibration-wait', 'quiet-wait', 'counted-wait']
+  'web/app.mjs', 'web/scope.mjs', 'web/thermal-plot.mjs', 'web/worker.mjs', 'web/style.css',
+  ...['board', 'machine', 'display', 'keys', 'rtc', 'serial', 'calibration-wait', 'quiet-wait', 'counted-wait',
+    'kettle', 'brew-profile', 'lcd-transfer', 'idle-panel']
     .map(name => 'boards/braumeister/' + name + '.mjs'),
   ...['hex', 'xmega', 'memory-bus', 'eeprom-storage', 'eeprom-mapping', 'timer-board']
     .map(name => 'src/' + name + '.mjs'),

@@ -33,6 +33,7 @@ export class SPIController {
   }
 
   reset() {
+    this.completedTransfers = 0;
     this.ctrl = 0;
     this.intctrl = 0;
     this.flags = 0;
@@ -128,6 +129,7 @@ export class SPIController {
   complete() {
     const { frame, rx } = this.pending;
     this.pending = null;
+    this.completedTransfers++;
     this.rx = rx;
     this.flags |= IF;
     this.observedFlags &= ~IF;

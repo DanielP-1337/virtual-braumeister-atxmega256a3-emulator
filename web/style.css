@@ -94,6 +94,14 @@ canvas { display: block; width: 100%; height: 131px; background: #f3f6f1; border
 .notice, noscript { display: block; margin: 0 0 14px; padding: 11px 15px; border-left: 3px solid #b76d34; background: #fff2dd; color: #633d21; line-height: 1.45; overflow-wrap: anywhere }
 .model-picker { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:-5px 0 18px; font-size:.92rem }
 .model-picker label { font-weight:600 }
+#brew-controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px }
+.heat-body { padding:0 22px 18px }
+.heat-reading { display:flex; gap:12px; align-items:baseline; margin:0 0 12px }
+.heat-reading strong { font-size:1.55rem; font-variant-numeric:tabular-nums }
+.heat-reading span,.heat-axis { color:var(--muted); font-size:.85rem }
+.heat-axis { display:flex; justify-content:space-between; margin:6px 0 0 30px }
+#thermal-plot { height:130px; background:transparent }
+#heat-status[data-on="true"] { color:#924813; font-weight:600 }
 .model-picker select { appearance:none; color:var(--ink); background:linear-gradient(45deg, transparent 50%, #416458 50%) calc(100% - 14px) 50% / 5px 5px no-repeat, linear-gradient(135deg, #416458 50%, transparent 50%) calc(100% - 9px) 50% / 5px 5px no-repeat, #fff; border:1px solid #bac8c0; padding:8px 26px 8px 9px; border-radius:5px; font:inherit; max-width:100% }
 .model-picker select:focus-visible { outline:3px solid #b95418; outline-offset:3px }
 .brew-stage { display:grid; place-items:center; padding:18px; background:#e4e9e3; border-block:1px solid var(--line) }

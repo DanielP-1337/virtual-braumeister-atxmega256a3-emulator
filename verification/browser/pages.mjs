@@ -41,6 +41,7 @@ try {
   const url = target ?? local.url;
   assert.equal((await page.goto(url)).status(), 200);
   await status('Läuft');
+  assert.ok(await page.locator('#brew-controls').isHidden());
   await page.locator('#lamp[data-drive=high]').waitFor();
   await page.locator('#lamp[data-drive=low]').waitFor();
   await page.waitForFunction(() => Number(document.querySelector('#interrupts').textContent) >= 3);
@@ -93,6 +94,10 @@ try {
   await page.selectOption('#board-model', 'braumeister');
   await filename('fault.hex'); // Last local image is available when switching boards.
   await status('Pausiert');
+  await page.selectOption('#volume', '10');
+  await page.selectOption('#speed', '16');
+  await page.waitForFunction(() => document.querySelector('#fill').textContent === '10 L · 2.000 W');
+  assert.equal(await page.locator('#water').textContent(), '12,0 °C');
   await page.locator('#file').setInputFiles({ name: 'free-panel-test.hex', mimeType: 'text/plain', buffer: Buffer.from(panelTestHex()) });
   await filename('free-panel-test.hex');
   await button('Starten').click();
@@ -107,9 +112,18 @@ try {
     else await page.locator('#softkeys button').nth(i).click();
     await pixel([1 << (i + 4), 0x88, 0x44, 255]);
   }
+  await button('Pause').click();
+  await status('Pausiert');
+  const stoppedAt = await page.locator('#elapsed').textContent();
+  await page.selectOption('#speed', '2');
+  await page.selectOption('#volume', '20');
+  await page.waitForFunction(() => document.querySelector('#fill').textContent === '20 L · 2.000 W');
+  assert.equal(await page.locator('#elapsed').textContent(), stoppedAt);
   await button('Reset').click();
   await status('Pausiert');
   await pixel([0, 0, 0, 0]);
+  assert.equal(await page.locator('#speed').inputValue(), '2');
+  assert.equal(await page.locator('#water').textContent(), '12,0 °C');
   await page.selectOption('#board-model', 'timer');
   await filename('blink.hex');
   await status('Läuft');

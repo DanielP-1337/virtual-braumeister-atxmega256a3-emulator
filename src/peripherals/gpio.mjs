@@ -55,7 +55,7 @@ export class GPIOController {
     for (const base of Object.values(PORT_BASES)) for (const offset of OFFSETS) if (registry.handlers.has(base + offset)) throw new Error('GPIO MMIO registration collision');
     if (fault) this.fault = fault; this.context = context;
     for (const [name, base] of Object.entries(PORT_BASES)) for (const offset of OFFSETS) {
-      registry.map(base + offset, { read: cycle => this.read(name, offset, cycle), write: value => this.write(name, offset, value) });
+      registry.map(base + offset, { read: cycle => this.read(name, offset, cycle), write: (value, cycle) => this.write(name, offset, value, cycle) });
     }
     this.registered = true;
   }
@@ -84,7 +84,7 @@ export class GPIOController {
     else this.fail(name, offset, 'read', 'GPIO_UNSUPPORTED_REGISTER', 'Unsupported GPIO register');
     this.emit(name, offset, 'read', value, before); return value;
   }
-  write(name, offset, value) {
+  write(name, offset, value, cycle) {
     byte(value); const p = this.port(name), before = this.onAccess ? this.snapshot(name) : null;
     if (!Number.isInteger(offset)) this.fail(name, offset, 'write', 'GPIO_UNSUPPORTED_REGISTER', 'Invalid GPIO register offset', value);
     if (offset >= 0 && offset <= 7) {
@@ -98,6 +98,7 @@ export class GPIOController {
       if (isc >= 4 && isc <= 6) this.fail(name, offset, 'write', 'GPIO_RESERVED_CONFIGURATION', 'Reserved GPIO input/sense configuration', value);
       p.pinctrl[offset - 0x10] = value;
     } else this.fail(name, offset, 'write', offset === 8 ? 'GPIO_READ_ONLY' : 'GPIO_UNSUPPORTED_REGISTER', 'Read-only or unsupported GPIO register', value);
+    this.outputChanged?.[name]?.(offset, cycle);
     this.emit(name, offset, 'write', value, before);
   }
   emit(name, offset, kind, value, before) {

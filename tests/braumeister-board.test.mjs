@@ -4,9 +4,161 @@ import { parseHex } from '../src/hex.mjs';
 import { BraumeisterBoard, hasVerifiedWaitLoops } from '../boards/braumeister/board.mjs';
 import { BrewDisplay } from '../boards/braumeister/display.mjs';
 import { MenuRtc } from '../boards/braumeister/rtc.mjs';
-import { advanceCountedWait } from '../boards/braumeister/counted-wait.mjs';
+import { advanceAdcPoll, advanceCountedWait } from '../boards/braumeister/counted-wait.mjs';
 import { XmegaCPU } from '../src/xmega.mjs';
 import { panelTestHex } from '../verification/browser/panel-fixture.mjs';
+import { Kettle } from '../boards/braumeister/kettle.mjs';
+import { createBrewEeprom, sensorCode } from '../boards/braumeister/brew-profile.mjs';
+import { ADCASingleConversion } from '../src/peripherals/adca-conversion.mjs';
+import { TIME_TICKS_PER_SECOND } from '../src/peripherals/system-clock.mjs';
+import { PanelIdle } from '../boards/braumeister/idle-panel.mjs';
+import { advanceLcdTransfer } from '../boards/braumeister/lcd-transfer.mjs';
+
+test('a folded LCD register write uses the real SPI peer and yields at a deadline inside a command', () => {
+  const b = new BraumeisterBoard(parseHex(panelTestHex()));
+  const c = b.cpu, base = 0x3000, offset = base - 0x2000;
+  c.pc = 0xfd16; c.r[1] = 0;
+  c.setPair(28, base); c.setPair(20, base + 0x210); c.setPair(22, base + 0x215);
+  c.sram.set([0xc0, 8, 0x40, 6, 16, 8, 0, 0x45, 0, 39], offset);
+  c.sram.set([4, 0, 0, 0, 0, 0, 0], offset + 0x210);
+  b.machine.gpio.ports.C.dir = 0xb8; b.machine.spic.ctrl = 0x5c;
+  assert.equal(advanceLcdTransfer(b, 77), false);
+  assert.equal(advanceLcdTransfer(b, 169), true);
+  assert.equal(c.cycles, 78);
+  assert.equal(b.machine.gpio.ports.C.out & 8, 0);
+  assert.ok(advanceLcdTransfer(b, 400));
+  assert.equal(b.display.registers[0x45], 39);
+  assert.equal(b.machine.spic.completedTransfers, 4);
+  assert.deepEqual([c.pc, c.cycles, c.steps], [0xfd46, 327, 197]);
+  assert.equal(b.machine.spic.flags, 0);
+});
+
+test('operator idle sleep stops before ADC expiry, key scan and physical RTC deadlines', () => {
+  const b = new BraumeisterBoard(parseHex(panelTestHex()));
+  const idle = new PanelIdle(), c = b.cpu, data = new DataView(c.sram.buffer);
+  c.sram.fill(0);
+  data.setUint16(0x1221, 2820, true); // Holding a mash rest
+  data.setUint16(0x1286, 6, true); // ADC poll in six ticks
+  data.setUint16(0x256c, 740, true);
+  c.sram[0x275c] = 16;
+  c.write(0x826, 125); c.write(0x827, 0); c.write(0x806, 1);
+  c.write(0xa2, 1); c.write(0x800, 6); c.sreg = 128;
+  assert.equal(idle.advance(b, 60000), false); // First observation at the dispatcher.
+  assert.ok(idle.advance(b, 60000));
+  assert.equal(c.cycles, 60000);
+  assert.equal(data.getUint16(0x1286, true), 5); // One real TOP at 32,000 clocks
+  assert.equal(data.getUint16(0x256c, true), 739);
+  assert.deepEqual([c.sram[0x2752], c.sram[0x275c]], [1, 32]);
+  assert.ok(idle.advance(b, 10e6));
+  assert.equal(data.getUint16(0x1286, true), 1); // The last tick must run the AVR handler.
+  assert.equal(b.machine.tcc0.overflowFlag, true);
+  assert.equal(c.cycles, 32000 + 5 * 32256);
+  b.machine.tcc0.acknowledge({ peripheral: 'TCC0', vectorWord: 0x1c }, c.cycles);
+  data.setUint16(0x1286, 200, true);
+  b.keys.press(4);
+  assert.equal(idle.advance(b, 10e6), false);
+  assert.ok(idle.advance(b, 10e6));
+  assert.equal(data.getUint16(0x1286, true), 200);
+  assert.equal(b.machine.tcc0.overflowFlag, true);
+});
+
+test('the accelerated ADC polling loop retires the same clocks, flags and samples as literal AVR', () => {
+  const image = parseHex(':02000000FFCF30\n:00000001FF');
+  const pc = 0x108a4;
+  const words = [0xe185, 0x958a, 0xf7f1, 0, 0x9180, 0x206, 0xff80, 0xcff8];
+  words.forEach((op, i) => { const at = 2 * (pc + i); image.present.fill(1, at, at + 2); image.flash[at] = op; image.flash[at + 1] = op >>> 8; });
+  const slow = new BraumeisterBoard(image), fast = new BraumeisterBoard(image);
+  for (const b of [slow, fast]) {
+    b.cpu.pc = pc; b.cpu.sreg = 0x6d;
+    b.machine.adca.prescaler = 6; b.machine.adca.ch0Muxctrl = 8;
+    b.machine.adca.conversion.start(b.machine.adca, 1);
+  }
+  assert.ok(advanceAdcPoll(fast, 1600));
+  while (slow.cpu.cycles < fast.cpu.cycles) slow.step();
+  assert.deepEqual(fast.cpu.state(), slow.cpu.state());
+  assert.equal(fast.cpu.steps, slow.cpu.steps);
+  assert.deepEqual(fast.machine.adca.conversion.snapshot(), slow.machine.adca.conversion.snapshot());
+});
+
+test('2 kW heats 10 and 20 litres on the same clock, with heat loss, cooling and a boiling plateau', () => {
+  for (const [litres, minutes] of [[10, 20], [20, 39]]) {
+    const k = new Kettle(litres);
+    assert.equal(k.temperatureAt(0), 12);
+    k.setHeater(true, 0);
+    assert.ok(k.temperatureAt(60) > (litres === 10 ? 14.6 : 13.3));
+    assert.ok(Math.abs(k.temperatureAt(minutes * 60) - 63) < 1);
+    const warm = k.temperatureAt(600);
+    for (let t = 0; t <= 600; t += 5) k.advanceTo(t);
+    assert.ok(Math.abs(k.temperature - warm) < 1e-10);
+    k.advanceTo(12000);
+    assert.equal(k.temperature, 100);
+    k.setHeater(false, 12000);
+    assert.ok(k.temperatureAt(12600) < 100);
+    assert.ok(k.temperatureAt(12600) > 20);
+    assert.throws(() => k.advanceTo(11999), RangeError);
+  }
+});
+
+test('calibration maps real ADC sample codes to degrees and the seeded recipe defines real holds', () => {
+  const { bytes } = createBrewEeprom(), read = new DataView(bytes.buffer);
+  assert.equal(bytes[0x0c], 0xaa);
+  assert.equal(read.getUint16(2, true), 1);
+  assert.equal(read.getUint16(0x200, true), 63);
+  assert.equal(read.getUint16(0x202, true), 30);
+  assert.equal(read.getUint16(0x218, true), 100);
+  const at = 0x100 + 4 * 8;
+  assert.equal(sensorCode(12), 968);
+  assert.equal(read.getInt16(at, true) + (968 - read.getUint16(at + 2, true)) / read.getFloat32(at + 4, true), 12);
+  let code = 968;
+  const conversion = new ADCASingleConversion({ clockPhase: 0, sampleInput: (pin, cycle) => {
+    assert.deepEqual([pin, cycle], [1, 4]);
+    return code;
+  } });
+  const adc = { prescaler: 0, ch0Muxctrl: 8, ch0Intflags: 0 };
+  conversion.start(adc, 1);
+  conversion.advanceTo(adc, 4);
+  code = 2000;
+  conversion.advanceTo(adc, 32);
+  assert.equal(conversion.result, 968);
+});
+
+test('the actual PD0 driver switches the kettle and a mid-brew volume change preserves heat and time', () => {
+  const b = new BraumeisterBoard(parseHex(panelTestHex()), { litres: 10 });
+  b.cpu.write(0x665, 1, 0); // High latch, still an input.
+  assert.equal(b.kettle.heating, false);
+  b.cpu.write(0x661, 1, 0);
+  assert.equal(b.kettle.heating, true);
+  b.cpu.advanceCycles(b.machine.systemClock.cycleAt(60 * TIME_TICKS_PER_SECOND));
+  const hot = b.snapshot().temperature;
+  b.setVolume(20);
+  assert.equal(b.snapshot().temperature, hot);
+  b.cpu.write(0x666, 1, b.cpu.cycles);
+  assert.equal(b.snapshot().heating, false);
+  assert.throws(() => b.setVolume(15), RangeError);
+});
+
+test('one RTC falling edge per simulated second stays latched until the CPU acknowledges it', () => {
+  const b = new BraumeisterBoard(parseHex(panelTestHex()));
+  const { port, gpio, systemClock } = b.machine;
+  gpio.write('E', 0x12, 2, 0);
+  b.cpu.write(0x68a, 4, 0);
+  b.cpu.write(0x689, 1, 0);
+  for (let half = 1; half <= 6; half++) {
+    const cycle = systemClock.cycleAt(half * TIME_TICKS_PER_SECOND / 2);
+    b.cpu.advanceCycles(cycle - b.cpu.cycles);
+    b.updateClock();
+    const request = port.request(cycle);
+    if (half % 2) {
+      assert.equal(request.vectorWord, 0x56);
+      assert.deepEqual(port.request(cycle + 1), request);
+      b.machine.pmic.acknowledge(request, cycle + 2);
+      b.machine.pmic.finishInterrupt();
+    } else assert.equal(request, null);
+    assert.equal(port.unobservedPins, 0);
+  }
+  b.rtc.sync();
+  assert.equal(b.rtc.rtc[0], 0x83);
+});
 
 test('real AVR stores drive the LCD and each key is sampled via PORTF, including repeated presses', async () => {
   const image = parseHex(panelTestHex());

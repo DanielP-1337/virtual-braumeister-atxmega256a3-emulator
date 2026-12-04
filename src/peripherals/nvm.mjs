@@ -141,7 +141,7 @@ export class NVMController {
     this.onAccess?.({origin:'emulator',eventType:'nvm-access',...this.context(),kind,addressByte:NVM_BASE+offset,value,ignored,before,after:this.snapshot()});
   }
   read(offset,edge) {
-    this.check(offset,'read',null,edge); const before=this.snapshot(); let value;
+    this.check(offset,'read',null,edge); const before=this.onAccess ? this.snapshot() : null; let value;
     if(offset===15) value=this.activity.status;
     else if(offset===16) value=this.lockbits;
     else value=this.registers[offset];

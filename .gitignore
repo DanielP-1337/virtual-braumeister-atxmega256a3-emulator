@@ -229,6 +229,7 @@ __pycache__/
 !/web/app.mjs
 !/web/worker.mjs
 !/web/scope.mjs
+!/web/thermal-plot.mjs
 !/web/style.css
 !/examples/
 /examples/*

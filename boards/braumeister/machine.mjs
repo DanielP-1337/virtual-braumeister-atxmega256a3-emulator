@@ -70,8 +70,7 @@ export function resetProfileMachine(image, inputs) {
   osc.register(mmio,{dfllReference:true,dfll32m:true,context,fault});osc.releaseReset();clock.register(bus,osc);
   const port=new PortEInterrupts({gpio});
   port.register(mmio,{mapInt0Mask:true,mapIntctrl:true,context});
-  let spicCompleted=0;
-  const spic=new SPIController({gpio,exchange:inputs.spic?.createExchange(),onTransfer:e=>{if(e.action==='complete')spicCompleted++;}});
+  const spic=new SPIController({gpio,exchange:inputs.spic?.createExchange()});
   spic.register(mmio,{context,fault});
   const eAccesses=[],eTransfers=[];
   const spie=new SPIController({instance:'SPIE',gpio,exchange:inputs.spie?.createExchange(),
@@ -82,13 +81,36 @@ export function resetProfileMachine(image, inputs) {
   const twiHistory=[],twi=new TWIMaster({respond:inputs.twi?r=>inputs.twi.respond(r,twiHistory):null,
     onTransfer:inputs.twi?.onTransfer ?? (e=>twiHistory.push(e))});
   twi.register(mmio,{fault,context});
-  const pmic=new PMIC({sources:[cycle=>{if(twi.needsClock)twi.advanceTo(cycle);return twi.interruptRequest;},
+  // With known external levels, skip polls only when no source can assert at
+  // this CPU boundary. MMIO mutations and pending transfers are checked live.
+  function sourcesIdle(cycle) {
+    if (twi.needsClock || twi.lastRequest || spie.intctrl || usartInterrupts.ctrla || usartd0?.interrupts.ctrla ||
+        (port.int0Mask & ~port.drivenMask) || port.unobservedPins || port.edgeFlag || port.levelActive) return false;
+    if (!(tcc0.intctrla & 3)) return true;
+    if (tcc0.overflowFlag || (timer.waveform.ctrlb & 7) || timer.ctrla !== 6) return false;
+    const remaining = counter.cnt < counter.per ? counter.per - counter.cnt : 65536 - counter.cnt + counter.per;
+    // At TOP in normal mode the next TOP follows one entire period.
+    const edges = counter.cnt === counter.per ? counter.per + 1 : remaining;
+    return cycle < (Math.floor(timer.lastCycle / 256) + edges) * 256;
+  }
+  const pmic=new PMIC({sourcesIdle:inputs.eventDriven ? sourcesIdle : null,sources:[cycle=>{if(twi.needsClock)twi.advanceTo(cycle);return twi.interruptRequest;},
     cycle=>tcc0.request(cycle),cycle=>spie.interruptRequest(cycle),cycle=>port.request(cycle),cycle=>usartInterrupts.dataRegisterEmptyRequest(cycle),...(usartd0?.interruptSources()??[])],
-    onAcknowledge:(request,cycle)=>{tcc0.acknowledge(request,cycle);spie.acknowledgeInterrupt(request);}});
+    onAcknowledge:(request,cycle)=>{
+      if(request.peripheral==='PORTE')port.edgeFlag=false;
+      tcc0.acknowledge(request,cycle);spie.acknowledgeInterrupt(request);
+    }});
   bus.attachPMIC(pmic);
   const nvm=new NVMController({productionSignature:inputs.signature.bytes,timeBase:clock,pageBuffer:new EEPROMPageBuffer(storage)});
   nvm.register(mmio,{fault,clock:()=>cpu.cycles,context:timedContext});
   const eeprom=bus.attachEEPROM(nvm,{programming:{eraseWriteCycles:24000}});
+  function advanceEvents(cycle) {
+    if(nvm.activity.pending)nvm.advanceTo(cycle);
+    if(spic.needsClock && (!(gpio.ports.C.dir & 16) || (spic.busy && spic.pending.frame.completeCycle <= cycle)))spic.advanceTo(cycle);
+    if(port.int0Mask & ~port.drivenMask)port.observe(cycle);
+    if(adca.needsClock)adca.advanceTo(cycle);
+    if(spie.needsClock && (!(gpio.ports.E.dir & 16) || (spie.busy && spie.pending.frame.completeCycle <= cycle)))spie.advanceTo(cycle);
+    if(twi.needsClock && twi.timeline[0].cycle <= cycle)twi.advanceTo(cycle);
+  }
   function advance(cycle){
     nvm.advanceTo(cycle);
     if(spic.needsClock)spic.advanceTo(cycle);
@@ -97,6 +119,6 @@ export function resetProfileMachine(image, inputs) {
     if(spie.needsClock)spie.advanceTo(cycle);
     if(twi.needsClock)twi.advanceTo(cycle);
   }
-  return {cpu,advance,systemClock:clock,usart,usartd0,adca,spic,spie,eAccesses,eTransfers,gpio,port,pmic,twi,tcc0,timer,counter,nvm,eeprom,storage,
-    spicCompleted:()=>spicCompleted};
+  return {cpu,advance:inputs.eventDriven ? advanceEvents : advance,systemClock:clock,usart,usartd0,adca,spic,spie,eAccesses,eTransfers,gpio,port,pmic,twi,tcc0,timer,counter,nvm,eeprom,storage,
+    spicCompleted:()=>spic.completedTransfers};
 }

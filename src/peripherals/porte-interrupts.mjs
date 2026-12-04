@@ -15,6 +15,21 @@ export class PortEInterrupts {
     this.sensingMask = 0;
     this.invertedPins = 0;
     this.unobservedPins = 0;
+    this.drivenMask = 0;
+    this.drivenHigh = 0;
+    this.edgeFlag = false;
+    this.levelActive = false;
+  }
+
+  // Board-supplied digital edges latch independently of interrupt arbitration.
+  setInput(pin, high) {
+    const bit = 1 << pin, previous = Boolean(this.drivenHigh & bit), known = this.drivenMask & bit;
+    this.drivenMask |= bit;
+    this.drivenHigh = high ? this.drivenHigh | bit : this.drivenHigh & ~bit;
+    const port = this.gpio.port('E'), control = port.pinctrl[pin], sense = control & 7;
+    if (!known || previous === high || !(this.int0Mask & bit) || (port.dir & bit)) return;
+    const rising = high !== Boolean(control & 0x40);
+    if (sense === 0 || (sense === 1 && rising) || (sense === 2 && !rising)) this.edgeFlag = true;
   }
 
   snapshot() {
@@ -35,10 +50,11 @@ export class PortEInterrupts {
       sensing |= bit;
       if (sense === 3) lowLevel |= bit;
     }
-    if (cycle > this.lastCycle) this.unobservedPins |= this.sensingMask & ~highThroughout;
+    if (cycle > this.lastCycle) this.unobservedPins |= this.sensingMask & ~highThroughout & ~this.drivenMask;
     // Changing input inversion can change the sensed level even with a stable external signal.
-    this.unobservedPins |= this.sensingMask & (inverted ^ this.invertedPins) & highNow;
-    this.unobservedPins |= lowLevel & (~highNow | inverted);
+    this.unobservedPins |= this.sensingMask & (inverted ^ this.invertedPins) & highNow & ~this.drivenMask;
+    this.unobservedPins |= lowLevel & (~highNow | inverted) & ~this.drivenMask;
+    this.levelActive = Boolean(lowLevel & this.drivenMask & ~(this.drivenHigh ^ inverted));
     this.sensingMask = sensing;
     this.invertedPins = inverted;
     this.lastCycle = cycle;
@@ -48,7 +64,9 @@ export class PortEInterrupts {
     if (!this.mapIntctrl) return null;
     this.observe(cycle);
     const level = this.intctrl & 3;
-    if (!level || !this.unobservedPins) return null;
+    if (!level) return null;
+    if (this.edgeFlag || this.levelActive) return { peripheral:'PORTE', source:'INT0', level, vectorWord:0x56 };
+    if (!this.unobservedPins) return null;
     const pins = Array.from({length:8}, (_,i) => i).filter(i => this.unobservedPins & (1 << i));
     return { peripheral:'PORTE',source:'INT0',level,vectorWord:0x56,unobservedPins:this.unobservedPins,
       uncertainty:{classification:'PORTE_INT0_INPUT_HISTORY_UNKNOWN',
