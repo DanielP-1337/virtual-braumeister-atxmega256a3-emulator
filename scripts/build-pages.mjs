@@ -9,8 +9,9 @@ export const output = join(root, 'dist', 'pages');
 export const files = [
   'index.html', 'LICENSE', 'examples/timer-blink/blink.S', 'examples/timer-blink/blink.hex',
   'web/app.mjs', 'web/scope.mjs', 'web/thermal-plot.mjs', 'web/worker.mjs', 'web/style.css',
+  'web/bridge-link.mjs', 'web/wifi-panel.mjs',
   ...['board', 'machine', 'display', 'keys', 'rtc', 'serial', 'calibration-wait', 'quiet-wait', 'counted-wait',
-    'kettle', 'brew-profile', 'lcd-transfer', 'idle-panel']
+    'kettle', 'brew-profile', 'lcd-transfer', 'idle-panel', 'redpine', 'wifi-uart']
     .map(name => 'boards/braumeister/' + name + '.mjs'),
   ...['hex', 'xmega', 'memory-bus', 'eeprom-storage', 'eeprom-mapping', 'timer-board']
     .map(name => 'src/' + name + '.mjs'),

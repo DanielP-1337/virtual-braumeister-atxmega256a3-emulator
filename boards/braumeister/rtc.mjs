@@ -1,14 +1,15 @@
 // The menu uses the MCP79412 clock/SRAM at 0x6f and the separate EEPROM at
 // 0x57. Fixed synthetic power-on inputs include a locally administered EUI-64.
 export class MenuRtc {
-  constructor(elapsed = () => 0) {
+  constructor(elapsed = () => 0, eui = Uint8Array.of(2, 0, 0, 0, 0, 0, 0, 1)) {
     this.elapsed = elapsed;
     this.lastSecond = 0;
     this.rtc = new Uint8Array(0x60);
     // 15 January 2026, 12:00:00 in 24-hour mode. Oscillator and battery enabled.
     this.rtc.set([0x80, 0x00, 0x12, 0x2d, 0x15, 0x01, 0x26, 0xc0]);
     this.eeprom = new Uint8Array(256).fill(0xff);
-    this.eeprom.set([0x02, 0, 0, 0, 0, 0, 0, 1], 0xf0);
+    if (!(eui instanceof Uint8Array) || eui.length !== 8) throw new RangeError('Expected an eight-byte virtual EUI');
+    this.eeprom.set(eui, 0xf0);
     this.pointer = { 0x6f: 0, 0x57: 0 };
   }
 

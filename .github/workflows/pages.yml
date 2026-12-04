@@ -10,7 +10,9 @@ on:
       - 'examples/timer-blink/**'
       - 'tests/timer-board.test.mjs'
       - 'tests/braumeister-board.test.mjs'
+      - 'tests/browser-wifi.test.mjs'
       - 'scripts/build-pages.mjs'
+      - 'scripts/bridge-relay.mjs'
       - 'scripts/serve-pages.mjs'
       - 'verification/browser/**'
       - '.github/workflows/pages.yml'
@@ -42,7 +44,7 @@ jobs:
           cmp "$RUNNER_TEMP/shipped.bin" "$RUNNER_TEMP/rebuilt.bin"
       - name: Exercise the timer firmware and stage the public site
         run: |
-          node --test tests/timer-board.test.mjs tests/braumeister-board.test.mjs
+          node --test tests/timer-board.test.mjs tests/braumeister-board.test.mjs tests/browser-wifi.test.mjs
           node scripts/build-pages.mjs
       - name: Verify the browser and local file loading
         run: |

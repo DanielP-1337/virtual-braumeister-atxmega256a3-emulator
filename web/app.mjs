@@ -1,4 +1,5 @@
 import { ThermalPlot } from './thermal-plot.mjs';
+import { renderWifi, saveWifiEeprom, setupWifi, wifiSettings } from './wifi-panel.mjs';
 const byId = id => document.getElementById(id);
 const volume = byId('volume'), speed = byId('speed');
 const thermalPlot = new ThermalPlot(byId('thermal-plot'), byId('heat-start'), byId('heat-end'));
@@ -78,6 +79,7 @@ function render() {
   showProfile(profile);
   const state = frame?.profile === profile ? frame.state : null;
   if (brew) {
+    renderWifi(state);
     byId('water').textContent = decimal.format(state?.temperature ?? 12) + ' °C';
     byId('fill').textContent = (state?.litres ?? volume.value) + ' L · 2.000 W';
     byId('heat-status').textContent = state?.heating ? 'Heizung ein' : 'Heizung aus';
@@ -159,6 +161,7 @@ function getWorker() {
   };
   next.onmessage = ({ data }) => {
     if (worker !== next) return;
+    if (data.type === 'wifi-eeprom') { saveWifiEeprom(data.bytes); return; }
     if (data.type === 'load-error') {
       if (data.id === request) showLoadError(data.message);
       return;
@@ -189,6 +192,7 @@ function getWorker() {
     }
   };
   worker = next;
+  next.postMessage(wifiSettings());
   next.postMessage({ type: 'configure', litres: Number(volume.value), speed: Number(speed.value) });
   return next;
 }
@@ -263,5 +267,6 @@ document.addEventListener('visibilitychange', () => {
 });
 new ResizeObserver(drawScope).observe(canvas);
 new ResizeObserver(() => thermalPlot.draw()).observe(byId('thermal-plot'));
+setupWifi(() => { worker?.postMessage(wifiSettings()); render(); });
 if (new URL(location.href).searchParams.get('board') === 'braumeister') modelSelect.value = 'braumeister';
 selectModel();

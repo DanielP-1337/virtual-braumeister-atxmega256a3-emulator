@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f6f2">
   <meta name="description" content="ATxmega256A3 im Browser ausführen. Freie Timer-Demo mit LED an PC0 und lokaler Intel-HEX-Import.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; connect-src 'self' http://127.0.0.1:*; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <title>XMEGA Labor · ATxmega256A3</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./web/style.css">
@@ -90,6 +90,15 @@
           <div class="demo-info" id="brew-info" hidden><h3>Sud starten</h3>
             <p>Wähle das Malzrohr, öffne deine HEX-Datei und drücke <strong>Starten</strong>. Mit den Tasten <kbd>1</kbd> bis <kbd>4</kbd> bedienst du die Firmware.</p>
             <p>Der Kessel startet mit Leitungswasser bei 12 °C. Unter <strong>Braustart</strong> findest du den Beispielsud.</p>
+            <div class="wifi-settings">
+              <label for="wifi-mode">WLAN-Modul</label>
+              <select id="wifi-mode"><option value="off">Ohne Modul</option><option value="local">Virtuelles WLAN</option><option value="bridge">Mit HA-Bridge verbinden</option></select>
+              <div id="relay-config" hidden><label for="relay-port">Relay-Port am Notebook</label>
+                <input id="relay-port" type="number" value="4173" min="1" max="65535" required>
+                <p>Starte das lokale Relay mit der Geräteadresse deiner Bridge. <a href="https://github.com/DanielP-1337/virtual-braumeister-atxmega256a3-emulator/blob/main/docs/HA-BRIDGE.de.md" target="_blank" rel="noopener">Anleitung für HA und HBAC</a></p>
+              </div>
+              <p id="wifi-status" role="status" hidden></p><p id="wifi-device" hidden></p>
+            </div>
           </div>
         </div>
       </section>

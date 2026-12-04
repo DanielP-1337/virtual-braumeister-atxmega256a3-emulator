@@ -230,6 +230,8 @@ __pycache__/
 !/web/worker.mjs
 !/web/scope.mjs
 !/web/thermal-plot.mjs
+!/web/bridge-link.mjs
+!/web/wifi-panel.mjs
 !/web/style.css
 !/examples/
 /examples/*
@@ -239,10 +241,14 @@ __pycache__/
 !/examples/timer-blink/blink.hex
 !/scripts/build-pages.mjs
 !/scripts/serve-pages.mjs
+!/scripts/bridge-relay.mjs
+!/docs/HA-BRIDGE.de.md
 !/verification/browser/
 /verification/browser/*
 !/verification/browser/pages.mjs
 !/verification/browser/brewcontrol.mjs
+!/verification/browser/bridge.mjs
+!/verification/browser/bridge-fixture.py
 !/verification/browser/panel-fixture.mjs
 !/verification/browser/package.json
 !/verification/browser/package-lock.json

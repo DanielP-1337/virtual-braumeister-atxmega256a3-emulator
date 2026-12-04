@@ -11,6 +11,8 @@ import { advanceLcdTransfer } from './lcd-transfer.mjs';
 import { PanelIdle } from './idle-panel.mjs';
 import { Kettle } from './kettle.mjs';
 import { createBrewEeprom, sensorCode } from './brew-profile.mjs';
+import { RedpineModule, configureWifiEeprom } from './redpine.mjs';
+import { attachWifiReceiver } from './wifi-uart.mjs';
 
 const compact = { trace: false, recordFetch: false };
 const release127 = '4173b7227396c0ead7439a0ab3d4d40d1ac37e9bd879afd3d3f4fd4cb3a34f06';
@@ -25,11 +27,18 @@ export async function hasVerifiedWaitLoops(image) {
 }
 
 export class BraumeisterBoard {
-  constructor(image, { verifiedWaitLoops = false, litres = 20, operatorPlayback = false } = {}) {
+  constructor(image, { verifiedWaitLoops = false, litres = 20, operatorPlayback = false, wifi = null } = {}) {
     this.display = new BrewDisplay();
     this.keys = new PanelKeys();
     this.kettle = new Kettle(litres);
-    this.rtc = new MenuRtc(() => this.secondsAt(this.cpu.cycles));
+    this.rtc = new MenuRtc(() => this.secondsAt(this.cpu.cycles), wifi?.eui);
+    this.wifi = wifi ? new RedpineModule({ onRequest: wifi.onRequest }) : null;
+    const eeprom = createBrewEeprom();
+    if (wifi) {
+      if (wifi.eeprom) eeprom.bytes = wifi.eeprom.slice();
+      else configureWifiEeprom(eeprom.bytes);
+      eeprom.bytes[0x11] = wifi.onRequest ? 0xaa : 0xff;
+    }
     this.halfSeconds = 1;
     this.clockPinHigh = true;
     this.verifiedWaitLoops = verifiedWaitLoops;
@@ -38,7 +47,7 @@ export class BraumeisterBoard {
       eventDriven: verifiedWaitLoops,
       directLoadTiming: 'avrxm',
       signature: { bytes: new Map([[0x20, 0x5a], [0x21, 0x03]]) },
-      eepromInput: createBrewEeprom(),
+      eepromInput: eeprom,
       pe2: { stableHighMask: port => port === 'E' && this.clockPinHigh ? 4 : 0 },
       portf: { inputSampleAt: port => this.portInput(port) },
       spic: { createExchange: () => frame => {
@@ -53,6 +62,15 @@ export class BraumeisterBoard {
       usartd0: {},
     });
     this.cpu = this.machine.cpu;
+    if (wifi && verifiedWaitLoops) {
+      // On first opening WiFi Setup, 1.1.27 clears two links through an empty
+      // list tail. These two zero stores land in unassigned A3 I/O space.
+      for (const [address, pc] of [[0x27, 0x12e1e], [0x28, 0x12e1f]]) {
+        this.cpu.bus.mmio.map(address, { write: value => {
+          if (value !== 0 || this.cpu.pc !== pc || this.cpu.pair(30) !== 0) this.cpu.bus.failData(address, 'write', value);
+        } });
+      }
+    }
     this.machine.port.setInput(2, true);
     this.machine.gpio.outputChanged = { D: (offset, cycle) => {
       if (offset > 7 && offset !== 0x10) return;
@@ -61,7 +79,8 @@ export class BraumeisterBoard {
     }, E: (_offset, cycle) => this.machine.port.observe(cycle ?? this.cpu.cycles) };
     this.nextEdge = 0;
     this.scheduleClock();
-    this.serial = experimentalSerial(this.machine);
+    this.receiveWifi = this.wifi ? attachWifiReceiver(this.machine, this.wifi) : null;
+    this.serial = experimentalSerial(this.machine, 3061, this.wifi?.transmit.bind(this.wifi));
     this.idle = { strict: false, endCycle: Infinity, d0Level: () => this.machine.usartd0.interrupts.ctrla, f0ReadyAt: this.serial.f0ReadyAt };
   }
 
@@ -112,6 +131,7 @@ export class BraumeisterBoard {
   step() {
     this.cpu.step(compact);
     this.updateClock();
+    this.receiveWifi?.(this.cpu.cycles);
     this.machine.advance(this.cpu.cycles);
   }
 
@@ -120,6 +140,9 @@ export class BraumeisterBoard {
       case 0x7fb4: // Foreground dispatcher has finished drawing.
         if (this.display.dirty) this.completeFrame = this.display.takeFrame();
         return this.panelIdle?.advance(this, limit);
+      case 0x12e86: // WiFi Setup polls the keys inside its own modal menu loop.
+        if (this.wifi && this.display.dirty) this.completeFrame = this.display.takeFrame();
+        return false;
       case 0x13570: case 0x1358a:
         return advanceCalibration(this.machine, this.serial, limit);
       case 0x13499: case 0x134b3:
@@ -139,8 +162,10 @@ export class BraumeisterBoard {
 
   runBatch(limit, iterations = 256) {
     for (let i = 0; i < iterations && this.cpu.cycles < limit; i++) {
-      if (this.verifiedWaitLoops && this.runVerifiedLoop(Math.min(limit, this.nextEdge))) this.updateClock();
-      else this.step();
+      if (this.verifiedWaitLoops && this.runVerifiedLoop(Math.min(limit, this.nextEdge, this.wifi?.next() ?? Infinity))) {
+        this.updateClock();
+        this.receiveWifi?.(this.cpu.cycles);
+      } else this.step();
     }
   }
 
@@ -149,6 +174,6 @@ export class BraumeisterBoard {
     const { elapsedTicks, cpuClockHz } = this.machine.systemClock.snapshot(cycles);
     return { cycles, steps, pcWord: pc, clockHz: cpuClockHz, elapsedSeconds: elapsedTicks / TIME_TICKS_PER_SECOND,
       temperature: this.waterAt(cycles), heating: this.kettle.heating, litres: this.kettle.litres,
-      frames: this.machine.spicCompleted(), pixelWrites: this.display.writes };
+      frames: this.machine.spicCompleted(), pixelWrites: this.display.writes, wifi: this.wifi?.snapshot() };
   }
 }

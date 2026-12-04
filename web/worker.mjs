@@ -3,12 +3,15 @@ import { RESET_CLOCK_HZ, TimerBoard } from '../src/timer-board.mjs';
 import { PinTrace } from './scope.mjs';
 import { BraumeisterBoard, hasVerifiedWaitLoops } from '../boards/braumeister/board.mjs';
 import { TIME_TICKS_PER_SECOND } from '../src/peripherals/system-clock.mjs';
+import { BridgeLink } from './bridge-link.mjs';
 
 let entry, localEntry, board, trace, fault;
 let profile = 'timer', latestRequest = 0;
 let running = false, timer;
 let startTime, startCycles, lastReport;
 let litres = 20, speed = 4;
+let wifiMode = 'off', relayPort = 4173, eui, savedEeprom, link;
+let activeWifiMode = 'off', activePort = 0;
 let startTicks = 0, rateTime, rateTicks, actualSpeed = null;
 const wake = new MessageChannel();
 let generation = 0, wakePending = false;
@@ -19,17 +22,36 @@ wake.port1.onmessage = ({ data }) => {
 };
 
 function reset(nextEntry, nextProfile) {
+  saveEeprom();
+  const nextLink = nextProfile === 'braumeister' && wifiMode === 'bridge' ? new BridgeLink(relayPort) : null;
+  const wifi = wifiMode === 'off' ? null : { eui, eeprom: savedEeprom };
+  if (nextLink) wifi.onRequest = async ({ id, body }) => {
+    const reply = await nextLink.exchange(body);
+    if (link === nextLink) nextBoard.wifi.respond(id, reply, nextBoard.cpu.cycles);
+  };
   const nextTrace = nextProfile === 'timer' ? new PinTrace() : null;
   const nextBoard = nextTrace
     ? new TimerBoard(nextEntry.image, { onPinChange: (cycle, drive) => nextTrace.record(cycle, drive) })
-    : new BraumeisterBoard(nextEntry.image, { verifiedWaitLoops: nextEntry.verifiedWaitLoops, litres, operatorPlayback: true });
+    : new BraumeisterBoard(nextEntry.image, { verifiedWaitLoops: nextEntry.verifiedWaitLoops, litres, operatorPlayback: true, wifi });
   stop();
+  link?.close();
+  link = nextLink;
+  activeWifiMode = nextTrace ? 'off' : wifiMode;
+  activePort = relayPort;
   entry = nextEntry;
   profile = nextProfile;
   trace = nextTrace;
   board = nextBoard;
   fault = null;
   actualSpeed = null;
+}
+
+function saveEeprom() {
+  if (!board?.wifi) return;
+  const bytes = board.machine.storage.bytes;
+  if (savedEeprom && bytes.every((value, i) => value === savedEeprom[i])) return;
+  savedEeprom = bytes.slice();
+  self.postMessage({ type: 'wifi-eeprom', bytes: savedEeprom });
 }
 
 function stop() {
@@ -41,6 +63,10 @@ function stop() {
 
 function snapshot(type = 'state', details = {}) {
   const state = board.snapshot();
+  if (state.wifi) {
+    saveEeprom();
+    Object.assign(state.wifi, { mode: activeWifiMode, port: activePort, error: link?.error, device: link?.device });
+  }
   let pixels;
   if (board.verifiedWaitLoops && running) {
     pixels = board.completeFrame;
@@ -77,7 +103,7 @@ function tick() {
     : startCycles + Math.floor((now - startTime) * RESET_CLOCK_HZ / 1000);
   const target = brewing ? due : Math.min(due, board.cpu.cycles + RESET_CLOCK_HZ / 20);
   try {
-    while (board.cpu.cycles < target && performance.now() - now < 12) {
+    while (!link?.pending && board.cpu.cycles < target && performance.now() - now < 12) {
       if (brewing) board.runBatch(target);
       else for (let i = 0; i < 256 && board.cpu.cycles < target; i++) board.step();
     }
@@ -95,12 +121,24 @@ function tick() {
     }
   }
   if (!running || done - lastReport >= 75 || (board.completeFrame && done - lastReport >= 25)) snapshot();
-  if (running && brewing && board.cpu.cycles < due) {
+  if (running && brewing && !link?.pending && board.cpu.cycles < due) {
     if (!wakePending) { wakePending = true; wake.port2.postMessage(generation); }
   } else if (running) timer = setTimeout(tick, brewing ? 4 : board.cpu.cycles < due ? 0 : 8);
 }
 
 self.onmessage = async ({ data }) => {
+  if (data.type === 'wifi') {
+    if (!['off', 'local', 'bridge'].includes(data.mode) || !Number.isInteger(data.port) ||
+        data.port < 1 || data.port > 65535 || (data.mode !== 'off' &&
+        (!(data.eui instanceof Uint8Array) || data.eui.length !== 8))) return;
+    wifiMode = data.mode; relayPort = data.port; eui = data.eui;
+    if (!savedEeprom && data.eeprom instanceof Uint8Array && data.eeprom.length === 4096) savedEeprom = data.eeprom;
+    if (profile === 'braumeister' && board && !board.cpu.cycles && !running) {
+      reset(entry, profile);
+      snapshot('ready', { id: latestRequest, source: entry.source });
+    }
+    return;
+  }
   if (data.type === 'configure') {
     if (![1, 2, 4, 8, 16].includes(data.speed) || ![10, 20].includes(data.litres)) return;
     const changedSpeed = data.speed !== speed;

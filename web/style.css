@@ -79,6 +79,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b95418; outline-offs
 .file-button { width: 100%; color: var(--teal); background: #eff5ee; border-color: #b7cfc0 }
 .firmware-content p { font-size: .9rem; line-height: 1.45; color: var(--muted); margin-top: 7px }
 .demo-info { border-top: 1px solid var(--line); margin-top: 17px; padding-top: 13px }
+.wifi-settings { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px }
+.wifi-settings label { display:block; font-size:.9rem; font-weight:600; margin-bottom:5px }
+.wifi-settings select,.wifi-settings input { box-sizing:border-box; max-width:100%; min-height:36px; border:1px solid #b7cfc0; border-radius:5px; background:white; color:var(--ink); padding:4px 8px; font:inherit }
+.wifi-settings select { width:100% }.wifi-settings input { width:6em }
+#relay-config { margin-top:10px }#wifi-device { overflow-wrap:anywhere; font-family:var(--mono) }
 h3 { font-size: .94rem }.demo-info p { margin-top: 3px }
 .links { gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: .87rem }
 .text-button { font: inherit; padding: 0; border: 0; border-radius: 0; text-decoration: underline; background: none; min-height: 0 }
