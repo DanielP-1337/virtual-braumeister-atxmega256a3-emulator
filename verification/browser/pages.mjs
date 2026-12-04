@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { servePages } from '../../scripts/serve-pages.mjs';
+import { panelTestHex } from './panel-fixture.mjs';
 
 // Use the system browser. The default tests the staged site under a project
 // subpath. An optional URL runs the same checks against a live deployment.
@@ -89,10 +90,40 @@ try {
   await filename('blink.hex');
   await status('Läuft');
   await page.locator('#lamp[data-drive=high]').waitFor();
+  await page.selectOption('#board-model', 'braumeister');
+  await filename('fault.hex'); // Last local image is available when switching boards.
+  await status('Pausiert');
+  await page.locator('#file').setInputFiles({ name: 'free-panel-test.hex', mimeType: 'text/plain', buffer: Buffer.from(panelTestHex()) });
+  await filename('free-panel-test.hex');
+  await button('Starten').click();
+  const pixel = rgba => page.waitForFunction(expected => {
+    const data = document.querySelector('#lcd').getContext('2d').getImageData(0, 0, 1, 1).data;
+    return expected.every((value, i) => value === data[i]);
+  }, rgba);
+  await pixel([0, 0x22, 0x33, 255]);
+  await checkLayout(320, 'panel');
+  for (let i = 0; i < 4; i++) {
+    if (i % 2) await page.keyboard.press(String(i + 1));
+    else await page.locator('#softkeys button').nth(i).click();
+    await pixel([1 << (i + 4), 0x88, 0x44, 255]);
+  }
+  await button('Reset').click();
+  await status('Pausiert');
+  await pixel([0, 0, 0, 0]);
+  await page.selectOption('#board-model', 'timer');
+  await filename('blink.hex');
+  await status('Läuft');
   assert.deepEqual(requests, [], 'file selection, execution and demo restore must work without network traffic');
+  await context.setOffline(false);
+  const direct = new URL(url);
+  direct.searchParams.set('board', 'braumeister');
+  await page.goto(direct.href);
+  await status('Keine Firmware');
+  assert.equal(await page.locator('#board-model').inputValue(), 'braumeister');
+  assert.equal(await page.locator('#filename').textContent(), '–');
   assert.deepEqual(problems, []);
   console.log('Verified in ' + channel + ' ' + browser.version() + ' at ' + url +
-    ' — LED edges, pause/step/reset, responsive layout, offline HEX import, fault diagnostics and demo restore.');
+    ' — LED, board selection, SPI LCD, four PORTF keys, pause/step/reset, responsive layout and offline HEX import.');
 } finally {
   await browser?.close();
   if (local) await new Promise(resolve => local.server.close(resolve));

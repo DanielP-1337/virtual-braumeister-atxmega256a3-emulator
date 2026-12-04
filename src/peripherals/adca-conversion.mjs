@@ -1,13 +1,17 @@
 // Non-U XMEGA A, manual 8077I sections 25.8–25.10, 25.16 and 25.17.
 // One settled, unsigned, right-adjusted 12-bit measurement on an external CH0 input.
 export class ADCASingleConversion {
-  constructor({ clockPhase = null, results = [] } = {}) {
+  constructor({ clockPhase = null, results = [], defaultResult = null } = {}) {
     if (clockPhase !== null && (!Number.isInteger(clockPhase) || clockPhase < 0 || clockPhase > 511)) {
       throw new RangeError('Expected an ADC prescaler phase from 0 through 511');
     }
     if (!Array.isArray(results) || Array.from(results).some(value => !Number.isInteger(value) || value < 0 || value > 0xfff)) {
       throw new RangeError('Expected unsigned 12-bit ADC result codes');
     }
+    if (defaultResult !== null && (!Number.isInteger(defaultResult) || defaultResult < 0 || defaultResult > 0xfff)) {
+      throw new RangeError('Expected an unsigned 12-bit default ADC result');
+    }
+    this.defaultResult = defaultResult;
     this.clockPhase = clockPhase;
     this.results = [...results];
     this.reset();
@@ -63,7 +67,7 @@ export class ADCASingleConversion {
 
   advanceTo(adc, cycle) {
     if (!this.pending || cycle < this.pending.lastComplete) return;
-    this.result = this.results[this.pending.index] ?? null;
+    this.result = this.results[this.pending.index] ?? this.defaultResult;
     adc.ch0Intflags |= 1;
     this.pending = null;
   }

@@ -6,12 +6,32 @@ const status = byId('status');
 const notice = byId('notice');
 const fileInput = byId('file');
 const canvas = byId('scope');
+const modelSelect = byId('board-model');
+const lcd = byId('lcd');
+const lcdContext = lcd.getContext('2d');
+const softkeys = [...byId('softkeys').querySelectorAll('button')];
 const formatInt = new Intl.NumberFormat('de-DE');
 const seconds = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const hex = (value, digits) => '0x' + value.toString(16).toUpperCase().padStart(digits, '0');
 const maxFileSize = 4 * 1024 * 1024;
 let worker = null, request = 0, demoText;
 let current = null, frame = null, loading = false, loadError = '', workerError = '';
+let shownProfile = 'timer';
+
+function showProfile(profile) {
+  if (shownProfile === profile) return;
+  shownProfile = profile;
+  const brew = profile === 'braumeister';
+  byId('timer-stage').hidden = byId('timer-scope').hidden = byId('timer-info').hidden = brew;
+  byId('brew-stage').hidden = byId('brew-info').hidden = byId('panel-notes').hidden = !brew;
+  byId('board-title').textContent = brew ? 'Braumeister 20 L' : 'Referenzplatine';
+  byId('description').textContent = brew ? 'Steuerungsfirmware mit Display und vier Bedientasten ausführen.' : 'Firmware ausführen und den Ausgang PC0 im Browser beobachten.';
+  byId('board-port').textContent = brew ? 'LCD · 320 × 240' : 'GPIO · PORTC.0';
+  byId('machine-title').textContent = brew ? 'Prozessor & Display' : 'Prozessor & Timer';
+  byId('counter-label').textContent = brew ? 'AVR-Instruktionen' : 'TCC0.CNT / PER';
+  byId('divider-label').textContent = brew ? 'SPI-Bytes (SPIC)' : 'Vorteiler';
+  byId('irq-label').textContent = brew ? 'Geschriebene Pixel' : 'Overflow-Interrupts';
+}
 
 function drawScope() {
   const width = Math.round(canvas.clientWidth), height = Math.round(canvas.clientHeight);
@@ -31,7 +51,7 @@ function drawScope() {
   for (let i = 0; i <= 8; i++) { const x = width * i / 8; ctx.moveTo(x, 0); ctx.lineTo(x, height); }
   for (const level of [0, null, 1]) { ctx.moveTo(0, y(level)); ctx.lineTo(width, y(level)); }
   ctx.stroke();
-  if (!frame) return;
+  if (!frame?.trace) return;
   const end = frame.state.cycles, windowSize = 2 * frame.clockHz;
   const x = cycle => width * Math.max(0, Math.min(1, (cycle - end + windowSize) / windowSize));
   ctx.lineWidth = 2.5;
@@ -48,9 +68,12 @@ function drawScope() {
 }
 
 function render() {
-  const state = frame?.state;
+  const profile = modelSelect.value;
+  const brew = profile === 'braumeister';
+  showProfile(profile);
+  const state = frame?.profile === profile ? frame.state : null;
   const phase = workerError || frame?.fault ? 'fault' : frame?.running ? 'running' : frame ? 'paused' : 'empty';
-  const busy = loading || !frame || !!workerError;
+  const busy = loading || !state || !!workerError;
   status.dataset.state = phase;
   const labels = { fault: 'Angehalten', running: 'Läuft', paused: 'Pausiert', empty: 'Keine Firmware' };
   const newLabel = loading ? 'Lädt …' : labels[phase];
@@ -60,7 +83,10 @@ function render() {
   runButton.lastElementChild.textContent = phase === 'running' ? 'Pause' : 'Starten';
   stepButton.disabled = busy || phase !== 'paused';
   resetButton.disabled = busy;
-  byId('demo').hidden = current?.demo === true && !workerError;
+  byId('demo').hidden = brew || (current?.demo === true && !workerError);
+  for (const key of softkeys) key.disabled = busy || !brew || phase !== 'running';
+  byId('lcd-empty').hidden = !brew || Boolean(state?.pixelWrites);
+  byId('lcd-empty').textContent = state ? (state.cycles ? 'Display wird initialisiert …' : 'Mit Starten einschalten') : 'Lokale Steuerungs-HEX öffnen';
   const details = [];
   if (loadError) details.push(loadError);
   if (workerError) details.push(workerError);
@@ -74,13 +100,27 @@ function render() {
   const message = details.join(' ');
   if (notice.textContent !== message) notice.textContent = message;
   notice.hidden = !message;
-  if (!state) return;
+  if (!state) {
+    byId('filename').textContent = '–';
+    byId('file-info').textContent = loading ? 'Firmware wird geladen …' : 'Eigene HEX-Datei auswählen';
+    byId('pin-label').textContent = brew ? 'Softkeys · PF4–PF7' : 'PC0 hochohmig';
+    for (const id of ['elapsed','pc','counter','divider','interrupts','frequency']) byId(id).textContent = '–';
+    return;
+  }
   byId('filename').textContent = current.name;
   byId('file-info').textContent = (current.demo ? 'Freie Demo · MIT' : 'Lokale Datei') + ' · ' + formatInt.format(frame.bytes) + ' Byte';
+  byId('frequency').textContent = formatInt.format(frame.clockHz / 1e6) + ' MHz';
+  byId('elapsed').textContent = seconds.format(state.elapsedSeconds ?? state.cycles / frame.clockHz) + ' s';
+  byId('pc').textContent = hex(state.pcWord, 5);
+  if (brew) {
+    byId('pin-label').textContent = 'Softkeys · PF4–PF7';
+    byId('counter').textContent = formatInt.format(state.steps);
+    byId('divider').textContent = formatInt.format(state.frames);
+    byId('interrupts').textContent = formatInt.format(state.pixelWrites);
+    return;
+  }
   byId('lamp').dataset.drive = state.pin === 1 ? 'high' : state.pin === 0 ? 'low' : 'z';
   byId('pin-label').textContent = state.pin === 1 ? 'High · LED ein' : state.pin === 0 ? 'Low · LED aus' : 'PC0 hochohmig';
-  byId('elapsed').textContent = seconds.format(state.cycles / frame.clockHz) + ' s';
-  byId('pc').textContent = hex(state.pcWord, 5);
   byId('counter').textContent = formatInt.format(state.counter) + ' / ' + formatInt.format(state.period);
   byId('divider').textContent = state.divider ? '÷ ' + state.divider : 'Aus';
   byId('interrupts').textContent = formatInt.format(state.overflows);
@@ -110,12 +150,20 @@ function getWorker() {
       if (data.id === request) showLoadError(data.message);
       return;
     }
+    if (data.type === 'empty') {
+      frame = current = null;
+      lcdContext.clearRect(0, 0, lcd.width, lcd.height);
+      if (data.id === request) loading = false;
+      render();
+      return;
+    }
     if (data.type === 'ready') {
       current = data.source;
       if (data.id === request) loading = false;
       workerError = '';
     }
     frame = data;
+    if (data.pixels) lcdContext.putImageData(new ImageData(data.pixels, lcd.width, lcd.height), 0, 0);
     render();
     if (data.type === 'ready' && data.id === request && current.demo && !document.hidden) {
       next.postMessage({ type: 'run' });
@@ -129,13 +177,14 @@ function getWorker() {
 // after the browser goes offline. Invalid imports preserve the active board.
 async function loadFirmware(source, readText) {
   const id = ++request;
+  const profile = modelSelect.value;
   loading = true;
   loadError = '';
   render();
   try {
     const text = await readText();
     if (id !== request) return;
-    getWorker().postMessage({ type: 'load', id, source, text });
+    getWorker().postMessage({ type: 'load', id, source, text, profile });
   } catch (error) {
     if (id === request) showLoadError(error.message);
   }
@@ -161,11 +210,33 @@ fileInput.onchange = () => {
   });
 };
 byId('demo').onclick = loadDemo;
+function selectModel() {
+  if (modelSelect.value === 'timer') { loadDemo(); return; }
+  loading = true;
+  loadError = '';
+  render();
+  getWorker().postMessage({ type: 'select-braumeister', id: ++request });
+}
+modelSelect.onchange = () => {
+  const url = new URL(location.href);
+  if (modelSelect.value === 'timer') url.searchParams.delete('board');
+  else url.searchParams.set('board', 'braumeister');
+  history.replaceState(null, '', url);
+  selectModel();
+};
+for (const key of softkeys) key.onclick = () => worker?.postMessage({ type: 'key', pin: Number(key.dataset.pin) });
+document.addEventListener('keydown', event => {
+  if (modelSelect.value !== 'braumeister' || !/^[1-4]$/.test(event.key) || event.repeat ||
+      event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input, select, textarea, [contenteditable=true]')) return;
+  const key = softkeys[Number(event.key) - 1];
+  if (!key.disabled) { event.preventDefault(); key.click(); }
+});
 runButton.onclick = () => worker?.postMessage({ type: frame?.running ? 'pause' : 'run' });
 stepButton.onclick = () => worker?.postMessage({ type: 'step' });
 resetButton.onclick = () => worker?.postMessage({ type: 'reset' });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) worker?.postMessage({ type: 'pause' });
+  if (document.hidden && modelSelect.value === 'timer') worker?.postMessage({ type: 'pause' });
 });
 new ResizeObserver(drawScope).observe(canvas);
-loadDemo();
+if (new URL(location.href).searchParams.get('board') === 'braumeister') modelSelect.value = 'braumeister';
+selectModel();

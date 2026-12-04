@@ -26,7 +26,7 @@
     <div class="intro">
       <div>
         <h1>ATxmega256A3</h1>
-        <p>Firmware ausführen und den Ausgang PC0 im Browser beobachten.</p>
+        <p id="description">Firmware ausführen und den Ausgang PC0 im Browser beobachten.</p>
       </div>
       <div class="controls" role="group" aria-label="Emulator steuern">
         <button id="run" class="primary" type="button" disabled><i class="play-icon" aria-hidden="true"></i><span>Starten</span></button>
@@ -35,12 +35,15 @@
       </div>
     </div>
 
+    <div class="model-picker"><label for="board-model">Platinenmodell</label>
+      <select id="board-model"><option value="timer">Referenzplatine · Timer-LED</option><option value="braumeister">Braumeister 20 L · Steuerung</option></select>
+    </div>
     <noscript>Bitte aktiviere JavaScript, um den Emulator auszuführen.</noscript>
     <p id="notice" class="notice" role="alert" hidden></p>
     <div class="layout">
       <section class="card bench" aria-labelledby="board-title">
         <div class="card-head"><h2 id="board-title">Referenzplatine</h2><span id="status" class="status" role="status">Lädt …</span></div>
-        <div class="board-stage">
+        <div class="board-stage" id="timer-stage">
           <div class="pcb" aria-hidden="true">
             <i class="mount nw"></i><i class="mount ne"></i><i class="mount sw"></i><i class="mount se"></i>
             <div class="schematic">
@@ -53,7 +56,19 @@
             </div>
           </div>
         </div>
-        <div class="board-foot"><span>GPIO <b>PORTC.0</b></span><span id="pin-label">PC0 hochohmig</span></div>
+        <div id="brew-stage" class="brew-stage" hidden>
+          <div class="controller">
+            <div class="bezel"><canvas id="lcd" width="320" height="240" role="img" aria-label="Live-Display der geladenen Steuerungsfirmware, 320 mal 240 Pixel"></canvas>
+              <span id="lcd-empty">Lokale Steuerungs-HEX öffnen</span></div>
+            <div id="softkeys" class="softkeys" role="group" aria-label="Tasten unter dem Display">
+              <button type="button" data-pin="4" disabled aria-label="Taste 1, PF4">1</button>
+              <button type="button" data-pin="5" disabled aria-label="Taste 2, PF5">2</button>
+              <button type="button" data-pin="6" disabled aria-label="Taste 3, PF6">3</button>
+              <button type="button" data-pin="7" disabled aria-label="Taste 4, PF7">4</button>
+            </div>
+          </div>
+        </div>
+        <div class="board-foot"><span id="board-port">GPIO <b>PORTC.0</b></span><span id="pin-label">PC0 hochohmig</span></div>
       </section>
 
       <section class="card firmware" aria-labelledby="firmware-title">
@@ -63,13 +78,16 @@
           <button type="button" id="open" class="file-button">HEX-Datei öffnen</button>
           <input id="file" type="file" accept=".hex,.ihex,.ihx" hidden>
           <p>Deine Datei bleibt im Arbeitsspeicher dieses Tabs.</p>
-          <div class="demo-info"><h3>Timer-Demo</h3><p>TCC0 schaltet die LED alle 500&nbsp;ms um.</p>
+          <div class="demo-info" id="timer-info"><h3>Timer-Demo</h3><p>TCC0 schaltet die LED alle 500&nbsp;ms um.</p>
             <div class="links"><a href="./examples/timer-blink/blink.S" download>Quellcode</a><a href="./examples/timer-blink/blink.hex" download>Demo-HEX</a><button type="button" id="demo" class="text-button">Demo laden</button></div>
+          </div>
+          <div class="demo-info" id="brew-info" hidden><h3>Steuerung starten</h3>
+            <p>Öffne deine HEX-Datei und wähle <strong>Starten</strong>. Die Firmware zeichnet das Display beim Kaltstart selbst. Das kann einige Minuten dauern.</p>
           </div>
         </div>
       </section>
 
-      <section class="card scope" aria-labelledby="signal-title">
+      <section id="timer-scope" class="card scope" aria-labelledby="signal-title">
         <div class="card-head"><h2 id="signal-title">Signalverlauf</h2><span class="format">PC0 · letzte 2 s</span></div>
         <div class="scope-body">
           <div class="scope-labels" aria-hidden="true"><span>High</span><span>Z</span><span>Low</span></div>
@@ -80,14 +98,19 @@
         </div>
       </section>
 
+      <section class="card panel-notes" id="panel-notes" aria-labelledby="keys-title" hidden>
+        <div class="card-head"><h2 id="keys-title">Bedienfeld</h2></div>
+        <p>Die Beschriftung am unteren Displayrand zeigt die aktuelle Funktion der vier Tasten. Klicke darunter auf die passende Taste oder drücke <kbd>1</kbd> bis <kbd>4</kbd> auf der Tastatur.</p>
+        <p><strong>Reset</strong> startet die geladene Firmware mit simuliertem, gelöschtem EEPROM neu.</p>
+      </section>
       <section class="card diagnostics" aria-labelledby="machine-title">
-        <div class="card-head"><h2 id="machine-title">Prozessor &amp; Timer</h2><span class="format">2 MHz</span></div>
+        <div class="card-head"><h2 id="machine-title">Prozessor &amp; Timer</h2><span class="format" id="frequency">2 MHz</span></div>
         <dl class="registers">
           <div><dt>Simulierte Zeit</dt><dd id="elapsed">0,000 s</dd></div>
           <div><dt>PC <small>(Wort)</small></dt><dd id="pc">0x00000</dd></div>
-          <div><dt>TCC0.CNT / PER</dt><dd id="counter">0 / 65.535</dd></div>
-          <div><dt>Vorteiler</dt><dd id="divider">Aus</dd></div>
-          <div><dt>Overflow-Interrupts</dt><dd id="interrupts">0</dd></div>
+          <div><dt id="counter-label">TCC0.CNT / PER</dt><dd id="counter">0 / 65.535</dd></div>
+          <div><dt id="divider-label">Vorteiler</dt><dd id="divider">Aus</dd></div>
+          <div><dt id="irq-label">Overflow-Interrupts</dt><dd id="interrupts">0</dd></div>
         </dl>
       </section>
     </div>

@@ -1,6 +1,6 @@
 # Virtual Braumeister ATxmega256A3 Emulator
 
-A JavaScript emulator for the ATxmega256A3. The same instruction interpreter runs a standalone timer board in the browser and the legacy Speidel Braumeister 20 L controller experiments in Node.js. It executes AVR instructions from the reset vector, with a word-addressed program counter and byte-addressed flash and data memory.
+A JavaScript emulator for the ATxmega256A3. The same instruction interpreter runs a standalone timer board and an optional legacy Braumeister 20 L controller in the browser, as well as the headless Node.js experiments. It executes AVR instructions from the reset vector, with a word-addressed program counter and byte-addressed flash and data memory.
 
 ## Browser demo
 
@@ -8,7 +8,24 @@ The demo starts with a freely licensed AVR program. At the 2 MHz reset clock, TC
 
 Select **HEX-Datei öffnen** to load your own ATxmega256A3 flash image (Intel HEX, up to 4 MiB of text). The image starts paused at the reset vector. Select **Starten** to run, **Einzelschritt** to advance one instruction or take a pending interrupt, and **Reset** to restart the loaded image. An unsupported instruction or register access stops execution with its word PC and diagnostic. File selection and execution work offline once the demo has loaded. Closing or reloading the tab discards the local image.
 
-The browser board provides GPIO, TCC0 and the interrupt controller. The headless brewing profile supplies additional board peripherals and inputs for BrewControl. Its display, Redpine link and external services such as Home Assistant and MySpeidel are separate integration work for the browser.
+The timer board provides GPIO, TCC0 and the interrupt controller. The optional brewing board adds the 320 × 240 display, four softkeys and the controller's peripheral wiring. The ATxmega interpreter and the timer board have no dependency on the brewing board. [Open the Braumeister control panel](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=braumeister)
+
+### Operating the Braumeister panel
+
+1. Select **Braumeister 20 L · Steuerung**, open your local controller HEX, then select **Starten**. The first boot takes a few minutes on a desktop browser. The CPU starts at reset and the display receives the firmware's actual SPI writes.
+2. At **Hauptmenü**, click the numbered key immediately below a menu item or press **1–4**. The firmware samples PF4–PF7 and handles debouncing and navigation. The main-menu choices in BrewControl 1.1.27 are **Einstellungen**, **Manuell**, **Braustart**, and **Rezept**. Subsequent screens assign their own meanings to the keys.
+3. Use **Pause** to keep the current screen or **Reset** to restart the loaded firmware with an erased virtual internal EEPROM. The board keeps its RAM, EEPROM, framebuffer and key queue in this tab.
+
+The board uses a synthetic RTC calendar fixed at 12:00, an initialized virtual identifier, a low ADC input and a silent serial peer. The Home Assistant bridge and MySpeidel cloud are separate from this panel. BrewControl 1.1.27 is the tested release. Its verified wait loops can advance through equivalent iterations up to the next hardware deadline. Other images execute instruction by instruction and report unsupported operations. [Board implementation](boards/braumeister/board.mjs) · [Headless main-menu references](docs/results/MAIN-MENU-STARTUP-RESULTS.md)
+
+GitHub tests the LCD and keys with a free AVR fixture. To repeat the four-screen comparison using your own local BrewControl 1.1.27, run the commands below. The test takes its browser context offline before selecting the file. It compares LCD pixels against the separately decoded SPI captures, excluding the clock digits. Supply the published Pages URL as a second argument to test the deployment.
+
+```sh
+npm ci --prefix verification/browser
+node verification/browser/brewcontrol.mjs "/path/to/BrewControl-1-1-27.hex"
+```
+
+### Reusing the emulator
 
 For a local preview with Node.js 24.19, run the following command and open the loopback URL it prints. The server stages and serves only the public demo files.
 
@@ -82,6 +99,7 @@ The firmware stores successive SPIC replies in the four SRAM cells at `0x4870` t
 |---|---|
 | `src/` | CPU, memory bus, peripherals, Intel HEX loader, and deterministic execution and discovery APIs |
 | `web/`, `examples/timer-blink/` | Browser workbench and the MIT timer LED firmware |
+| `boards/braumeister/` | Optional brewing controller wiring, live LCD, button inputs and board-specific wait handling |
 | `tests/` | Independent instruction, timing, memory, peripheral, and runner tests |
 | `verification/` | Synthetic AVR assembly and comparison tools for GNU AVR and Atmel Studio |
 | `scripts/` | Headless Ghidra tooling, local execution runners, trace comparison, and EEPROM input handling |

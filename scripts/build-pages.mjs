@@ -9,11 +9,16 @@ export const output = join(root, 'dist', 'pages');
 export const files = [
   'index.html', 'LICENSE', 'examples/timer-blink/blink.S', 'examples/timer-blink/blink.hex',
   'web/app.mjs', 'web/scope.mjs', 'web/worker.mjs', 'web/style.css',
+  ...['board', 'machine', 'display', 'keys', 'rtc', 'serial', 'calibration-wait', 'quiet-wait', 'counted-wait']
+    .map(name => 'boards/braumeister/' + name + '.mjs'),
   ...['hex', 'xmega', 'memory-bus', 'eeprom-storage', 'eeprom-mapping', 'timer-board']
     .map(name => 'src/' + name + '.mjs'),
   ...['ccp', 'gpio', 'mmio-registry', 'pmic', 'tcc0-clock', 'tcc0-counter', 'tcc0-ctrlb',
     'tcc0-intctrla', 'tc0-clock', 'tc0-counter', 'tc0-compare', 'tc0-ctrlb',
-    'timer-clock', 'timer-compare', 'timer-registers', 'timer-waveform']
+    'timer-clock', 'timer-compare', 'timer-registers', 'timer-waveform',
+    'adca', 'adca-conversion', 'dacb', 'dfll32m', 'eeprom-page-buffer', 'general-purpose-io',
+    'nvm', 'oscillator', 'porte-interrupts', 'spic', 'system-clock', 'tcd1-period', 'twie',
+    'usart', 'usart-baud', 'usart-baud-high', 'usart-frame', 'usart-interrupts', 'usartd0']
     .map(name => 'src/peripherals/' + name + '.mjs'),
 ];
 

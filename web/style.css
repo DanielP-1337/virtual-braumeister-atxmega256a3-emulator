@@ -92,6 +92,20 @@ canvas { display: block; width: 100%; height: 131px; background: #f3f6f1; border
 .registers div { min-height: 30px; border-top: 1px solid #e6ebe5; display: flex; align-items: center; justify-content: space-between; gap: 8px }
 .registers dt { font-size: .89rem; color: var(--muted) }.registers small { font-size: .81rem }.registers dd { margin: 0; font-size: .9rem; font-variant-numeric: tabular-nums }
 .notice, noscript { display: block; margin: 0 0 14px; padding: 11px 15px; border-left: 3px solid #b76d34; background: #fff2dd; color: #633d21; line-height: 1.45; overflow-wrap: anywhere }
+.model-picker { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:-5px 0 18px; font-size:.92rem }
+.model-picker label { font-weight:600 }
+.model-picker select { appearance:none; color:var(--ink); background:linear-gradient(45deg, transparent 50%, #416458 50%) calc(100% - 14px) 50% / 5px 5px no-repeat, linear-gradient(135deg, #416458 50%, transparent 50%) calc(100% - 9px) 50% / 5px 5px no-repeat, #fff; border:1px solid #bac8c0; padding:8px 26px 8px 9px; border-radius:5px; font:inherit; max-width:100% }
+.model-picker select:focus-visible { outline:3px solid #b95418; outline-offset:3px }
+.brew-stage { display:grid; place-items:center; padding:18px; background:#e4e9e3; border-block:1px solid var(--line) }
+.controller { width:min(100%,390px); padding:14px 18px; background:linear-gradient(150deg,#334b45,#23332f); border:1px solid #182a24; border-radius:11px; box-shadow:0 3px 0 #b0bbb1 }
+.bezel { position:relative; padding:5px; border-radius:5px; background:#15231f; box-shadow:0 1px 0 #62766a }
+#lcd { width:100%; height:auto; aspect-ratio:4/3; background:#25372f; image-rendering:pixelated; border-radius:1px }
+#lcd-empty { position:absolute; inset:0; display:grid; place-items:center; text-align:center; font-size:.89rem; color:#d5e0d6; padding:12px }
+.softkeys { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding-top:10px }
+.softkeys button { color:#e7eee6; background:#486156; border-color:#698073; min-height:36px; font:600 1rem var(--mono) }
+.softkeys button:hover:enabled,.softkeys button:active:enabled { color:white; background:#126c52 }
+.panel-notes p { margin:0 22px 14px; color:var(--muted); line-height:1.55; font-size:.95rem }
+kbd { font-family:var(--mono); color:var(--ink) }
 [hidden] { display: none !important }
 footer { justify-content: space-between; gap: 16px; margin: 20px 0 28px; color: var(--muted); font-size: .82rem }
 @media (max-width: 880px) {

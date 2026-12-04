@@ -241,6 +241,8 @@ __pycache__/
 !/verification/browser/
 /verification/browser/*
 !/verification/browser/pages.mjs
+!/verification/browser/brewcontrol.mjs
+!/verification/browser/panel-fixture.mjs
 !/verification/browser/package.json
 !/verification/browser/package-lock.json
 !/.github/
@@ -248,3 +250,9 @@ __pycache__/
 !/.github/workflows/
 /.github/workflows/*
 !/.github/workflows/pages.yml
+
+!/boards/
+/boards/*
+!/boards/braumeister/
+/boards/braumeister/*
+!/boards/braumeister/*.mjs

@@ -73,7 +73,13 @@ export class XmegaCPU {
   read(address, cycle = this.cycles) { return this.bus.read(address, cycle); }
   write(address, value, cycle = this.cycles) { return this.bus.write(address, value, cycle); }
   flashByte(address, kind) { return this.bus.flashByte(address, kind); }
-  word(pc) { return this.flashByte(pc * 2, 'fetch') | (this.flashByte(pc * 2 + 1, 'fetch') << 8); }
+  word(pc, recordFetch = true) {
+    const address = pc * 2;
+    if (!recordFetch && this.present[address] && this.present[address + 1]) {
+      return this.flash[address] | (this.flash[address + 1] << 8);
+    }
+    return this.flashByte(address, 'fetch') | (this.flashByte(address + 1, 'fetch') << 8);
+  }
   checkPcTarget(pcWord) {
     if (pcWord < 0 || pcWord >= this.flash.length / 2) this.fault(`PC target outside device: word 0x${pcWord.toString(16)}`);
   }
@@ -118,7 +124,7 @@ export class XmegaCPU {
     return { eventType: 'interrupt-entry', afterStep: this.steps, interruptRequest: { ...request },
       vectorPcWord: target, returnPcWord: before.pcWord, before, after: this.state(), accesses: this.accesses };
   }
-  step({ trace = true } = {}) {
+  step({ trace = true, recordFetch = true } = {}) {
     // Interactive runners can omit the two full register snapshots per opcode.
     // Memory accesses, fault context and instruction/interrupt timing stay live.
     const before = trace ? this.state() : null; this.accesses = []; this.currentOpcode = null;
@@ -129,7 +135,8 @@ export class XmegaCPU {
         interruptRequest = pmic.pending(this.cycles);
         if (interruptRequest) return this.enterInterrupt(pmic, interruptRequest, before);
       }
-      const op = this.word(this.pc); this.currentOpcode = op;
+      const fetches = trace || recordFetch;
+      const op = this.word(this.pc, fetches); this.currentOpcode = op;
       const d = (op >>> 4) & 31, rr = (op & 15) | ((op >>> 5) & 16);
       const imm = (op & 15) | ((op >>> 4) & 240);
       const rightShift = decodeRightShiftMnemonic(op);
@@ -340,7 +347,7 @@ export class XmegaCPU {
         if (call) { this.checkPcTarget(next); this.pushReturn(this.pc + 1); }
       } else if ((op & 0xfe0e) === 0x940c || (op & 0xfe0e) === 0x940e) {
         const call = !!(op & 2); name = call ? 'CALL' : 'JMP';
-        next = this.word(this.pc + 1) | ((op & 1) << 16) | ((op & 0x1f0) << 13);
+        next = this.word(this.pc + 1, fetches) | ((op & 1) << 16) | ((op & 0x1f0) << 13);
         if (call) { this.checkPcTarget(next); this.pushReturn(this.pc + 2); }
         cycles = call ? 4 : 3;
       } else if ([0x9409, 0x9419, 0x9509, 0x9519].includes(op)) {
@@ -417,7 +424,7 @@ export class XmegaCPU {
         else this.r[d] = this.read(address, this.cycles + cycles);
       } else if ((op & 0xfe0f) === 0x9000 || (op & 0xfe0f) === 0x9200) {
         const store = !!(op & 0x200); name = store ? 'STS' : 'LDS';
-        const address = this.word(this.pc + 1); next++;
+        const address = this.word(this.pc + 1, fetches); next++;
         // AVR Instruction Set Manual, LDS (32-bit encoding). The AVRxm column gives
         // three clocks for SRAM and saves one clock in internal I/O space.
         // Retain the original timing profile for archived discovery and reset traces.
@@ -444,9 +451,9 @@ export class XmegaCPU {
         cycles = 3;
       } else this.fault(`Unsupported instruction 0x${op.toString(16).padStart(4, '0')}`);
       if (skip?.taken) {
-        const following = this.word(next);
+        const following = this.word(next, fetches);
         const words = instructionWords(following);
-        if (words === 2) this.word(next + 1); // Validate the operand word without executing the instruction.
+        if (words === 2) this.word(next + 1, fetches); // Validate the operand word without executing the instruction.
         skip.skippedWords = words;
         skip.skippedPcWord = next;
         skip.skippedOpcode = following;
