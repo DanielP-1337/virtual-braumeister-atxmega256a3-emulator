@@ -8,6 +8,9 @@ export class BridgeLink {
     this.error = '';
     this.device = '';
     this.retryAt = 0;
+    this.clock = null;
+    this.clockConnected = false;
+    this.clockRetryAt = 0;
   }
 
   async exchange(body) {
@@ -38,5 +41,43 @@ export class BridgeLink {
     }
   }
 
-  close() { this.pending?.abort(); }
+  async startClock(wake) {
+    if (this.clock || performance.now() < this.clockRetryAt) return;
+    const stream = new AbortController();
+    this.clock = stream;
+    try {
+      const response = await fetch(this.url, {
+        headers: { Accept: 'text/event-stream', 'X-Braumeister-Emulator': '1' },
+        credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal: stream.signal,
+      });
+      if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'text/event-stream') {
+        // Earlier notebook relays only implement the JSON status check.
+        if (response.ok && this.clock === stream) this.clockRetryAt = performance.now() + 60000;
+        await response.body?.cancel();
+        return;
+      }
+      const reader = response.body.getReader();
+      while (!(await reader.read()).done && this.clock === stream) {
+        this.clockConnected = true;
+        wake();
+      }
+    } catch {
+      // Firmware traffic reports upstream errors. Local pacing can use timers.
+    } finally {
+      if (this.clock === stream) {
+        this.clock = null;
+        this.clockConnected = false;
+        this.clockRetryAt = Math.max(this.clockRetryAt, performance.now() + 5000);
+        wake();
+      }
+    }
+  }
+
+  stopClock() {
+    this.clock?.abort();
+    this.clock = null;
+    this.clockConnected = false;
+  }
+
+  close() { this.stopClock(); this.pending?.abort(); }
 }

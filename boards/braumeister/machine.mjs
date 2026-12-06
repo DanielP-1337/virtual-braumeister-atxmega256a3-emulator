@@ -84,7 +84,9 @@ export function resetProfileMachine(image, inputs) {
   // With known external levels, skip polls only when no source can assert at
   // this CPU boundary. MMIO mutations and pending transfers are checked live.
   function sourcesIdle(cycle) {
-    if (twi.needsClock || twi.lastRequest || spie.intctrl || usartInterrupts.ctrla || usartd0?.interrupts.ctrla ||
+    // The F0 source below is DRE. Its optional RX FIFO supplies its own
+    // idle predicate, including the arrival cycle of the next radio byte.
+    if (twi.needsClock || twi.lastRequest || spie.intctrl || (usartInterrupts.ctrla & 3) || usartd0?.interrupts.ctrla ||
         (port.int0Mask & ~port.drivenMask) || port.unobservedPins || port.edgeFlag || port.levelActive) return false;
     if (!(tcc0.intctrla & 3)) return true;
     if (tcc0.overflowFlag || (timer.waveform.ctrlb & 7) || timer.ctrla !== 6) return false;

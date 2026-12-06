@@ -192,6 +192,7 @@ function getWorker() {
     }
   };
   worker = next;
+  next.postMessage({ type: 'visibility', hidden: document.hidden });
   next.postMessage(wifiSettings());
   next.postMessage({ type: 'configure', litres: Number(volume.value), speed: Number(speed.value) });
   return next;
@@ -263,6 +264,7 @@ runButton.onclick = () => worker?.postMessage({ type: frame?.running ? 'pause' :
 stepButton.onclick = () => worker?.postMessage({ type: 'step' });
 resetButton.onclick = () => worker?.postMessage({ type: 'reset' });
 document.addEventListener('visibilitychange', () => {
+  worker?.postMessage({ type: 'visibility', hidden: document.hidden });
   if (document.hidden && modelSelect.value === 'timer') worker?.postMessage({ type: 'pause' });
 });
 new ResizeObserver(drawScope).observe(canvas);

@@ -5,7 +5,7 @@
 const schedulerWords = [0x45f5, 0x45f2, 0x432a, 0x3286, 0x30a8];
 const processStates = new Set([101, 2015, 2030, 2300, 2310, 2410, 2501, 2510,
   2610, 2705, 2800, 2810, 2820, 2850, 2900, 2910, 2930, 2960, 3010, 3011, 3070,
-  3400, 3450, 4006, 6111, 8101]);
+  3400, 3450, 4006, 4007, 6010, 6111, 8101]);
 const word = (ram, address) => ram[address - 0x2000] | (ram[address - 0x1fff] << 8);
 function putWord(ram, address, value) {
   ram[address - 0x2000] = value;

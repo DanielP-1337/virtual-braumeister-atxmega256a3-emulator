@@ -248,6 +248,7 @@ __pycache__/
 !/verification/browser/pages.mjs
 !/verification/browser/brewcontrol.mjs
 !/verification/browser/bridge.mjs
+!/verification/browser/background-keys.mjs
 !/verification/browser/bridge-fixture.py
 !/verification/browser/panel-fixture.mjs
 !/verification/browser/package.json

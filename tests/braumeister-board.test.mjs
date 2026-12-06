@@ -33,11 +33,11 @@ test('a folded LCD register write uses the real SPI peer and yields at a deadlin
   assert.equal(b.machine.spic.flags, 0);
 });
 
-test('operator idle sleep stops before ADC expiry, key scan and physical RTC deadlines', () => {
+function verifyPanelIdleDeadlines(state) {
   const b = new BraumeisterBoard(parseHex(panelTestHex()));
   const idle = new PanelIdle(), c = b.cpu, data = new DataView(c.sram.buffer);
   c.sram.fill(0);
-  data.setUint16(0x1221, 2820, true); // Holding a mash rest
+  data.setUint16(0x1221, state, true);
   data.setUint16(0x1286, 6, true); // ADC poll in six ticks
   data.setUint16(0x256c, 740, true);
   c.sram[0x275c] = 16;
@@ -60,7 +60,12 @@ test('operator idle sleep stops before ADC expiry, key scan and physical RTC dea
   assert.ok(idle.advance(b, 10e6));
   assert.equal(data.getUint16(0x1286, true), 200);
   assert.equal(b.machine.tcc0.overflowFlag, true);
-});
+}
+
+for (const [screen, state] of [['mash rest', 2820], ['manual temperature editor', 4007], ['recipe list', 6010]]) {
+  test(`operator idle sleep in the ${screen} stops before ADC expiry, key scan and physical RTC deadlines`,
+    () => verifyPanelIdleDeadlines(state));
+}
 
 test('the accelerated ADC polling loop retires the same clocks, flags and samples as literal AVR', () => {
   const image = parseHex(':02000000FFCF30\n:00000001FF');
@@ -213,7 +218,8 @@ test('synthetic RTC random-read pointer advances on actual transfers and battery
 });
 
 test('batching a counted wait agrees with single instructions across borrow and the next TCC0 interrupt', () => {
-  for (const [pc, regs] of [[0x135dd, [24,25,18]], [0x7dfc, [27,18,24]], [0x7e95, [25,26,27]], [0xde5d, [24,25]]]) {
+  for (const [pc, regs] of [[0x135dd, [24,25,18]], [0x7dfc, [27,18,24]], [0x7e95, [25,26,27]],
+    [0xde5d, [24,25]], [0xdedc, [24,25]]]) {
     const image = parseHex(':02000000FFCF30\n:00000001FF');
     const wide = regs.length === 3;
     const words = wide ? regs.map((r, i) => (i ? 0x4000 : 0x5001) | ((r - 16) << 4)).concat(0xf7e1) : [0x9701, 0xf7f1];

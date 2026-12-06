@@ -63,12 +63,18 @@ export class BraumeisterBoard {
     });
     this.cpu = this.machine.cpu;
     if (wifi && verifiedWaitLoops) {
-      // On first opening WiFi Setup, 1.1.27 clears two links through an empty
-      // list tail. These two zero stores land in unassigned A3 I/O space.
-      for (const [address, pc] of [[0x27, 0x12e1e], [0x28, 0x12e1f]]) {
-        this.cpu.bus.mmio.map(address, { write: value => {
-          if (value !== 0 || this.cpu.pc !== pc || this.cpu.pair(30) !== 0) this.cpu.bus.failData(address, 'write', value);
-        } });
+      // WiFi Setup in 1.1.27 clears a two-byte link on entry and reads it on
+      // exit. With an empty list, Z is null and both accesses land in reserved I/O.
+      for (const [address, storePc, loadPc] of [[0x27, 0x12e1e, 0x12f27], [0x28, 0x12e1f, 0x12f28]]) {
+        this.cpu.bus.mmio.map(address, {
+          read: () => {
+            if (this.cpu.pc !== loadPc || this.cpu.pair(30) !== 0) this.cpu.bus.failData(address, 'read');
+            return 0;
+          },
+          write: value => {
+            if (value !== 0 || this.cpu.pc !== storePc || this.cpu.pair(30) !== 0) this.cpu.bus.failData(address, 'write', value);
+          },
+        });
       }
     }
     this.machine.port.setInput(2, true);

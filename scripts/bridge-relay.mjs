@@ -61,6 +61,17 @@ export function bridgeRelay(address) {
     }
     if (req.headers['x-braumeister-emulator'] !== '1') { res.writeHead(403, headers).end(); return; }
     if (req.method === 'GET') {
+      if (req.headers.accept === 'text/event-stream') {
+        // Wake a background worker from network I/O even when Chrome batches
+        // JavaScript timers. These heartbeats never reach the upstream Bridge.
+        res.writeHead(200, { ...headers, 'Content-Type': 'text/event-stream' });
+        res.write(': tick\n\n');
+        const timer = setInterval(() => {
+          if (!res.writableNeedDrain) res.write(': tick\n\n');
+        }, 125);
+        res.once('close', () => clearInterval(timer));
+        return;
+      }
       res.writeHead(200, { ...headers, 'Content-Type': 'application/json' }).end('{"protocol":1}');
       return;
     }

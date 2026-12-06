@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import test from 'node:test';
 import { bridgeRelay } from '../scripts/bridge-relay.mjs';
+import { BridgeLink } from '../web/bridge-link.mjs';
 import { RedpineModule } from '../boards/braumeister/redpine.mjs';
 import { BraumeisterBoard } from '../boards/braumeister/board.mjs';
 import { parseHex } from '../src/hex.mjs';
@@ -48,6 +49,7 @@ test('Redpine frames wake the CPU through USARTF0, and a board without the modul
   const m = b.machine, c = b.cpu;
   assert.equal(m.storage.read(0x11), 0xff);
   c.write(0xba4, 0x10); c.write(0xba3, 0x10); c.write(0xa2, 1);
+  assert.equal(m.pmic.sourcesIdle(0), true);
   b.wifi.transmit(0x1c, 500);
   const clock = b.wifi.next();
   assert.ok(clock > 500);
@@ -56,6 +58,53 @@ test('Redpine frames wake the CPU through USARTF0, and a board without the modul
   assert.equal(c.read(0xba1, clock) & 0x80, 0x80);
   assert.equal(c.read(0xba0, clock), 0x55);
   assert.equal(m.pmic.pending(clock), null);
+  c.write(0xba3, 0x11, clock);
+  assert.equal(m.pmic.pending(clock)?.source, 'dre');
+});
+
+test('background clock wakes the worker locally and can be stopped and reopened alongside a firmware exchange', async t => {
+  let upstreamPosts = 0;
+  const origin = await listen(t, (req, res) => {
+    upstreamPosts++;
+    res.end('Start\r\nOK\r\nDone\r\n');
+  });
+  const relay = await listen(t, bridgeRelay(origin));
+  const link = new BridgeLink(Number(new URL(relay).port));
+  try {
+    for (let i = 0; i < 2; i++) {
+      const { promise: twoTicks, resolve } = Promise.withResolvers();
+      let ticks = 0;
+      const clock = link.startClock(() => { if (++ticks === 2) resolve(); });
+      const deadline = setTimeout(() => link.stopClock(), 10000);
+      try {
+        await Promise.race([twoTicks, clock]);
+        assert.ok(ticks >= 2, 'Expected two ticks from the test relay');
+      } finally { clearTimeout(deadline); }
+      assert.equal(link.clockConnected, true);
+      assert.equal(upstreamPosts, i);
+      assert.equal(new TextDecoder().decode(await link.exchange(new TextEncoder().encode('bm_stat=test'))), 'Start\r\nOK\r\nDone\r\n');
+      link.stopClock();
+      await clock;
+      assert.equal(link.clockConnected, false);
+    }
+    const status = await fetch(relay, { headers: { 'X-Braumeister-Emulator': '1' } });
+    assert.deepEqual(await status.json(), { protocol: 1 });
+    assert.equal(upstreamPosts, 2);
+  } finally { link.close(); }
+});
+
+test('an older JSON-only relay falls back to browser timing without opening a stream per slice', async t => {
+  let gets = 0, wakes = 0;
+  const relay = await listen(t, (req, res) => {
+    gets++;
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"protocol":1}');
+  });
+  const link = new BridgeLink(Number(new URL(relay).port));
+  await link.startClock(() => wakes++);
+  await link.startClock(() => wakes++);
+  assert.equal(gets, 1);
+  assert.equal(wakes, 1);
+  assert.equal(link.clockConnected, false);
 });
 
 test('networked reset preserves uploaded EEPROM and the virtual identity belongs to the RTC', () => {
@@ -69,22 +118,32 @@ test('networked reset preserves uploaded EEPROM and the virtual identity belongs
   assert.equal(reboot.machine.storage.read(0x60), 65);
 });
 
-test('only the two observed first-use WiFi menu stores in 1.1.27 may write zero through an empty tail', () => {
+test('WiFi Setup in 1.1.27 clears and reads a null tail only at its entry and exit instructions', () => {
   const image = parseHex(panelTestHex());
   const board = new BraumeisterBoard(image, { verifiedWaitLoops: true, wifi: {} });
   const cpu = board.cpu;
-  for (const [address, pc] of [[0x27, 0x12e1e], [0x28, 0x12e1f]]) {
-    cpu.pc = pc;
+  for (const [address, storePc, loadPc] of [[0x27, 0x12e1e, 0x12f27], [0x28, 0x12e1f, 0x12f28]]) {
+    cpu.pc = storePc;
     assert.doesNotThrow(() => cpu.write(address, 0));
     assert.throws(() => cpu.write(address, 1), /Unsupported data write/);
     assert.throws(() => cpu.read(address), /Unsupported data read/);
     cpu.pc++;
     assert.throws(() => cpu.write(address, 0), /Unsupported data write/);
+    cpu.pc = loadPc;
+    assert.equal(cpu.read(address), 0);
+    assert.throws(() => cpu.write(address, 0), /Unsupported data write/);
+    cpu.r[30] = 1;
+    assert.throws(() => cpu.read(address), /Unsupported data read/);
+    cpu.r[30] = 0;
+    cpu.pc++;
+    assert.throws(() => cpu.read(address), /Unsupported data read/);
   }
   for (const options of [{ wifi: {} }, { verifiedWaitLoops: true }]) {
     const other = new BraumeisterBoard(image, options).cpu;
     other.pc = 0x12e1e;
     assert.throws(() => other.write(0x27, 0), /Unsupported data write/);
+    other.pc = 0x12f27;
+    assert.throws(() => other.read(0x27), /Unsupported data read/);
   }
 });
 

@@ -7,7 +7,7 @@ import { BridgeLink } from './bridge-link.mjs';
 
 let entry, localEntry, board, trace, fault;
 let profile = 'timer', latestRequest = 0;
-let running = false, timer;
+let running = false, hidden = false, timer;
 let startTime, startCycles, lastReport;
 let litres = 20, speed = 4;
 let wifiMode = 'off', relayPort = 4173, eui, savedEeprom, link;
@@ -21,13 +21,22 @@ wake.port1.onmessage = ({ data }) => {
   if (running) tick();
 };
 
+function wakeWorker() {
+  if (!running || wakePending) return;
+  clearTimeout(timer);
+  wakePending = true;
+  wake.port2.postMessage(generation);
+}
+
 function reset(nextEntry, nextProfile) {
   saveEeprom();
   const nextLink = nextProfile === 'braumeister' && wifiMode === 'bridge' ? new BridgeLink(relayPort) : null;
   const wifi = wifiMode === 'off' ? null : { eui, eeprom: savedEeprom };
   if (nextLink) wifi.onRequest = async ({ id, body }) => {
     const reply = await nextLink.exchange(body);
-    if (link === nextLink) nextBoard.wifi.respond(id, reply, nextBoard.cpu.cycles);
+    if (link !== nextLink) return;
+    nextBoard.wifi.respond(id, reply, nextBoard.cpu.cycles);
+    wakeWorker();
   };
   const nextTrace = nextProfile === 'timer' ? new PinTrace() : null;
   const nextBoard = nextTrace
@@ -56,6 +65,7 @@ function saveEeprom() {
 
 function stop() {
   clearTimeout(timer);
+  link?.stopClock();
   generation++;
   wakePending = false;
   running = false;
@@ -115,18 +125,28 @@ function tick() {
     const ticks = clock.timeAt(board.cpu.cycles);
     actualSpeed = (ticks - rateTicks) * 1000 / ((done - rateTime) * TIME_TICKS_PER_SECOND);
     rateTime = done; rateTicks = ticks;
-    // Drop accumulated wall-time debt on a slow or suspended host.
-    if (done - startTime - (ticks - startTicks) * 1000 / (speed * TIME_TICKS_PER_SECOND) > 250) {
-      startTime = done; startTicks = ticks;
-    }
+    // Allow ordinary drawing and network delays to catch up, but cap the
+    // backlog after prolonged suspension or when the host cannot keep pace.
+    const lag = done - startTime - (ticks - startTicks) * 1000 / (speed * TIME_TICKS_PER_SECOND);
+    if (lag > 1000) startTime += lag - 1000;
   }
-  if (!running || done - lastReport >= 75 || (board.completeFrame && done - lastReport >= 25)) snapshot();
-  if (running && brewing && !link?.pending && board.cpu.cycles < due) {
-    if (!wakePending) { wakePending = true; wake.port2.postMessage(generation); }
-  } else if (running) timer = setTimeout(tick, brewing ? 4 : board.cpu.cycles < due ? 0 : 8);
+  if (!running || done - lastReport >= (hidden ? 250 : board.completeFrame ? 25 : 75)) snapshot();
+  // The pending fetch wakes the worker when the UART reply is ready. A hidden
+  // tab's next timeout can arrive long after the HTTP response.
+  if (!running) return;
+  if (hidden && link && !link.clock && done >= link.clockRetryAt) link.startClock(wakeWorker);
+  if (link?.pending) return;
+  if (brewing && board.cpu.cycles < due) wakeWorker();
+  else if (!link?.clockConnected) timer = setTimeout(tick, brewing ? 4 : board.cpu.cycles < due ? 0 : 8);
 }
 
 self.onmessage = async ({ data }) => {
+  if (data.type === 'visibility') {
+    hidden = data.hidden;
+    if (!hidden) link?.stopClock();
+    wakeWorker();
+    return;
+  }
   if (data.type === 'wifi') {
     if (!['off', 'local', 'bridge'].includes(data.mode) || !Number.isInteger(data.port) ||
         data.port < 1 || data.port > 65535 || (data.mode !== 'off' &&

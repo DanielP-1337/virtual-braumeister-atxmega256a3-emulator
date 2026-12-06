@@ -135,6 +135,15 @@ try {
       'c23f6794aa29b71e36db145b8f54e4d0f8cfc60d5924d1ffd5a7048d834a07c5';
   }));
   console.log('The firmware drew WiFi Setup and its BrewLab network on the browser LCD.');
+  for (const screen of ['8101', '101']) {
+    const previous = (await devices())[0].bm_stat_received;
+    await key(1);
+    await until('return from WiFi Setup to screen ' + screen, async () => {
+      const [device] = await devices();
+      return device.bm_stat_received > previous && device.bm_stat?.split(';')[3]?.split('X')[3] === screen;
+    });
+  }
+  console.log('The firmware returned from WiFi Setup through Settings to the main menu.');
 
   // A second browser profile models another controller on the same Bridge.
   // Its initial EEPROM must still contain the example recipe.
@@ -151,6 +160,11 @@ try {
     return true;
   });
   console.log('The Bridge listed both virtual controllers by separate IDs with their own recipes.');
+  if (process.env.BRIDGE_TEST_BACKGROUND_CHROME) {
+    await secondPanel.getByRole('button', { name: 'Pause', exact: true }).click();
+    const { verifyBackgroundKeys } = await import('./background-keys.mjs');
+    await verifyBackgroundKeys(process.env.BRIDGE_TEST_BACKGROUND_CHROME, url.href, hex, api);
+  }
 } finally {
   await browser?.close();
   if (site) await new Promise(resolve => site.server.close(resolve));
