@@ -8,7 +8,7 @@ Im Bedienfeld unter **WLAN-Modul** die Option **Virtuelles WLAN** auswählen, di
 
 ## Die Firmware mit einer Bridge verbinden
 
-1. Für einen isolierten Probelauf eine separate Bridge mit `forward_to_cloud: false` verwenden. Die Option gilt für alle Geräte dieser Bridge. Die Adresse ihres **HTTP-Geräteeingangs** bereithalten. Der Standardport dafür ist 80. [Bridge-Konfiguration](https://github.com/omphteliba/ha-speidel-braumeister/blob/main/braumeister_bridge/DOCS.md)
+1. Für einen isolierten Probelauf eine lokale Test-Bridge mit `forward_to_cloud: false` verwenden. Die im Paralleltest verwendete Beta-Bridge `0.5.1-beta.16` unterstützt eigene Einstellungen je Geräte-ID. Die Adresse ihres **HTTP-Geräteeingangs** bereithalten. Der Standardport dafür ist 80. [Bridge-Konfiguration](https://github.com/DanielP-1337/ha-speidel-braumeister/blob/beta/braumeister_bridge/DOCS.md#several-braumeisters-on-one-bridge)
 2. Im Emulator-Checkout auf dem Notebook den folgenden Befehl mit Node.js 24 ausführen. In diesem Beispiel läuft die Test-Bridge auf Port 8080 desselben Rechners. Für die spätere HA-Anbindung dort den tatsächlichen Geräteeingang der HA-Bridge einsetzen.
 
    ```powershell
@@ -26,10 +26,14 @@ Im Bedienfeld unter **WLAN-Modul** die Option **Virtuelles WLAN** auswählen, di
    node scripts/serve-pages.mjs --bridge http://homeassistant.local
    ```
 
-   Öffne die vom Relay ausgegebene Adresse, starte deine HEX und warte auf **Bridge antwortet**. Für einen rein lokalen Betrieb muss `forward_to_cloud` auf dieser Bridge ausgeschaltet sein. Das HA-Kästchen im nächsten Schritt gilt für den einzelnen Integrationseintrag, die Weiterleitung der Bridge für alle angeschlossenen Geräte.
+   Öffne die vom Relay ausgegebene Adresse, starte deine HEX und warte auf **Bridge antwortet**. Kopiere die **Virtuelle Geräte-ID** aus dem Bedienfeld. Wenn deine Bridge `device_settings` anbietet, trage dort die ID mit `forward_to_cloud: false` ein und starte die Bridge-App nach dem Speichern neu. Weitere Kessel erben die globalen Einstellungen, bis sie einen eigenen Eintrag erhalten. Bei Bridge-Versionen mit nur einem globalen Cloud-Schalter gilt dieser für alle Geräte.
 2. **Einstellungen → Geräte & Dienste → Speidel Braumeister → Add device** öffnen. **Local Bridge only (no cloud)** aktivieren, **Username** und **Password** leer lassen und **Submit** wählen.
 3. Im Dialog **Local Braumeister** bei **Name** beispielsweise **Braumeister Emulator** eingeben und unter **Device ID / existing Machine UUID** die oben angezeigte virtuelle ID auswählen. Steht dort nur der vorhandene Kessel, den Dialog schließen und nach dem ersten erfolgreichen Statusbericht erneut öffnen. Die Version `3.2.1-beta.17` lädt die Liste beim Öffnen und prüft die gewählte ID beim Speichern. [Geräteauswahl in 3.2.1-beta.17](https://github.com/DanielP-1337/ha-speidel-braumeister/blob/3.2.1-beta.17/custom_components/speidel_braumeister/config_flow.py)
 4. Im HA-Dashboard die Entitäten dieses zweiten Geräts auswählen. Die Speidel-Integration liefert unter anderem Isttemperatur, Solltemperatur, Heizung, Pumpe und Prozessstatus. Für die Braumeister-Ansicht und die interaktiven Menütasten die Display Card und den Local Menu Companion auf den Emulator konfigurieren. Die Bridge-Option `control_enabled` aktiviert lokale Menütasten. [Speidel-Integration](https://github.com/omphteliba/ha-speidel-braumeister) · [Display Card](https://github.com/DanielP-1337/braumeister-display-card) · [Menu Companion](https://github.com/DanielP-1337/braumeister-menu-companion)
+
+## Zwei Emulatoren parallel betreiben
+
+Öffne dieselbe Relay-Adresse in zwei getrennten Browserprofilen und lade die HEX in beiden. Vergleiche unter **WLAN-Modul** die beiden virtuellen Geräte-IDs. Pro ID sollte genau ein Tab laufen. Zwei aktive Tabs mit derselben ID können verschiedene Teile eines Rezeptauftrags empfangen. Beim Test brach ein solcher Auftrag nach dem Leeren einer Liste ab. [Tastenmessungen, Rezeptbestände und Wiederherstellung](results/HA-BRIDGE-PARALLEL-EMULATORS.md)
 
 ## Rezepte mit HBAC übertragen
 
@@ -47,3 +51,5 @@ Dafür die eigene HEX, das öffentliche `bridge.py` aus `braumeister_bridge/app/
 npm ci --prefix verification/browser
 node verification/browser/bridge.mjs "Pfad/zur/BrewControl-1-1-27.hex" "Pfad/zur/bridge.py"
 ```
+
+Für den Hintergrundtest zusätzlich `BRIDGE_TEST_BACKGROUND_CHROME` auf den Pfad zu Chrome setzen. Der Test startet ein temporäres Browserprofil, lässt die Firmware bei **1×** fünf Minuten in einem verdeckten Tab laufen und misst alle vier Hauptmenütasten samt Rückweg bis zur Bestätigung durch die Bridge.

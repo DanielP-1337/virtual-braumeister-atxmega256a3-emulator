@@ -24,6 +24,7 @@
 /docs/results/*
 !/docs/results/*.md
 !/docs/results/reset-runs.json
+!/docs/results/ha-bridge-parallel-2026-12-06.json
 !/docs/results/menu-screens/
 /docs/results/menu-screens/*
 !/docs/results/menu-screens/pf4-settings.png

@@ -1,0 +1,96 @@
+{
+  "test_date": "2026-12-06",
+  "firmware": "BrewControl-1-1-27.hex",
+  "bridge_version": "0.5.1-beta.16",
+  "measurement_definition": "Elapsed wall seconds from HA sending a bridge control action to observing the target menu and confirmed command plus a fresh status from the other emulator. Includes status polling.",
+  "bridge_key_measurements": [
+    {
+      "button": 1,
+      "action": "open_settings",
+      "target_screen": 8101,
+      "A_open_s": 2.83,
+      "A_back_s": 2.83,
+      "B_open_s": 3.77,
+      "B_back_s": 4.25
+    },
+    {
+      "button": 2,
+      "action": "open_manual",
+      "target_screen": 4006,
+      "A_open_s": 2.35,
+      "A_back_s": 3.29,
+      "B_open_s": 4.7,
+      "B_back_s": 2.82
+    },
+    {
+      "button": 3,
+      "action": "open_recipe_selection",
+      "target_screen": 2015,
+      "A_open_s": 2.35,
+      "A_back_s": 3.29,
+      "B_open_s": 1.88,
+      "B_back_s": 2.82
+    },
+    {
+      "button": 4,
+      "action": "open_recipe_list",
+      "target_screen": 6010,
+      "A_open_s": 3.3,
+      "A_back_s": 2.82,
+      "B_open_s": 4.24,
+      "B_back_s": 3.29
+    }
+  ],
+  "key_isolation": "For all 8 openings and 8 returns the peer remained at screen 101 with idle actuators and unchanged per-device command and upload job.",
+  "dashboard_A": "Also clicked all four HA dashboard buttons and their back actions. Each reached the expected firmware menu. B remained at screen 101 and last command close_recipe_list, with its own test recipe.",
+  "initial_recipe_line": "0X63X63X30X72X20X78X5X0X0X0X0X60X100X0X0X0X0X0X0.Beispielsud",
+  "per_device_uploads": [
+    {
+      "side": "A",
+      "status": "confirmed",
+      "content_verification": "matched",
+      "written": 2,
+      "added_line": "1X38X66X12X0X0X0X0X0X0X0X0X45X100X5X0X0X0X0X0.HA Test A",
+      "peer_before_and_after": [
+        "Beispielsud"
+      ]
+    },
+    {
+      "side": "B",
+      "status": "confirmed",
+      "content_verification": "matched",
+      "written": 2,
+      "added_line": "1X38X66X12X0X0X0X0X0X0X0X0X45X100X5X0X0X0X0X0.HA Test B",
+      "peer_before_and_after": [
+        "Beispielsud",
+        "HA Test A"
+      ]
+    }
+  ],
+  "final_firmware_state": {
+    "A": {
+      "menu": 101,
+      "actuators": "ph",
+      "recipe_count": 2,
+      "recipe_names": [
+        "Beispielsud",
+        "HA Test A"
+      ]
+    },
+    "B": {
+      "menu": 101,
+      "actuators": "ph",
+      "recipe_count": 2,
+      "recipe_names": [
+        "Beispielsud",
+        "HA Test B"
+      ]
+    }
+  },
+  "duplicate_session": {
+    "observed": "Initial 1x and 4x tabs on the same Chrome profile both reported A's device ID. The first recipe job stopped after clearing the extra 4x tab. The intended 1x tab retained the original recipe.",
+    "recovery": "Isolated the 4x tab, restored its exact previously captured recipe list, and verified the firmware readback matched. Left that tab paused before testing A and B.",
+    "status": "confirmed",
+    "content_verification": "matched"
+  }
+}

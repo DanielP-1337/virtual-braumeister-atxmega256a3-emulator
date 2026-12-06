@@ -1,5 +1,7 @@
 # BrewControl 1.1.27 reset results
 
+Two emulators on one Home Assistant Bridge each confirmed four menu keys and a recipe upload. The report includes per-key timings, firmware recipe readbacks, and recovery from two tabs sharing a device ID. [Parallel emulator results](HA-BRIDGE-PARALLEL-EMULATORS.md)
+
 Two cold starts completed the first HTTP exchange with a bridge on `127.0.0.1`. The firmware accepted `Start`, `OK`, and `Done` over USARTF0 and generated its next POST. [HTTP response handling](WIFI-HTTP-RESPONSE.md) · [Measured startup and first POST](WIFI-LOOPBACK-POST.md)
 
 The original firmware drew “Brauvorgang beendet” (“brewing complete”) in a continuous boot with a short synthetic recipe. A separate boot completed all five timed mash rests. [Brew process and verification](BREW-START-PROCESS-RESULTS.md) · [Brewing screen gallery](brew-screens/README.md)
