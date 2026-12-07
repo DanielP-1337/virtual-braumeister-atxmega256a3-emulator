@@ -63,6 +63,24 @@ test('a different reset program leaves the LED high impedance; faults identify t
   assert.throws(() => parseHex(':' + '00'.repeat(261) + '\n:00000001FF'), /length mismatch/);
 });
 
+test('USARTD0 transmit-complete vector entry clears TXCIF and counts no TCC0 overflow', () => {
+  const board = new TimerBoard(parseHex(':02000000FFCF30\n:00000001FF')); // RJMP to self
+  const { cpu } = board;
+  cpu.write(0x09a5, 3); // 8N1, reset baud divisor: 160 clocks/frame
+  cpu.write(0x09a4, 8);
+  cpu.write(0x09a3, 4); // TXC low level
+  cpu.write(0x00a2, 1);
+  cpu.sreg = 0x80;
+  cpu.write(0x09a0, 0x41);
+  while (cpu.cycles < 160) board.step();
+  assert.equal(cpu.read(0x09a1), 0x60);
+  const entry = board.step({ trace: true });
+  assert.equal(entry.eventType, 'interrupt-entry');
+  assert.equal(entry.vectorPcWord, 0x00b4);
+  assert.equal(cpu.read(0x09a1), 0x20);
+  assert.equal(board.overflows, 0);
+});
+
 test('scope history retains the starting level and bounds dense traces without filling unknown time', () => {
   const trace = new PinTrace(3);
   trace.record(10, 0);

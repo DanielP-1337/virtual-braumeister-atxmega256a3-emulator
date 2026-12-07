@@ -240,6 +240,13 @@ __pycache__/
 /examples/timer-blink/*
 !/examples/timer-blink/blink.S
 !/examples/timer-blink/blink.hex
+!/examples/timer-usart-c/
+/examples/timer-usart-c/*
+!/examples/timer-usart-c/main.c
+!/examples/timer-usart-c/tick.hex
+!/examples/timer-usart-c/run.mjs
+!/examples/timer-usart-c/README.md
+!/examples/timer-usart-c/avr-libc-notice.txt
 !/scripts/build-pages.mjs
 !/scripts/serve-pages.mjs
 !/scripts/bridge-relay.mjs

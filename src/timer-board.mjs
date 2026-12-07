@@ -5,14 +5,15 @@ import { TCC0Clock } from './peripherals/tcc0-clock.mjs';
 import { TCC0Counter } from './peripherals/tcc0-counter.mjs';
 import { TCC0WaveformControl } from './peripherals/tcc0-ctrlb.mjs';
 import { TCC0InterruptControl } from './peripherals/tcc0-intctrla.mjs';
+import { UsartD0 } from './peripherals/usartd0.mjs';
 
 export const RESET_CLOCK_HZ = 2_000_000;
 const interactive = { trace: false };
 
-// Standalone A3 with its reset clock, GPIO banks, TCC0 and PMIC. Observers
-// receive the pin drive after the instruction that changed it has retired.
+// Standalone A3 on its reset clock. onPinChange sees PC0 after retirement.
+// onTransmit(cycle, byte) observes USARTD0 at the end of the last stop bit.
 export class TimerBoard {
-  constructor(image, { onPinChange = null } = {}) {
+  constructor(image, { onPinChange = null, onTransmit = null } = {}) {
     this.cpu = new XmegaCPU(image, { directLoadTiming: 'avrxm' });
     const { bus } = this.cpu;
     const wiring = { fault: (reason, details) => this.cpu.fault(reason, details) };
@@ -24,12 +25,16 @@ export class TimerBoard {
     this.clock.register(bus.mmio, wiring);
     waveform.register(bus.mmio, wiring);
     interrupts.register(bus.mmio);
+    this.usartd0 = new UsartD0({ clockedTx: true, onTransmit });
+    this.usartd0.register(bus.mmio, wiring);
     this.overflows = 0;
     bus.attachPMIC(new PMIC({
-      sources: [cycle => interrupts.request(cycle)],
+      sources: [cycle => interrupts.request(cycle), ...this.usartd0.interruptSources()],
       onAcknowledge: (request, cycle) => {
-        interrupts.acknowledge(request, cycle);
-        this.overflows++;
+        if (request.peripheral === 'TCC0') {
+          interrupts.acknowledge(request, cycle);
+          this.overflows++;
+        } else this.usartd0.acknowledge(request);
       },
     }));
     this.gpio = new GPIOController();
@@ -40,6 +45,7 @@ export class TimerBoard {
 
   step(options = interactive) {
     const event = this.cpu.step(options);
+    this.usartd0.control.advanceTo(this.cpu.cycles);
     // The core records bus accesses in order. A GPIO store follows the fetches.
     const port = PORT_BASES.C;
     const access = this.cpu.accesses.at(-1);
