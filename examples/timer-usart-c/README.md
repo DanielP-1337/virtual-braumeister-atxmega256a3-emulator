@@ -1,16 +1,18 @@
-# TCC0 und USARTD0 in AVR-C
+# TCC0 and USARTD0 in AVR C
 
-Dieses Beispiel für den ATxmega256A3 sendet alle 500 ms eine Zeile über PD3 (USARTD0 TX). Auf Hardware den Reset-Takt von 2 MHz verwenden und PD3 mit dem RX-Eingang eines UART-Adapters mit passendem Logikpegel verbinden. Beide Geräte brauchen eine gemeinsame Masse. Das Terminal auf 9600 Baud, 8 Datenbits, keine Parität und ein Stoppbit einstellen.
+**English (US)** · [Deutsch (DE)](README.de.md)
 
-## Im Terminal starten
+This ATxmega256A3 example sends one line every 500 ms on PD3 (USARTD0 TX). On hardware, use the 2 MHz reset clock. Connect PD3 to the RX input of a UART adapter with compatible logic levels and connect the grounds. Set the terminal to 9600 baud, 8 data bits, no parity, and one stop bit.
 
-Mit Node.js 24 lässt sich das Beispiel direkt aus der Repository-Wurzel starten.
+## Run the demo
+
+From the repository root, run the example with Node.js 24.
 
 ```sh
 node examples/timer-usart-c/run.mjs
 ```
 
-Der Aufruf lädt das beiliegende `tick.hex` mit `parseHex`, startet das neutrale `TimerBoard` am Resetvektor und führt 1,6 simulierte Sekunden aus. Die Standardausgabe enthält 27 Bytes, jeweils mit CRLF am Zeilenende.
+The runner loads the included `tick.hex` with `parseHex`, starts the `TimerBoard` at the reset vector, and runs for 1.6 seconds of simulated time. It writes 27 bytes to standard output, including a CRLF at the end of each line.
 
 ```text
 TICK 01
@@ -18,13 +20,13 @@ TICK 02
 TICK 03
 ```
 
-Die Firmware zählt fortlaufend hexadezimal von `01` über `FF` nach `00`. Im Normalmodus zählt TCC0 bei 2 MHz und Vorteiler 64 von 0 bis einschließlich 15624. Aufeinanderfolgende Overflow-Ereignisse liegen damit genau 1.000.000 CPU-Takte auseinander.
+The firmware counts in hexadecimal from `01` through `FF`, wraps to `00`, and keeps counting. In normal mode, with a 2 MHz clock and a divide-by-64 prescaler, TCC0 counts from 0 through 15,624. Overflows occur exactly 1,000,000 CPU cycles apart.
 
-Die ISR wartet vor jedem DATA-Schreibzugriff auf `DREIF`. Sobald das Schieberegister das Zeichen übernimmt, ist der Datenpuffer für das nächste Zeichen frei. Bei `BSEL=12`, `BSCALE=0` und `CLK2X=0` dauert ein Bit `16 × (12 + 1) = 208` Takte. Das ergibt rund 9615 Baud. Der Beobachter `onTransmit(cycle, byte)` erhält jedes 8N1-Zeichen nach seinem Stoppbit, also nach 2080 Takten. Ist zu diesem Zeitpunkt der Datenpuffer leer, setzt die USART `TXCIF`.
+Before each write to the USART `DATA` register, the interrupt service routine (ISR) waits for `DREIF`. When the shift register takes a byte, the transmit buffer is ready for the next one. With `BSEL=12`, `BSCALE=0`, and `CLK2X=0`, each bit takes `16 × (12 + 1) = 208` cycles, yielding about 9,615 baud. The `onTransmit(cycle, byte)` callback receives each 8N1 character at the end of its stop bit, 2,080 cycles per character. If the transmit buffer is empty at that point, the USART sets `TXCIF`.
 
-## Firmware bauen
+## Build the firmware
 
-Für den Build werden avr-gcc, avr-libc und die AVR-Binutils benötigt.
+Install avr-gcc, avr-libc, and the AVR binutils. Run these commands from the repository root.
 
 ```sh
 cd examples/timer-usart-c
@@ -33,11 +35,11 @@ avr-objcopy -O ihex -j .text -j .data tick.elf tick.hex
 node run.mjs
 ```
 
-`tick.hex` ist auch das Flash-Image für den Mikrocontroller. Der Linker verwendet die Vektortabelle des ATxmega256A3, den avr-libc-Startcode und das Standard-Linkerskript.
+You can also flash `tick.hex` to the microcontroller. The linker uses the ATxmega256A3 vector table, the standard avr-libc startup code, and the default linker script.
 
-## ELF und Ausführung prüfen
+## Inspect the ELF and verify execution
 
-Die folgenden Befehle verwenden das gebaute ELF im Beispielverzeichnis.
+Run these commands from the example directory after building `tick.elf`.
 
 ```sh
 avr-nm -n -S tick.elf
@@ -46,19 +48,19 @@ avr-objdump -d tick.elf
 node --test ../../tests/timer-usart-c.test.mjs ../../tests/usartd0.test.mjs
 ```
 
-Beim beiliegenden Build mit avr-gcc 14.2.0, avr-libc 2.2.1 und GNU Binutils 2.43.90.20250122 ergaben sich folgende Adressen. Die Flash-Adressen in der Tabelle sind Byte-Adressen wie bei `avr-objdump`.
+The addresses below are from the included build with avr-gcc 14.2.0, avr-libc 2.2.1, and GNU Binutils 2.43.90.20250122. Flash addresses are byte addresses, as shown by `avr-objdump`.
 
-| Prüfung | Beobachtung |
+| Check | Observation |
 | --- | --- |
-| Resetpfad | Der `JMP` bei `0x0000` erreicht `__init` bei `0x01E8`. Nach `__do_copy_data` und `__do_clear_bss` ruft `CALL` bei `0x0222` die Funktion `main` bei `0x02EA` auf. |
-| `tick_prefix` | `avr-nm` meldet Typ `d` und Größe 6. Der Startcode kopiert `54 49 43 4B 20 00` von Flash `0x0330` nach SRAM `0x2000`. Diese sechs Ladebytes stehen im HEX. Die ISR liest das Präfix im SRAM mit `LD`. |
-| `tick_count` | Typ `b`, Größe 1, SRAM `0x2006`. Der Startcode setzt das Byte vor `main` auf null. |
-| Timer-ISR | Vektor 14 bei `0x0038` springt zu `__vector_14` bei `0x023C`. Der Compiler erzeugt die Registersicherung und `RETI` bei `0x02E0`. |
+| Reset path | The `JMP` at `0x0000` reaches `__init` at `0x01E8`. After `__do_copy_data` and `__do_clear_bss`, the `CALL` at `0x0222` invokes `main` at `0x02EA`. |
+| `tick_prefix` | `avr-nm` reports type `d` and a size of 6 bytes. The startup code copies `54 49 43 4B 20 00` from flash at `0x0330` to SRAM at `0x2000`. The HEX file contains all six load bytes. The ISR reads the prefix from SRAM with `LD`. |
+| `tick_count` | Type `b`, size 1 byte, at SRAM address `0x2006`. The startup code clears this byte before `main`. |
+| Timer ISR | Vector 14 at `0x0038` jumps to `__vector_14` at `0x023C`. The compiler generates the register save sequence and the `RETI` at `0x02E0`. |
 
-Beim ersten Lauf fehlte auf dem TimerBoard die Zuordnung für `BAUDCTRLB` (Wort-PC `0x017A`, Opcode `0x9210`, Schreibadresse `0x09A7`). Nach der Anbindung erreichte die ISR beim Lesen von `STATUS` das noch ungetaktete Schieberegister (Wort-PC `0x0117`, Opcode `0x9190`, Leseadresse `0x09A1`).
+During the first run, `TimerBoard` lacked a register mapping for `BAUDCTRLB` (word PC `0x017A`, opcode `0x9210`, write address `0x09A7`). Once that register was mapped, the ISR reached the `STATUS` read while the shift register still lacked a clock model (word PC `0x0117`, opcode `0x9190`, read address `0x09A1`).
 
-Mit getaktetem Sender quittierte der PMIC die ersten drei TCC0-Interrupts bei Takt 1.000.002, 2.000.003 und 3.000.002. Der Eintritt wartet auf das Ende des laufenden `RJMP`, daher können die gemessenen Abstände um einen Takt variieren. Das letzte LF war bei Takt 3.018.770 vollständig übertragen. Nach einem frischen Reset war die erste Zeile wieder `TICK 01\r\n`.
+With the transmit clock in place, the PMIC accepted the first three TCC0 interrupts at CPU cycles 1,000,002, 2,000,003, and 3,000,002. Interrupt entry waits for the current `RJMP` instruction to finish, so the measured intervals can vary by one cycle. The final LF finished transmitting at cycle 3,018,770. After a fresh reset, the first line was `TICK 01\r\n` again.
 
-Der Node-Test prüft die empfangenen Bytes ab Reset. Mit der AVR-Toolchain im `PATH` baut er zusätzlich aus `main.c`, prüft die ELF-Symbole und die Ladebytes und führt das neu erzeugte HEX aus. Für den Überlauftest ändert er nach der C-Initialisierung das erste Präfixbyte im SRAM zu `X` und setzt den Zähler auf `FE`. Die beiden folgenden Interrupts müssen `XICK FF` und `XICK 00` liefern.
+The Node.js test checks the bytes received starting at reset. With the AVR toolchain on `PATH`, it also builds `main.c`, checks the ELF symbols and load bytes, and runs the newly generated HEX file. To test counter wraparound, it changes the first byte of the prefix in SRAM to `X` and sets the counter to `FE` after C startup. The next two interrupts must produce `XICK FF` and `XICK 00`.
 
-Der Beispielquelltext steht unter MIT. Das mitgelieferte HEX enthält den Startcode von avr-libc. [MIT-Lizenz](../../LICENSE) · [Lizenzhinweis zum Startcode](avr-libc-notice.txt)
+The example source uses the MIT License. The included HEX file contains startup code from avr-libc. [MIT license](../../LICENSE) · [avr-libc startup code license notice](avr-libc-notice.txt)

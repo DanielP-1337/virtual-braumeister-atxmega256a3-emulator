@@ -246,6 +246,7 @@ __pycache__/
 !/examples/timer-usart-c/tick.hex
 !/examples/timer-usart-c/run.mjs
 !/examples/timer-usart-c/README.md
+!/examples/timer-usart-c/README.de.md
 !/examples/timer-usart-c/avr-libc-notice.txt
 !/scripts/build-pages.mjs
 !/scripts/serve-pages.mjs

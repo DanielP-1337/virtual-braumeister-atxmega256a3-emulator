@@ -57,7 +57,7 @@ avr-gcc -mmcu=atxmega256a3 -nostdlib -Wl,-e,_start -o blink.elf examples/timer-b
 avr-objcopy -j .text -O ihex blink.elf blink.hex
 ```
 
-Run `node examples/timer-usart-c/run.mjs` to see a standard avr-libc program send a numbered line on USARTD0 every 500 ms. [C firmware, build instructions and terminal output](examples/timer-usart-c/README.md)
+Run `node examples/timer-usart-c/run.mjs` to see a standard avr-libc program send a numbered line on USARTD0 every 500 ms. [Build instructions and terminal output (English, US)](examples/timer-usart-c/README.md) · [Bauanleitung und Terminalausgabe (Deutsch, DE)](examples/timer-usart-c/README.de.md)
 
 ## Run the tests
 
