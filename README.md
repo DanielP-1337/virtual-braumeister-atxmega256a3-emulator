@@ -8,7 +8,7 @@ The demo starts with a freely licensed AVR program. At the 2 MHz reset clock, TC
 
 Select **HEX-Datei öffnen** to load your own ATxmega256A3 flash image (Intel HEX, up to 4 MiB of text). The image starts paused at the reset vector. Select **Starten** to run, **Einzelschritt** to advance one instruction or take a pending interrupt, and **Reset** to restart the loaded image. An unsupported instruction or register access stops execution with its word PC and diagnostic. File selection and execution work offline once the demo has loaded. Closing or reloading the tab discards the local image.
 
-The timer board provides GPIO, TCC0 and the interrupt controller. The optional brewing board adds the 320 × 240 display, four softkeys and the controller's peripheral wiring. The ATxmega interpreter and the timer board have no dependency on the brewing board. [Open the Braumeister control panel](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=braumeister)
+The timer board provides GPIO, TCC0, USARTD0 and the interrupt controller. The optional brewing board adds the 320 × 240 display, four softkeys and the controller's peripheral wiring. The ATxmega interpreter and the timer board have no dependency on the brewing board. [Open the Braumeister control panel](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=braumeister)
 
 ### Operating the Braumeister panel
 
@@ -56,6 +56,8 @@ To reproduce the included firmware with GNU AVR and avr-libc, run these commands
 avr-gcc -mmcu=atxmega256a3 -nostdlib -Wl,-e,_start -o blink.elf examples/timer-blink/blink.S
 avr-objcopy -j .text -O ihex blink.elf blink.hex
 ```
+
+Run `node examples/timer-usart-c/run.mjs` to see a standard avr-libc program send a numbered line on USARTD0 every 500 ms. [Build instructions and terminal output (English, US)](examples/timer-usart-c/README.md) · [Bauanleitung und Terminalausgabe (Deutsch, DE)](examples/timer-usart-c/README.de.md)
 
 ## Run the tests
 

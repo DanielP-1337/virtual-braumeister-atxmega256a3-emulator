@@ -3,7 +3,7 @@ export const USARTF0 = Object.freeze({ name: 'USARTF0', base: 0x0ba0, dreVectorW
 export const USARTD0 = Object.freeze({ name: 'USARTD0', base: 0x09a0, dreVectorWord: 0x00b2 });
 export const USARTF0_CTRLB = USARTF0.base + 4;
 export const USARTF0_DATA = USARTF0.base;
-const RXEN = 0x10, TXEN = 0x08;
+const RXEN = 0x10, TXEN = 0x08, CLK2X = 0x04;
 const WRITABLE = RXEN | TXEN | 0x07; // CLK2X, MPCM, TXB8
 
 // Observations identify one accepted write to the holding register.
@@ -38,10 +38,13 @@ export function parseDreObservation(input) {
 }
 
 export class USARTControl {
-  constructor({ layout = USARTF0, onAccess = null, frameFormat = null, dreObservation = null } = {}) {
+  constructor({ layout = USARTF0, onAccess = null, frameFormat = null, dreObservation = null,
+    frameCycles = null, onTransmit = null } = {}) {
     this.layout = layout;
     this.onAccess = onAccess;
     this.frameFormat = frameFormat;
+    this.frameCycles = frameCycles;
+    this.onTransmit = onTransmit;
     this.dreObservation = dreObservation;
     this.dreByWrite = dreObservation?.observations
       ? new Map(dreObservation.observations.map(observation => [observation.queuedAt, observation])) : null;
@@ -51,10 +54,40 @@ export class USARTControl {
   reset() {
     this.ctrlb = 0;
     this.transmitBuffer = null;
-    this.unclockedFrame = null;
+    this.shiftRegister = null;
     this.frameLoadedAt = null;
+    this.frameEnd = null;
+    this.transmitComplete = false;
     this.unresolvedQueuedFrame = null;
     this.queuedAt = null;
+  }
+
+  get unclockedFrame() {
+    return this.frameCycles ? null : this.shiftRegister;
+  }
+
+  loadFrame(word, cycle, frame, ctrlb = this.ctrlb) {
+    this.shiftRegister = word & ((1 << frame.dataBits) - 1);
+    this.frameLoadedAt = cycle;
+    if (this.frameCycles) this.frameEnd = cycle + this.frameCycles(frame, Boolean(ctrlb & CLK2X));
+  }
+
+  advanceTo(cycle) {
+    while (this.frameEnd !== null && this.frameEnd <= cycle) {
+      const end = this.frameEnd, sent = this.shiftRegister;
+      if (this.transmitBuffer === null) {
+        this.shiftRegister = null;
+        this.frameLoadedAt = null;
+        this.frameEnd = null;
+        this.transmitComplete = true;
+      } else {
+        this.loadFrame(this.transmitBuffer, end, this.frameFormat());
+        this.transmitBuffer = null;
+      }
+      // Keep fractional baud phase between frames. Report the first whole
+      // peripheral clock on which the completed character is observable.
+      this.onTransmit?.(Math.ceil(end), sent);
+    }
   }
 
   get transmitBufferEmpty() {
@@ -62,6 +95,7 @@ export class USARTControl {
   }
 
   dataRegisterEmptyAt(cycle) {
+    if (this.frameCycles) this.advanceTo(cycle);
     if (this.unresolvedQueuedFrame === null) return this.transmitBuffer === null;
     const observation = this.dreByWrite ? this.dreByWrite.get(this.queuedAt) : this.dreObservation;
     if (!observation || observation.queuedAt !== this.queuedAt || !Number.isSafeInteger(cycle) || cycle < this.queuedAt) return null;
@@ -90,9 +124,19 @@ export class USARTControl {
     registry.map(this.layout.base + 4, {
       read: cycle => this.access('read', this.ctrlb, cycle, context),
       write: (value, cycle) => {
-        if (!this.dataRegisterEmptyAt(cycle) && (value & TXEN)) return this.requireShiftClock(this.layout.base + 4, value, fault);
-        if (this.unclockedFrame !== null && ((this.ctrlb ^ value) & (TXEN | 4))) {
+        const empty = this.dataRegisterEmptyAt(cycle);
+        const clockChanges = this.frameCycles ? CLK2X : TXEN | CLK2X;
+        if (this.shiftRegister !== null && ((this.ctrlb ^ value) & clockChanges)) {
           return this.requireShiftClock(this.layout.base + 4, value, fault);
+        }
+        if (!empty && (value & TXEN)) {
+          if (!this.frameCycles) return this.requireShiftClock(this.layout.base + 4, value, fault);
+          if (this.shiftRegister === null) {
+            const frame = this.frameFormat();
+            if (!frame.dataBits) return this.requireShiftClock(this.layout.base + 4, value, fault);
+            this.loadFrame(this.transmitBuffer, cycle, frame, value);
+            this.transmitBuffer = null;
+          }
         }
         return this.access('write', value, cycle, context);
       },
@@ -110,30 +154,31 @@ export class USARTControl {
   }
 
   writeData(value, cycle, context, fault, mapTransmitQueue) {
-    const before = this.transmitBuffer, accepted = this.dataRegisterEmptyAt(cycle);
+    const accepted = this.dataRegisterEmptyAt(cycle);
+    const before = this.transmitBuffer;
     if (accepted === null) return this.requireShiftClock(this.layout.base, value, fault);
     let loaded = false;
     if (accepted) {
       const word = value | ((this.ctrlb & 1) << 8);
       if (this.ctrlb & TXEN) {
         const frame = this.frameFormat?.();
-        if (frame?.mode !== 'asynchronous' || !frame.dataBits || (this.unclockedFrame !== null && !mapTransmitQueue)) {
+        if (frame?.mode !== 'asynchronous' || !frame.dataBits || (this.shiftRegister !== null && !mapTransmitQueue)) {
           return this.requireShiftClock(this.layout.base, value, fault);
         }
-        const character = word & ((1 << frame.dataBits) - 1);
-        if (this.unclockedFrame === null) {
-          this.unclockedFrame = character;
-          this.frameLoadedAt = cycle;
+        if (this.shiftRegister === null) {
+          this.loadFrame(word, cycle, frame);
           loaded = true;
+        } else if (this.frameCycles) {
+          this.transmitBuffer = word;
         } else {
           if (this.unresolvedQueuedFrame !== null) {
             // The previous queued word reached the shifter. Its exact load clock is open.
-            this.unclockedFrame = this.unresolvedQueuedFrame;
+            this.shiftRegister = this.unresolvedQueuedFrame;
             this.frameLoadedAt = null;
           }
           // DATA was empty in both possible shift states. The store retires in
           // either case; only a later observer needs the first frame's end time.
-          this.unresolvedQueuedFrame = character;
+          this.unresolvedQueuedFrame = word & ((1 << frame.dataBits) - 1);
           this.queuedAt = cycle;
         }
       } else {
@@ -143,7 +188,7 @@ export class USARTControl {
     this.onAccess?.({ origin: 'peripheral-model', eventType: 'usart-access', ...context(), peripheral: this.layout.name,
       register: 'DATA', addressByte: this.layout.base, kind: 'write', cycle, value, completed: true, accepted,
       before: { transmitBuffer: before }, after: { transmitBuffer: this.transmitBuffer },
-      ...(loaded ? { loadedFrame: this.unclockedFrame } : {}),
+      ...(loaded ? { loadedFrame: this.shiftRegister } : {}),
       ...(this.unresolvedQueuedFrame === null ? {} : accepted ? { acceptedFrame: this.unresolvedQueuedFrame, holdingEmpty: null } : { holdingEmpty: false }) });
     return value;
   }

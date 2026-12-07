@@ -3,9 +3,10 @@ import { USARTF0 } from './usart.mjs';
 export const USARTF0_BAUDCTRLA = 0x0ba6;
 
 export class USARTBaudControl {
-  constructor({ layout = USARTF0, onAccess = null } = {}) {
+  constructor({ layout = USARTF0, onAccess = null, onWrite = null } = {}) {
     this.layout = layout;
     this.onAccess = onAccess;
+    this.onWrite = onWrite;
     this.reset();
   }
 
@@ -17,7 +18,10 @@ export class USARTBaudControl {
     if (this.registered) throw new Error(this.layout.name + ' baud control already registered');
     const access = (kind, value, cycle) => {
       const before = this.onAccess ? this.snapshot() : null;
-      if (kind === 'write') this.baudctrla = value;
+      if (kind === 'write') {
+        this.baudctrla = value;
+        this.onWrite?.(cycle);
+      }
       this.onAccess?.({ origin: 'peripheral-model', eventType: 'usart-access', ...context(),
         peripheral: this.layout.name, register: 'BAUDCTRLA', addressByte: this.layout.base + 6,
         kind, cycle, value, completed: true, before, after: this.snapshot() });
