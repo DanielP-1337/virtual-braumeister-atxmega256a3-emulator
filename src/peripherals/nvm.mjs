@@ -50,7 +50,7 @@ export class NVMActivity {
 export class NVMController {
   #productionSignature = null;
 
-  constructor({onAccess=null, onTransition=null, lockbits=null, pageBuffer=null, timeBase=null, activity=new NVMActivity(pageBuffer), productionSignature=null}={}) {
+  constructor({onAccess=null, onTransition=null, lockbits=null, pageBuffer=null, timeBase=null, activity=new NVMActivity(pageBuffer), productionSignature=null, powerReduction=false}={}) {
     if (productionSignature !== null) {
       if (!(productionSignature instanceof Map)) throw new TypeError('Expected a map of known production signature bytes');
       for (const [offset, value] of productionSignature) {
@@ -60,6 +60,7 @@ export class NVMController {
       this.#productionSignature = new Map(productionSignature);
     }
     this.timeBase=timeBase;
+    this.powerReduction=powerReduction;
     if (pageBuffer && activity.pageBuffer !== pageBuffer) throw new Error('NVM activity and controller must share one page buffer');
     if(lockbits!==null) byte(lockbits);
     this.activity=activity; this.lockbits=lockbits; this.onAccess=onAccess; this.onTransition=onTransition;
@@ -126,7 +127,16 @@ export class NVMController {
     if(!offsets.includes(offset)) this.fail(offset,kind,'NVM_UNSUPPORTED_REGISTER','Reserved or unknown NVM register',value);
     if(this.operation) {
       const observed=edge ?? this.clock();
-      if(offset!==15 && observed<this.activity.pending.completeCycle) this.fail(offset,kind,'NVM_BUSY_ACCESS_UNSUPPORTED','Non-STATUS accesses during NVM activity are not modeled',value);
+      // XMEGA AU §33.5: CMD is write-blocked until the EEPROM operation
+      // finishes. Reads still see the command that started the operation.
+      if(offset===NVM_REGISTERS.CMD && observed<this.activity.pending.completeCycle) {
+        this.advanceTo(observed);
+        return { commandBlocked: true };
+      }
+      // EEMAPEN and the power-saving bits configure CPU access independently
+      // of the latched EEPROM page write. validateAccess checks supported bits.
+      const controlAccess = offset === NVM_REGISTERS.CTRLB && this.eepromMapping?.mappedPageBuffer;
+      if(offset!==NVM_REGISTERS.STATUS && !controlAccess && observed<this.activity.pending.completeCycle) this.fail(offset,kind,'NVM_BUSY_ACCESS_UNSUPPORTED','This register access during NVM activity is not modeled',value);
       // Validate before completing an in-flight command. A failed access does
       // not retire, even when its hypothetical bus edge falls on the deadline.
       const prepared=this.validateAccess(offset,kind,value,edge,authorized);
@@ -174,7 +184,10 @@ export class NVMController {
       if(value!==1) this.fail(offset,'write','NVM_COMMAND_EXECUTION_UNSUPPORTED','Unsupported NVM.CTRLA write in the current configuration',value);
       if(authorized===true) return this.prepareEEPROMCommand(edge ?? this.clock());
     }
-    if(offset===12 && value!==0 && !(value===8 && this.eepromMapping)) this.fail(offset,'write','NVM_CONTROL_UNSUPPORTED',this.eepromMapping?'Power reduction, SPMLOCK and reserved CTRLB bits are not implemented':'EEPROM mapping, power reduction and SPMLOCK are not implemented',value);
+    // The watch uses the EEPROM/boot flash power-saving bits. It models their
+    // register readback; wake-up latency is outside that board's timing model.
+    const controlMask=(this.eepromMapping ? 8 : 0) | (this.powerReduction ? 6 : 0);
+    if(offset===12 && (value & ~controlMask)) this.fail(offset,'write','NVM_CONTROL_UNSUPPORTED','Unsupported NVM.CTRLB configuration',value);
     if(offset===13 && value!==0) this.fail(offset,'write','NVM_INTERRUPTS_UNSUPPORTED','NVM ready interrupts are not implemented',value);
     if(offset===4 && this.eepromMapping?.enabled) this.fail(offset,'write','NVM_DATA0_MAPPED_UNSUPPORTED','DATA0 side effects while EEPROM is mapped are not implemented',value);
   }
@@ -182,7 +195,7 @@ export class NVMController {
     byte(value);
     const prepared=this.check(offset,'write',value,edge,authorized);
     const before=this.snapshot();
-    if(offset===15 || offset===16) { this.record('write',offset,value,before,true); return; }
+    if(offset===15 || offset===16 || prepared?.commandBlocked) { this.record('write',offset,value,before,true); return; }
     if(offset===11 && value===1) {
       if(prepared) {
         this.advanceTo(prepared.edge);

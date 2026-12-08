@@ -4,7 +4,7 @@ import { extname, join } from 'node:path';
 import { buildPages, files, output } from './build-pages.mjs';
 import { bridgeRelay } from './bridge-relay.mjs';
 
-const types = { '.html': 'text/html', '.css': 'text/css', '.mjs': 'text/javascript' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.mjs': 'text/javascript', '.zip': 'application/zip' };
 const allowed = new Set(files);
 
 export async function servePages({ port = 4173, base = '/', bridge } = {}) {

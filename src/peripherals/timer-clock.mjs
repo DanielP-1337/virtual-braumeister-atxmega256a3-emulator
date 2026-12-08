@@ -1,5 +1,5 @@
 // XMEGA A manual §§7.3, 14.4, 14.6.1 and 14.12.1. Peripheral edges of the common timer prescaler.
-const divisors = [0, 1, 2, 4, 8, 64, 256, 1024];
+export const timerClockDivisors = Object.freeze([0, 1, 2, 4, 8, 64, 256, 1024]);
 
 export class TimerClock {
   constructor(peripheral, { counter, onAccess = null }) {
@@ -19,7 +19,7 @@ export class TimerClock {
 
   advanceTo(cycle, counterWrite = false) {
     if (!Number.isSafeInteger(cycle) || cycle < this.lastCycle) throw new RangeError(this.peripheral + ' clock requires monotonic peripheral cycles');
-    const divider = divisors[this.ctrla];
+    const divider = timerClockDivisors[this.ctrla];
     if (divider) {
       // The common prescaler runs even while the timer is off. Our reset epoch
       // puts the selected tap's edges at multiples of its divisor.
@@ -33,7 +33,7 @@ export class TimerClock {
 
   snapshot(cycle = this.lastCycle) {
     this.advanceTo(cycle);
-    return { ctrla: this.ctrla, divider: divisors[this.ctrla] };
+    return { ctrla: this.ctrla, divider: timerClockDivisors[this.ctrla] };
   }
 
   register(registry, { context = () => ({}), fault = (message, details) => {
@@ -45,8 +45,8 @@ export class TimerClock {
     }
     const access = (kind, value, cycle) => {
       const selector = value & 0x0f;
-      const before = { ctrla: this.ctrla, divider: divisors[this.ctrla] };
-      const unsupported = kind === 'write' && selector >= divisors.length;
+      const before = { ctrla: this.ctrla, divider: timerClockDivisors[this.ctrla] };
+      const unsupported = kind === 'write' && selector >= timerClockDivisors.length;
       if (!unsupported) {
         // Count through the MMIO completion edge using the previous selection.
         this.advanceTo(cycle);
@@ -57,7 +57,7 @@ export class TimerClock {
       this.onAccess?.({ origin: 'peripheral-model', eventType: 'timer-access', ...context(),
         peripheral: this.peripheral, register: 'CTRLA', addressByte: ctrlaAddress, kind, cycle, value,
         completed: !unsupported, ...(unsupported ? { classification } : {}),
-        before, after: { ctrla: this.ctrla, divider: divisors[this.ctrla] } });
+        before, after: { ctrla: this.ctrla, divider: timerClockDivisors[this.ctrla] } });
       if (unsupported) return fault(this.peripheral + ' event-channel clock input is unmodeled', {
         classification, addressByte: ctrlaAddress, accessKind: kind, attemptedValue: value,
       });

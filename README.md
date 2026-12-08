@@ -1,6 +1,6 @@
 # Virtual Braumeister ATxmega256A3 Emulator
 
-A JavaScript emulator for the ATxmega256A3. The same instruction interpreter runs a standalone timer board and an optional legacy Braumeister 20 L controller in the browser, as well as the headless Node.js experiments. It executes AVR instructions from the reset vector, with a word-addressed program counter and byte-addressed flash and data memory.
+A JavaScript emulator for the ATxmega256A3. The same AVR interpreter runs the timer board, the legacy Braumeister 20 L controller, and the ATxmega256A3U-based Xproto Oscilloscope Watch. It executes firmware from the reset vector in the browser and in Node.js.
 
 ## Browser demo
 
@@ -9,6 +9,24 @@ The demo starts with a freely licensed AVR program. At the 2 MHz reset clock, TC
 Select **HEX-Datei öffnen** to load your own ATxmega256A3 flash image (Intel HEX, up to 4 MiB of text). The image starts paused at the reset vector. Select **Starten** to run, **Einzelschritt** to advance one instruction or take a pending interrupt, and **Reset** to restart the loaded image. An unsupported instruction or register access stops execution with its word PC and diagnostic. File selection and execution work offline once the demo has loaded. Closing or reloading the tab discards the local image.
 
 The timer board provides GPIO, TCC0, USARTD0 and the interrupt controller. The optional brewing board adds the 320 × 240 display, four softkeys and the controller's peripheral wiring. The ATxmega interpreter and the timer board have no dependency on the brewing board. [Open the Braumeister control panel](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=braumeister)
+
+### Xproto Oscilloscope Watch
+
+Select **Xproto Watch · Oszilloskop-Uhr** or open the local preview with `?board=xproto-watch`. The board starts the included firmware and EEPROM image from the reset vector. Press any watch button on the About screen to show the time. Press **KML** (middle left), **KUR** (upper right), then **K1** to open the oscilloscope. [Open the watch in your browser](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=xproto-watch) · [Original Xproto Watch Firmware by Gabotronics](https://github.com/ganzziani/Xproto-Watch-Firmware)
+
+For a Lissajous figure, leave the two simulated sine inputs at **250 Hz / 375 Hz**. From the oscilloscope's initial screen, press **KBR** (bottom right) three times, then **K1** for SCOPE and **K3** for XY MODE. The firmware plots CH1 horizontally and CH2 vertically on the 128 × 128 Sharp LCD. The input selector also offers a 1 kHz sine and a 500 Hz square wave. [XY-mode screen captured in the emulator](docs/results/xproto-watch-xy.png)
+
+To open the protocol analyzer from the initial scope screen, press **KBR**, **K3** (logic), then **K3** (protocol). Select **K1** for I²C, **K2** for UART or **K3** for SPI. For UART and SPI, press **KBR** to confirm the protocol settings. Press **KBR** on the buffer menu to start. The watch displays the digital pin assignments and waits for traffic on the static logic inputs. Press **KML** to return to the live scope.
+
+The browser shows the standard enclosure. KUL, KML and KBL run down the left side, KUR and KBR sit on the right, and K1–K3 run left to right below the display. The case and buttons are drawn in CSS using Gabotronics' photos, front-view diagram and previews of the hardware 1.7 enclosure parts as references. Gabotronics lists the original 3D model under CC BY-NC-SA. [Enclosure photos](https://gabotronics.com/product-info/oscilloscope-watch-pictures.html) · [Watch manual, figure 5](https://gabotronics.com/download/documents/ow-user_manual.pdf#page=8) · [Original enclosure model](https://makerworld.com/en/models/3091298-oscilloscope-watch-enclosure)
+
+The board models the watch-mode RTC, PORTF keys, event timers, EEPROM, and DMA transfers between the ADCs, SRAM and the USARTD0 display interface. The scope has been checked at 500 µs/div (the firmware default) and at 128 µs/div. USB runs with no host attached. Buzzer audio, external logic traffic and the AWG output connector are outside the verified setup. [Board implementation](boards/xproto-watch/board.mjs) · [Firmware boot and acquisition test](tests/xproto-watch.test.mjs)
+
+The bundled images are built from Gabriel Anzziani's GPLv3 firmware, build 4143, commit `bd1ef36efa510e9cc793daab62380305d76b1c87`. The archive contains the corresponding sources and upstream license notices. On Windows with Microchip Studio 7 and AVR-GCC 5.4.0, rebuild from the repository root with the command below. To try your own changes, pass `-SourceDirectory` pointing to your checkout, then select the resulting `watch.hex` and `watch.eep` together under **HEX und EEPROM öffnen**. Loading only a local flash image starts with erased EEPROM. [Upstream revision](https://github.com/ganzziani/Xproto-Watch-Firmware/tree/bd1ef36efa510e9cc793daab62380305d76b1c87) · [Bundled source archive](examples/xproto-watch/source.zip) · [Build script](examples/xproto-watch/Build-Watch.ps1)
+
+```powershell
+.\examples\xproto-watch\Build-Watch.ps1
+```
 
 ### Operating the Braumeister panel
 
@@ -138,4 +156,4 @@ For device timing and flag measurements, see the [CPU core evaluation](docs/CPU-
 
 ## License
 
-[MIT License](LICENSE)
+The emulator code is licensed under the [MIT License](LICENSE). The bundled Xproto Watch firmware is distributed under GPLv3. Its [source archive](examples/xproto-watch/source.zip) includes the upstream license and third-party notices.

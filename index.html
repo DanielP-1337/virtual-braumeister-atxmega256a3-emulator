@@ -36,7 +36,7 @@
     </div>
 
     <div class="model-picker"><label for="board-model">Platinenmodell</label>
-      <select id="board-model"><option value="timer">Referenzplatine · Timer-LED</option><option value="braumeister">Braumeister 20 L · Steuerung</option></select>
+      <select id="board-model"><option value="timer">Referenzplatine · Timer-LED</option><option value="braumeister">Braumeister 20 L · Steuerung</option><option value="xproto-watch">Xproto Watch · Oszilloskop-Uhr</option></select>
       <div id="brew-controls" hidden>
         <label for="volume">Malzrohr</label>
         <select id="volume"><option value="10">10 L · kurzes Malzrohr</option><option value="20" selected>20 L · Standardmalzrohr</option></select>
@@ -59,6 +59,27 @@
               <div class="short-wire"></div>
               <div class="lamp-socket"><div id="lamp"></div><span>LED</span></div>
               <div class="ground"><i></i></div>
+            </div>
+          </div>
+        </div>
+        <div id="watch-stage" hidden>
+          <div class="watch-assembly">
+            <div class="watch-band" aria-hidden="true"></div>
+            <div class="watch-lug watch-lug-top" aria-hidden="true"></div>
+            <div class="watch-lug watch-lug-bottom" aria-hidden="true"><span>↓01234567</span></div>
+            <div class="watch-case">
+              <i class="watch-light light-left" aria-hidden="true"></i><i class="watch-light light-right" aria-hidden="true"></i><i class="watch-light light-side" aria-hidden="true"></i>
+              <div class="watch-bezel"><canvas id="watch-lcd" width="128" height="128" role="img" aria-label="Live-Display der Xproto Watch"></canvas></div>
+              <button type="button" class="watch-key side-key left-key upper-key" data-watch-pin="7" aria-label="KUL, oben links"><span>KUL</span></button>
+              <button type="button" class="watch-key side-key left-key middle-key" data-watch-pin="5" aria-label="KML, Mitte links"><span>KML</span></button>
+              <button type="button" class="watch-key side-key left-key lower-key" data-watch-pin="4" aria-label="KBL, unten links"><span>KBL</span></button>
+              <button type="button" class="watch-key side-key right-key upper-key" data-watch-pin="6" aria-label="KUR, oben rechts"><span>KUR</span></button>
+              <button type="button" class="watch-key side-key right-key lower-key" data-watch-pin="0" aria-label="KBR, unten rechts"><span>KBR</span></button>
+              <div class="watch-front-keys" role="group" aria-label="Tasten unter dem Uhrendisplay">
+                <button type="button" class="watch-key front-key" data-watch-pin="3">K1</button>
+                <button type="button" class="watch-key front-key" data-watch-pin="2">K2</button>
+                <button type="button" class="watch-key front-key" data-watch-pin="1">K3</button>
+              </div>
             </div>
           </div>
         </div>
@@ -86,6 +107,18 @@
           <p>Deine Datei bleibt im Arbeitsspeicher dieses Tabs.</p>
           <div class="demo-info" id="timer-info"><h3>Timer-Demo</h3><p>TCC0 schaltet die LED alle 500&nbsp;ms um.</p>
             <div class="links"><a href="./examples/timer-blink/blink.S" download>Quellcode</a><a href="./examples/timer-blink/blink.hex" download>Demo-HEX</a><button type="button" id="demo" class="text-button">Demo laden</button></div>
+          </div>
+          <div class="demo-info" id="watch-info" hidden><h3>Uhr bedienen</h3>
+            <p>Eine Taste schließt den Startbildschirm. Mit <strong>KML</strong> öffnest du vom Zifferblatt das Menü. Wähle mit <strong>KUR</strong> das Oszilloskop und starte es mit <strong>K1</strong>.</p>
+            <label for="watch-probes">Signale an CH1 und CH2</label>
+            <select id="watch-probes"><option value="lissajous">Sinus 250 Hz / Sinus 375 Hz</option><option value="square">Sinus 1 kHz / Rechteck 500 Hz</option></select>
+            <p>Für die Lissajous-Figur drücke im Oszilloskop dreimal <strong>KBR</strong> (unten rechts), dann <strong>K1</strong> für SCOPE und <strong>K3</strong> für XY MODE.</p>
+            <div class="links">
+              <a href="https://github.com/ganzziani/Xproto-Watch-Firmware" target="_blank" rel="noopener">Originalprojekt auf GitHub</a>
+              <a href="./examples/xproto-watch/source.zip" download>Firmware-Quellcode (GPLv3)</a>
+              <a href="./examples/xproto-watch/Build-Watch.ps1" download>Build-Skript</a>
+              <button type="button" class="text-button" id="watch-demo">Original laden</button>
+            </div>
           </div>
           <div class="demo-info" id="brew-info" hidden><h3>Sud starten</h3>
             <p>Wähle das Malzrohr, öffne deine HEX-Datei und drücke <strong>Starten</strong>. Mit den Tasten <kbd>1</kbd> bis <kbd>4</kbd> bedienst du die Firmware.</p>
@@ -133,7 +166,7 @@
         </dl>
       </section>
     </div>
-    <footer><span>ATxmega256A3 · AVR XMEGA A3</span><a href="./LICENSE" download>MIT-Lizenz</a></footer>
+    <footer><span>AVR XMEGA · A3 / A3U</span><a href="./LICENSE" download>Emulator · MIT-Lizenz</a></footer>
   </main>
 </body>
 </html>

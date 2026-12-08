@@ -19,6 +19,15 @@ export function decodeAt(cpu, pc = cpu.pc) {
     } };
   }
   const rightShift = decodeRightShiftMnemonic(op);
+  if ((op & 0xfd00) === 0x9800) return { ...base, mnemonic: op & 0x200 ? 'SBI' : 'CBI',
+    operands: { addressByte: (op >>> 3) & 31, bit: op & 7 } };
+  if (cpu.readModifyWrite && (op & 0xfe0c) === 0x9204) return { ...base, mnemonic: ['XCH', 'LAS', 'LAC', 'LAT'][op & 3],
+    operands: { register: d, pointer: 'Z', addressByte: cpu.pair(30) } };
+  if ((op & 0xff00) === 0x0300 && (op & 0x88)) return { ...base,
+    mnemonic: op & 0x80 ? (op & 8 ? 'FMULSU' : 'FMULS') : 'FMUL',
+    operands: { leftRegister: 16 + ((op >> 4) & 7), rightRegister: 16 + (op & 7) } };
+  if (op === 0x9588) return { ...base, mnemonic: 'SLEEP' };
+  if (op === 0x95a8) return { ...base, mnemonic: 'WDR' };
   if (rightShift) return { ...base, mnemonic: rightShift, operands: { register: d } };
   if ((op & 0xff00) === 0x0200 || (op & 0xff88) === 0x0300) {
     const mnemonic = (op & 0xff00) === 0x0200 ? 'MULS' : 'MULSU';

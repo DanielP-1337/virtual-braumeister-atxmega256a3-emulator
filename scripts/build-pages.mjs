@@ -8,6 +8,8 @@ export const output = join(root, 'dist', 'pages');
 // firmware, board captures, and private inputs alongside the public sources.
 export const files = [
   'index.html', 'LICENSE', 'examples/timer-blink/blink.S', 'examples/timer-blink/blink.hex',
+  ...['watch.hex', 'watch.eep', 'source.zip', 'Build-Watch.ps1'].map(name => 'examples/xproto-watch/' + name),
+  ...['board', 'display', 'scope'].map(name => 'boards/xproto-watch/' + name + '.mjs'),
   'web/app.mjs', 'web/scope.mjs', 'web/thermal-plot.mjs', 'web/worker.mjs', 'web/style.css',
   'web/bridge-link.mjs', 'web/wifi-panel.mjs',
   ...['board', 'machine', 'display', 'keys', 'rtc', 'serial', 'calibration-wait', 'quiet-wait', 'counted-wait',

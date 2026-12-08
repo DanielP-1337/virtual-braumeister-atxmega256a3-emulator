@@ -1,6 +1,6 @@
 import {EEPROMStorage,EEPROM_SIZE} from './eeprom-storage.mjs';
 export const EEPROM_BASE=0x1000;
-// Mapping supplies read routing only. It never aliases EEPROM to writable RAM.
+// A mapped store loads a tagged page-buffer slot on boards with programming enabled.
 export class EEPROMMapping {
   constructor({storage,nvm,fault,clock=()=>0,context=()=>({}),onAccess=null}){
     if(!(storage instanceof EEPROMStorage)) throw new Error('EEPROM storage required');
@@ -20,8 +20,8 @@ export class EEPROMMapping {
     // CMD retains its selection after an atomic page write. Only CMDEX starts
     // that command; an idle, mapped LD can read the committed byte directly.
     const command = this.nvm.registers[10];
-    const idlePageWriteRead = kind === 'read' && command === 0x35;
-    if (command !== 0 && !idlePageWriteRead) this.fail(address,kind,'EEPROM_COMMAND_UNSUPPORTED','Mapped EEPROM access with this NVM command is unsupported',value);
+    const idlePageWrite = command === 0x35 && (kind === 'read' || this.mappedPageBuffer);
+    if (command !== 0 && !idlePageWrite) this.fail(address,kind,'EEPROM_COMMAND_UNSUPPORTED','Mapped EEPROM access with this NVM command is unsupported',value);
   }
   read(address){
     this.check(address,'read');const offset=address-EEPROM_BASE;
@@ -29,5 +29,9 @@ export class EEPROMMapping {
     const value=this.storage.read(offset);
     this.onAccess?.({origin:'emulator',eventType:'eeprom-access',...this.context(),kind:'read',addressByte:address,offset,value,completed:true,provenance:this.storage.provenanceAt(offset)});return value;
   }
-  write(address,value){this.check(address,'write',value);this.fail(address,'write','EEPROM_PAGE_BUFFER_UNSUPPORTED','Mapped EEPROM stores load a page buffer; page-buffer loading is not implemented',value);}
+  write(address,value){
+    this.check(address,'write',value);
+    if (!this.mappedPageBuffer) this.fail(address,'write','EEPROM_PAGE_BUFFER_UNSUPPORTED','Mapped EEPROM page-buffer loading is disabled',value);
+    this.mappedPageBuffer.load(address - EEPROM_BASE, value);
+  }
 }

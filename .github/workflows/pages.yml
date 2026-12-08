@@ -7,6 +7,9 @@ on:
       - 'web/**'
       - 'src/**'
       - 'boards/braumeister/**'
+      - 'boards/xproto-watch/**'
+      - 'examples/xproto-watch/**'
+      - 'tests/xproto-watch.test.mjs'
       - 'examples/timer-blink/**'
       - 'tests/timer-board.test.mjs'
       - 'tests/braumeister-board.test.mjs'
@@ -44,7 +47,7 @@ jobs:
           cmp "$RUNNER_TEMP/shipped.bin" "$RUNNER_TEMP/rebuilt.bin"
       - name: Exercise the timer firmware and stage the public site
         run: |
-          node --test tests/timer-board.test.mjs tests/braumeister-board.test.mjs tests/browser-wifi.test.mjs
+          node --test tests/timer-board.test.mjs tests/braumeister-board.test.mjs tests/browser-wifi.test.mjs tests/xproto-watch.test.mjs
           node scripts/build-pages.mjs
       - name: Verify the browser and local file loading
         run: |

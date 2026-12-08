@@ -49,9 +49,10 @@ export function indirectStorePair(opcode) {
   }
 }
 export class XmegaCPU {
-  constructor(image, { sramFill = 0xa5, eeprom = null, directLoadTiming = 'legacy' } = {}) {
+  constructor(image, { sramFill = 0xa5, eeprom = null, directLoadTiming = 'legacy', readModifyWrite = false } = {}) {
     if (directLoadTiming !== 'legacy' && directLoadTiming !== 'avrxm') throw new RangeError('Unknown direct LDS timing profile');
     this.directLoadTiming = directLoadTiming;
+    this.readModifyWrite = readModifyWrite; // SRAM XCH/LAS/LAC/LAT are available on the A3U.
     this.bus = new MemoryBus(image, this, { sramFill, eeprom });
     this.flash = this.bus.flash; this.present = this.bus.present;
     this.sram = this.bus.sram; this.eeprom = this.bus.eeprom;
@@ -144,6 +145,33 @@ export class XmegaCPU {
       const storePair = indirectStorePair(op);
       let next = this.pc + 1, cycles = 1, name, skip;
       if (op === 0) name = 'NOP';
+      else if ((op & 0xfd00) === 0x9800) {
+        const address = (op >>> 3) & 31, mask = 1 << (op & 7);
+        const set = Boolean(op & 0x0200);
+        name = set ? 'SBI' : 'CBI';
+        this.checkPcTarget(next);
+        const value = this.read(address, this.cycles + 1);
+        this.write(address, set ? value | mask : value & ~mask, this.cycles + 1);
+      }
+      else if (op === 0x9588 && this.onSleep) {
+        name = 'SLEEP';
+        this.onSleep();
+      }
+      else if (op === 0x95a8 && this.onWatchdogReset) {
+        name = 'WDR';
+        this.onWatchdogReset();
+      }
+      else if (this.readModifyWrite && (op & 0xfe0c) === 0x9204) {
+        const address = this.pair(30), operand = this.r[d];
+        name = ['XCH', 'LAS', 'LAC', 'LAT'][op & 3];
+        if (address < 0x2000 || address > 0x5fff) this.fault(name + ' requires internal SRAM');
+        this.checkPcTarget(next);
+        const previous = this.read(address, this.cycles + 1);
+        const value = [operand, previous | operand, previous & ~operand, previous ^ operand][op & 3];
+        this.write(address, value, this.cycles + 2);
+        this.r[d] = previous;
+        cycles = 2;
+      }
       else if (op === 0x9468 || op === 0x94e8) {
         name = op === 0x9468 ? 'SET' : 'CLT';
         this.checkPcTarget(next);
@@ -235,6 +263,18 @@ export class XmegaCPU {
         name = withCarry ? 'SBC' : 'SUB';
         this.checkPcTarget(next);
         this.r[d] = this.compare(this.r[d], this.r[rr], withCarry ? this.sreg & 1 : 0, withCarry);
+      }
+      else if ((op & 0xff00) === 0x0300 && (op & 0x88)) {
+        const signed = Boolean(op & 0x80);
+        const signedRight = signed && !(op & 8);
+        name = signed ? (signedRight ? 'FMULS' : 'FMULSU') : 'FMUL';
+        this.checkPcTarget(next);
+        const a = this.r[16 + ((op >> 4) & 7)], b = this.r[16 + (op & 7)];
+        const product = (signed && a >= 128 ? a - 256 : a) * (signedRight && b >= 128 ? b - 256 : b);
+        const result = (product << 1) & 0xffff;
+        this.setPair(0, result);
+        this.sreg = (this.sreg & 0xfc) | ((product >>> 15) & 1) | (result === 0 ? 2 : 0);
+        cycles = 2;
       }
       else if ((op & 0xfc00) === 0x9c00 || (op & 0xff00) === 0x0200 || (op & 0xff88) === 0x0300) {
         const signedLeft = (op & 0xfc00) !== 0x9c00;

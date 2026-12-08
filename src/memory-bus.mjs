@@ -46,12 +46,14 @@ export class MemoryBus {
     // Check the first clock after this retirement boundary against the live CCP window.
     return this.cpu.steps < this.splEnableStep || Boolean(this.ccp?.read(this.cpu.cycles + 1));
   }
-  attachEEPROM(nvm,{onAccess=null,programming=null}={}) {
+  attachEEPROM(nvm,{onAccess=null,programming=null,mappedWrites=false}={}) {
     if(this.eepromMapping || nvm.eepromMapping) throw new Error('EEPROM mapping already attached');
     if(nvm.activity.pageBuffer && nvm.activity.pageBuffer.storage !== this.eepromStorage) throw new Error('EEPROM mapping and page buffer must share one storage instance');
     if(nvm.registers[12]!==0 || nvm.activity.pending) throw new Error('Attach EEPROM to an idle reset controller');
+    if(mappedWrites && !(programming && nvm.activity.pageBuffer)) throw new Error('Mapped writes require buffered EEPROM programming');
     const c=this.cpu;
     const mapping=new EEPROMMapping({storage:this.eepromStorage,nvm,fault:(m,d)=>c.fault(m,d),clock:()=>c.cycles,context:()=>({pcWord:c.pc,cyclesBefore:c.cycles,instructionAttempt:c.steps+1}),onAccess});
+    mapping.mappedPageBuffer = mappedWrites ? nvm.activity.pageBuffer : null;
     if (programming !== null) {
       this.bindCCP(ccp => nvm.enableProgramming(programming, ccp));
       this.programmingNvm = nvm;

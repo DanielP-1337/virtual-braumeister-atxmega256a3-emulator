@@ -15,11 +15,13 @@ const modelSelect = byId('board-model');
 const lcd = byId('lcd');
 const lcdContext = lcd.getContext('2d');
 const softkeys = [...byId('softkeys').querySelectorAll('button')];
+const watchKeys = [...document.querySelectorAll('[data-watch-pin]')];
+const watchLcd = byId('watch-lcd');
 const formatInt = new Intl.NumberFormat('de-DE');
 const seconds = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const hex = (value, digits) => '0x' + value.toString(16).toUpperCase().padStart(digits, '0');
 const maxFileSize = 4 * 1024 * 1024;
-let worker = null, request = 0, demoText;
+let worker = null, request = 0, demoText, watchFirmware;
 let current = null, frame = null, loading = false, loadError = '', workerError = '';
 let shownProfile = 'timer', havePanelPixels = false;
 
@@ -27,7 +29,13 @@ function showProfile(profile) {
   if (shownProfile === profile) return;
   shownProfile = profile;
   const brew = profile === 'braumeister';
-  byId('timer-stage').hidden = byId('timer-scope').hidden = byId('timer-info').hidden = brew;
+  const watch = profile === 'xproto-watch';
+  document.querySelector('h1').textContent = watch ? 'ATxmega256A3U' : 'ATxmega256A3';
+  byId('watch-stage').hidden = byId('watch-info').hidden = !watch;
+  fileInput.multiple = watch;
+  fileInput.accept = watch ? '.hex,.ihex,.ihx,.eep' : '.hex,.ihex,.ihx';
+  byId('open').textContent = watch ? 'HEX und EEPROM öffnen' : 'HEX-Datei öffnen';
+  byId('timer-stage').hidden = byId('timer-scope').hidden = byId('timer-info').hidden = brew || watch;
   byId('brew-stage').hidden = byId('brew-info').hidden = byId('panel-notes').hidden = !brew;
   byId('brew-controls').hidden = byId('speed-row').hidden = !brew;
   byId('board-title').textContent = brew ? 'Braumeister 20 L' : 'Referenzplatine';
@@ -37,6 +45,15 @@ function showProfile(profile) {
   byId('counter-label').textContent = brew ? 'Gezählte AVR-Instruktionen' : 'TCC0.CNT / PER';
   byId('divider-label').textContent = brew ? 'SPI-Bytes (SPIC)' : 'Vorteiler';
   byId('irq-label').textContent = brew ? 'Geschriebene Pixel' : 'Overflow-Interrupts';
+  if (watch) {
+    byId('board-title').textContent = 'Xproto Watch';
+    byId('description').textContent = 'Oszilloskop-Uhr von Gabotronics mit der Originalfirmware bedienen.';
+    byId('board-port').textContent = 'Sharp Memory LCD · 128 × 128';
+    byId('machine-title').textContent = 'Prozessor & Display';
+    byId('counter-label').textContent = 'Gezählte AVR-Instruktionen';
+    byId('divider-label').textContent = 'LCD-Übertragungen';
+    byId('irq-label').textContent = 'Geschriebene Pixel';
+  }
 }
 
 function drawScope() {
@@ -98,7 +115,8 @@ function render() {
   runButton.lastElementChild.textContent = phase === 'running' ? 'Pause' : 'Starten';
   stepButton.disabled = busy || phase !== 'paused';
   resetButton.disabled = busy;
-  byId('demo').hidden = brew || (current?.demo === true && !workerError);
+  byId('demo').hidden = profile !== 'timer' || (current?.demo === true && !workerError);
+  for (const key of watchKeys) key.disabled = busy || profile !== 'xproto-watch' || phase !== 'running';
   for (const key of softkeys) key.disabled = busy || !brew || phase !== 'running';
   byId('lcd-empty').hidden = !brew || havePanelPixels;
   byId('lcd-empty').textContent = state ? (state.cycles ? 'Display wird initialisiert …' : 'Mit Starten einschalten') : 'Lokale Steuerungs-HEX öffnen';
@@ -123,12 +141,12 @@ function render() {
     return;
   }
   byId('filename').textContent = current.name;
-  byId('file-info').textContent = (current.demo ? 'Freie Demo · MIT' : 'Lokale Datei') + ' · ' + formatInt.format(frame.bytes) + ' Byte';
+  byId('file-info').textContent = (current.demo ? (profile === 'xproto-watch' ? 'Originalfirmware · GPLv3' : 'Freie Demo · MIT') : 'Lokale Datei') + ' · ' + formatInt.format(frame.bytes) + ' Byte';
   byId('frequency').textContent = formatInt.format(frame.clockHz / 1e6) + ' MHz';
   byId('elapsed').textContent = seconds.format(state.elapsedSeconds ?? state.cycles / frame.clockHz) + ' s';
   byId('pc').textContent = hex(state.pcWord, 5);
-  if (brew) {
-    byId('pin-label').textContent = 'Softkeys · PF4–PF7';
+  if (brew || profile === 'xproto-watch') {
+    byId('pin-label').textContent = brew ? 'Softkeys · PF4–PF7' : '8 Tasten · PF0–PF7';
     byId('counter').textContent = formatInt.format(state.steps);
     byId('divider').textContent = formatInt.format(state.frames);
     byId('interrupts').textContent = formatInt.format(state.pixelWrites);
@@ -182,7 +200,9 @@ function getWorker() {
       workerError = '';
     }
     frame = data;
-    if (data.pixels) {
+    if (data.pixels && data.profile === 'xproto-watch') {
+      watchLcd.getContext('2d').putImageData(new ImageData(data.pixels, 128, 128), 0, 0);
+    } else if (data.pixels) {
       lcdContext.putImageData(new ImageData(data.pixels, lcd.width, lcd.height), 0, 0);
       havePanelPixels = Boolean(data.state.pixelWrites);
     }
@@ -200,16 +220,16 @@ function getWorker() {
 
 // Keep the worker and its modules in memory. Selecting a file still works
 // after the browser goes offline. Invalid imports preserve the active board.
-async function loadFirmware(source, readText) {
+async function loadFirmware(source, readText, readEeprom = () => null) {
   const id = ++request;
   const profile = modelSelect.value;
   loading = true;
   loadError = '';
   render();
   try {
-    const text = await readText();
+    const [text, eepromText] = await Promise.all([readText(), readEeprom()]);
     if (id !== request) return;
-    getWorker().postMessage({ type: 'load', id, source, text, profile });
+    getWorker().postMessage({ type: 'load', id, source, text, eepromText, profile });
   } catch (error) {
     if (id === request) showLoadError(error.message);
   }
@@ -225,18 +245,38 @@ function loadDemo() {
   });
 }
 
+function loadWatch() {
+  const files = watchFirmware ??= Promise.all(['watch.hex', 'watch.eep'].map(async name => {
+    const response = await fetch(new URL('../examples/xproto-watch/' + name, import.meta.url));
+    if (!response.ok) throw new Error(name + ' · HTTP ' + response.status);
+    return response.text();
+  })).catch(error => { watchFirmware = null; throw error; });
+  return loadFirmware({ name: 'Xproto Watch · Build 4143', demo: true },
+    async () => (await files)[0], async () => (await files)[1]);
+}
+byId('watch-demo').onclick = loadWatch;
+byId('watch-probes').onchange = event => worker?.postMessage({ type: 'watch-probes', value: event.target.value });
 byId('open').onclick = () => fileInput.click();
 fileInput.onchange = () => {
-  const file = fileInput.files[0];
+  const files = [...fileInput.files];
   fileInput.value = '';
+  if (!files.length) return;
+  const flash = files.filter(f => !f.name.toLowerCase().endsWith('.eep'));
+  const eeprom = files.filter(f => f.name.toLowerCase().endsWith('.eep'));
+  if (flash.length !== 1 || eeprom.length > 1 || eeprom[0]?.size > maxFileSize) {
+    showLoadError('Eine Flash-HEX und optional die zugehörige .eep-Datei auswählen.');
+    return;
+  }
+  const file = flash[0];
   if (file) loadFirmware({ name: file.name, demo: false }, () => {
     if (file.size > maxFileSize) throw new Error('Die maximale Dateigröße beträgt 4 MiB.');
     return file.text();
-  });
+  }, () => eeprom[0]?.text());
 };
 byId('demo').onclick = loadDemo;
 function selectModel() {
   if (modelSelect.value === 'timer') { loadDemo(); return; }
+  if (modelSelect.value === 'xproto-watch') { loadWatch(); return; }
   loading = true;
   loadError = '';
   render();
@@ -245,7 +285,7 @@ function selectModel() {
 modelSelect.onchange = () => {
   const url = new URL(location.href);
   if (modelSelect.value === 'timer') url.searchParams.delete('board');
-  else url.searchParams.set('board', 'braumeister');
+  else url.searchParams.set('board', modelSelect.value);
   history.replaceState(null, '', url);
   selectModel();
 };
@@ -254,6 +294,7 @@ volume.onchange = speed.onchange = () => {
   render();
 };
 for (const key of softkeys) key.onclick = () => worker?.postMessage({ type: 'key', pin: Number(key.dataset.pin) });
+for (const key of watchKeys) key.onclick = () => worker?.postMessage({ type: 'key', pin: Number(key.dataset.watchPin) });
 document.addEventListener('keydown', event => {
   if (modelSelect.value !== 'braumeister' || !/^[1-4]$/.test(event.key) || event.repeat ||
       event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input, select, textarea, [contenteditable=true]')) return;
@@ -270,5 +311,6 @@ document.addEventListener('visibilitychange', () => {
 new ResizeObserver(drawScope).observe(canvas);
 new ResizeObserver(() => thermalPlot.draw()).observe(byId('thermal-plot'));
 setupWifi(() => { worker?.postMessage(wifiSettings()); render(); });
-if (new URL(location.href).searchParams.get('board') === 'braumeister') modelSelect.value = 'braumeister';
+const requestedModel = new URL(location.href).searchParams.get('board');
+if (['braumeister', 'xproto-watch'].includes(requestedModel)) modelSelect.value = requestedModel;
 selectModel();

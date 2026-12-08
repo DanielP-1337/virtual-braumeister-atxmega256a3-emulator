@@ -104,7 +104,7 @@ test('a missing MOVW byte or an invalid fall-through leaves the destination and 
 });
 
 test('neighboring opcode families still trap and each failure cites its own opcode', () => {
-  for (const opcode of [0x00ff, 0x0308, 0xffff]) {
+  for (const opcode of [0x00ff, 0xffff]) {
     const cpu = machine();
     loadWord(cpu, 0, opcode);
     const before = cpu.state();

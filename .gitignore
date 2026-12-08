@@ -23,6 +23,7 @@
 !/docs/results/
 /docs/results/*
 !/docs/results/*.md
+!/docs/results/xproto-watch-xy.png
 !/docs/results/reset-runs.json
 !/docs/results/ha-bridge-parallel-2026-12-06.json
 !/docs/results/menu-screens/
@@ -273,3 +274,11 @@ __pycache__/
 !/boards/braumeister/
 /boards/braumeister/*
 !/boards/braumeister/*.mjs
+!/boards/xproto-watch/
+!/boards/xproto-watch/*.mjs
+!/examples/xproto-watch/
+/examples/xproto-watch/*
+!/examples/xproto-watch/watch.hex
+!/examples/xproto-watch/watch.eep
+!/examples/xproto-watch/source.zip
+!/examples/xproto-watch/Build-Watch.ps1

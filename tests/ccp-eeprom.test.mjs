@@ -196,6 +196,21 @@ test('CCP protected erase/write is busy until its deadline and commits only the 
   poll.verifyStorage(true);
 });
 
+test('EEPROM programming blocks command changes until the completion edge', () => {
+  const f = fixture([KEY, STD]);
+  f.step(2);
+  const until = f.nvm.activity.pending.completeCycle;
+  f.cpu.advanceCycles(until - 1 - f.cpu.cycles);
+  f.cpu.write(0x1ca, 0x02); // Attempt READ_CALIB_ROW while NVMBUSY.
+  assert.equal(f.cpu.read(0x1ca), 0x35);
+  assert.equal(f.nvm.productionSignatureSelected, false);
+  f.verifyStorage(false);
+  f.cpu.write(0x1ca, 0, until);
+  f.verifyStorage(true);
+  f.cpu.advanceCycles(1);
+  assert.equal(f.cpu.read(0x1ca), 0);
+});
+
 test('CCP protected buffer erase clears only the volatile slots at its own deadline', () => {
   const f = fixture([ST_X, KEY, sts(0x1cb, 17)], { command: 0x36 });
   f.step(1);

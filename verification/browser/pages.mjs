@@ -135,9 +135,40 @@ try {
   await status('Keine Firmware');
   assert.equal(await page.locator('#board-model').inputValue(), 'braumeister');
   assert.equal(await page.locator('#filename').textContent(), '–');
+  await page.selectOption('#board-model', 'xproto-watch');
+  await status('Läuft');
+  await page.waitForFunction(() => Number(document.querySelector('#divider').textContent) >= 1);
+  const watchImage = () => page.locator('#watch-lcd').evaluate(canvas => canvas.toDataURL());
+  const about = await watchImage();
+  await button('KML, Mitte links').click();
+  await page.waitForFunction(previous => document.querySelector('#watch-lcd').toDataURL() !== previous, about);
+  for (const width of [1280, 320]) {
+    await checkLayout(width, 'watch-' + width);
+    const lcd = await page.locator('#watch-lcd').boundingBox();
+    const stage = await page.locator('#watch-stage').boundingBox();
+    assert.ok(Math.abs(lcd.width - lcd.height) < 1, 'watch pixels stay square');
+    const keys = {};
+    for (const [pin, name] of ['KBR', 'K3', 'K2', 'K1', 'KBL', 'KML', 'KUR', 'KUL'].entries()) {
+      const key = page.locator('[data-watch-pin="' + pin + '"]');
+      assert.equal((await key.textContent()).trim(), name);
+      keys[name] = await key.boundingBox();
+      const { x, width: keyWidth } = keys[name];
+      assert.ok(x >= stage.x && x + keyWidth <= stage.x + stage.width, name + ' fits');
+      await key.click({ trial: true });
+    }
+    for (const name of ['K1', 'K2', 'K3']) assert.ok(keys[name].y >= lcd.y + lcd.height, name + ' below LCD');
+    assert.ok(keys.K1.x < keys.K2.x && keys.K2.x < keys.K3.x);
+    assert.ok(keys.KUL.y < keys.KML.y && keys.KML.y < keys.KBL.y && keys.KUR.y < keys.KBR.y);
+    for (const name of ['KUL', 'KML', 'KBL']) assert.ok(keys[name].x + keys[name].width <= lcd.x);
+    for (const name of ['KUR', 'KBR']) assert.ok(keys[name].x >= lcd.x + lcd.width);
+  }
+  await button('Pause').click();
+  await status('Pausiert');
+  await button('Reset').click();
+  await page.waitForFunction(() => document.querySelector('#divider').textContent === '0');
   assert.deepEqual(problems, []);
   console.log('Verified in ' + channel + ' ' + browser.version() + ' at ' + url +
-    ' — LED, board selection, SPI LCD, four PORTF keys, pause/step/reset, responsive layout and offline HEX import.');
+    ' — LED, board selection, SPI LCD, panel keys, eight watch keys, pause/step/reset, responsive layout and offline HEX import.');
 } finally {
   await browser?.close();
   if (local) await new Promise(resolve => local.server.close(resolve));

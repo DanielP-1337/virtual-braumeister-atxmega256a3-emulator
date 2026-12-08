@@ -96,7 +96,8 @@ export class GPIOController {
     } else if (offset >= 0x10 && offset <= 0x17) {
       const isc = value & 7;
       if (isc >= 4 && isc <= 6) this.fail(name, offset, 'write', 'GPIO_RESERVED_CONFIGURATION', 'Reserved GPIO input/sense configuration', value);
-      p.pinctrl[offset - 0x10] = value;
+      const mask = this.consumeMultiPinMask?.() || (1 << (offset - 0x10));
+      for (let pin = 0; pin < 8; pin++) if (mask & (1 << pin)) p.pinctrl[pin] = value;
     } else this.fail(name, offset, 'write', offset === 8 ? 'GPIO_READ_ONLY' : 'GPIO_UNSUPPORTED_REGISTER', 'Read-only or unsupported GPIO register', value);
     this.outputChanged?.[name]?.(offset, cycle);
     this.emit(name, offset, 'write', value, before);

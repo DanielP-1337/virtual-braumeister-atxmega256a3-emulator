@@ -4,6 +4,7 @@ import { PinTrace } from './scope.mjs';
 import { BraumeisterBoard, hasVerifiedWaitLoops } from '../boards/braumeister/board.mjs';
 import { TIME_TICKS_PER_SECOND } from '../src/peripherals/system-clock.mjs';
 import { BridgeLink } from './bridge-link.mjs';
+import { WatchBoard } from '../boards/xproto-watch/board.mjs';
 
 let entry, localEntry, board, trace, fault;
 let profile = 'timer', latestRequest = 0;
@@ -12,6 +13,7 @@ let startTime, startCycles, lastReport;
 let litres = 20, speed = 4;
 let wifiMode = 'off', relayPort = 4173, eui, savedEeprom, link;
 let activeWifiMode = 'off', activePort = 0;
+let watchProbes = 'lissajous';
 let startTicks = 0, rateTime, rateTicks, actualSpeed = null;
 const wake = new MessageChannel();
 let generation = 0, wakePending = false;
@@ -41,16 +43,18 @@ function reset(nextEntry, nextProfile) {
   const nextTrace = nextProfile === 'timer' ? new PinTrace() : null;
   const nextBoard = nextTrace
     ? new TimerBoard(nextEntry.image, { onPinChange: (cycle, drive) => nextTrace.record(cycle, drive) })
+    : nextProfile === 'xproto-watch' ? new WatchBoard(nextEntry.image, { eeprom: nextEntry.eeprom })
     : new BraumeisterBoard(nextEntry.image, { verifiedWaitLoops: nextEntry.verifiedWaitLoops, litres, operatorPlayback: true, wifi });
   stop();
   link?.close();
   link = nextLink;
-  activeWifiMode = nextTrace ? 'off' : wifiMode;
+  activeWifiMode = nextProfile === 'braumeister' ? wifiMode : 'off';
   activePort = relayPort;
   entry = nextEntry;
   profile = nextProfile;
   trace = nextTrace;
   board = nextBoard;
+  if (nextProfile === 'xproto-watch') board.scope.probes = watchProbes;
   fault = null;
   actualSpeed = null;
 }
@@ -93,7 +97,7 @@ function snapshot(type = 'state', details = {}) {
 function anchor(now) {
   startTime = rateTime = now;
   startCycles = board.cpu.cycles;
-  startTicks = rateTicks = board.machine?.systemClock.timeAt(startCycles) ?? 0;
+  startTicks = rateTicks = board.machine?.systemClock.timeAt(startCycles) ?? board.ticks?.() ?? 0;
   actualSpeed = null;
 }
 
@@ -110,6 +114,7 @@ function tick() {
   const clock = board.machine?.systemClock;
   const due = brewing
     ? clock.cycleAt(startTicks + Math.floor((now - startTime) * speed * TIME_TICKS_PER_SECOND / 1000))
+    : profile === 'xproto-watch' ? board.cycleAt(startTicks + Math.floor((now - startTime) * 32_000))
     : startCycles + Math.floor((now - startTime) * RESET_CLOCK_HZ / 1000);
   const target = brewing ? due : Math.min(due, board.cpu.cycles + RESET_CLOCK_HZ / 20);
   try {
@@ -141,6 +146,11 @@ function tick() {
 }
 
 self.onmessage = async ({ data }) => {
+  if (data.type === 'watch-probes' && ['lissajous', 'square'].includes(data.value)) {
+    watchProbes = data.value;
+    if (profile === 'xproto-watch' && board) board.scope.probes = watchProbes;
+    return;
+  }
   if (data.type === 'visibility') {
     hidden = data.hidden;
     if (!hidden) link?.stopClock();
@@ -189,11 +199,12 @@ self.onmessage = async ({ data }) => {
     try {
       const candidate = parseHex(data.text);
       if (!candidate.present[0] || !candidate.present[1]) throw new Error('Das erste Befehlswort am Resetvektor fehlt (Byte 0x000000).');
-      const verifiedWaitLoops = !data.source.demo && await hasVerifiedWaitLoops(candidate);
+      const verifiedWaitLoops = data.profile !== 'xproto-watch' && !data.source.demo && await hasVerifiedWaitLoops(candidate);
       if (data.id !== latestRequest) return;
-      const loaded = { image: candidate, source: data.source, verifiedWaitLoops };
+      const eeprom = data.eepromText == null ? undefined : parseHex(data.eepromText, 4096).flash;
+      const loaded = { image: candidate, source: data.source, verifiedWaitLoops, eeprom };
       reset(loaded, data.profile);
-      if (!data.source.demo) localEntry = loaded;
+      if (!data.source.demo && data.profile !== 'xproto-watch') localEntry = loaded;
       snapshot('ready', { id: data.id, source: data.source });
     } catch (error) {
       self.postMessage({ type: 'load-error', id: data.id, message: error.message });
@@ -201,6 +212,10 @@ self.onmessage = async ({ data }) => {
     return;
   }
   if (!board) return;
+  if (data.type === 'key' && profile === 'xproto-watch' && running && !fault) {
+    board.press(data.pin);
+    return;
+  }
   if (data.type === 'key' && profile === 'braumeister' && running && !fault) {
     board.keys.press(data.pin);
     return;
