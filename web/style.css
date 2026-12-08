@@ -128,6 +128,7 @@ footer { justify-content: space-between; gap: 16px; margin: 20px 0 28px; color: 
 }
 @media (max-width: 660px) {
   .shell { padding: 0 16px }.masthead-inner { min-height: 54px }.layout { grid-template-columns: minmax(0, 1fr) }
+  h1 { font-size: clamp(2rem, 10vw, 2.4rem); overflow-wrap: anywhere }
   .intro { padding: 24px 0 18px }.card-head { min-height: 51px; padding-inline: 16px }.controls { gap: 5px }
   .firmware-content, .scope-body, .registers { padding-inline: 16px }.board-stage { min-height: 195px; padding-block: 17px }
   .pcb { height: 154px }.board-foot { padding-inline: 16px }.scope { grid-row: 3 }
