@@ -62,7 +62,7 @@ function verifyPanelIdleDeadlines(state) {
   assert.equal(b.machine.tcc0.overflowFlag, true);
 }
 
-for (const [screen, state] of [['mash rest', 2820], ['manual temperature editor', 4007], ['recipe list', 6010]]) {
+for (const [screen, state] of [['mash rest', 2820], ['hop alarm', 3080], ['manual temperature editor', 4007], ['recipe list', 6010]]) {
   test(`operator idle sleep in the ${screen} stops before ADC expiry, key scan and physical RTC deadlines`,
     () => verifyPanelIdleDeadlines(state));
 }
