@@ -56,3 +56,17 @@ Für den direkten Vergleich lief das gleiche Rezept erneut vom kalten Kessel bis
 Ein zweiter vollständiger Sud lief im lokalen Edge-Bedienfeld. Der Test wählte 16× für das Aufheizen und wechselte rund 29 Sekunden vor dem ersten Hopfenalarm auf **1×**. Die Bridge erhielt **1,18 Sekunden** nach der ersten Alarmmeldung den nächsten Status-POST und lieferte darin die Taste. **3,76 Sekunden nach dem ersten Auftrag** bestätigte sie die Quittung. Danach lief der Sud bei 16× über Brauende, Whirlpool und „Prost!“ ins Hauptmenü. Alle 16 Aktionen hatten genau einen Auftrag und eine Bestätigung.
 
 In einem früheren Browserdurchlauf war die Hopfenquittung bei 1× ebenfalls erfolgreich. Am Brauende hatte der Testclient bereits bei Bildschirm `3450` quittiert, während die Firmware noch `pH` (Heizung an) meldete. Die Bridge lehnte dies mit HTTP 409 ab. Der abschließende Test wartete auf `3450/ph/010`, bevor er die Brauende-Bestätigung sendete.
+
+## Hopfenquittung auf GitHub Pages bei 1×
+
+Am 9. Dezember 2026 bestätigte die lokale Bridge 0.7.0 die Hopfengabe mit dem auf GitHub Pages veröffentlichten Emulator **beim ersten Versuch**. Die fünf in Edge geprüften Dateien, darunter `boards/braumeister/idle-panel.mjs`, stimmten bytegenau mit Commit `bd59b65` überein. Für denselben 10-Liter-Testsud lief das Aufheizen bei 16×. Ab Kochbeginn bis zur Hopfenquittung war 1× eingestellt. Beim Alarm zeigte das Bedienfeld ein erreichtes Tempo von 1,0×. [Veröffentlichtes Bedienfeld](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=braumeister) · [Pages-Deployment für bd59b65](https://github.com/DanielP-1337/virtual-braumeister-atxmega256a3-emulator/actions/runs/48390398086)
+
+Auf die erste Alarmmeldung `3080/qH/010` folgte genau ein Auftrag `acknowledge_hop_addition`. Der nächste Status-POST traf **2,86 Sekunden nach der Alarmmeldung** ein. Mit der Antwort lieferte die Bridge einmal die Taste `$k=4`.
+
+| Messstrecke an der Bridge | Echtzeit |
+| --- | ---: |
+| Eingang des Auftrags bis zur Zustellung der Taste | 2,80 s |
+| Zustellung bis zur Bestätigung durch den Firmwarestatus `3070/qH/000` | 2,64 s |
+| Eingang des Auftrags bis zum Ergebnis `confirmed` | **5,44 s** |
+
+Mit der Zustellung beginnt die fünfsekündige Frist für die Rückmeldung. Damit lagen Abholung und Bestätigung jeweils innerhalb ihrer Frist. Die Bridge bestätigte alle 16 Bedienaktionen des Suds beim ersten Versuch. Nach „Prost!“ meldete die Firmware Hauptmenü `101`, Pumpe und Heizung aus und keinen Alarm. [Zeitlimit bei der Zustellung in Bridge 0.7.0](https://github.com/omphteliba/ha-speidel-braumeister/blob/v3.4.0/braumeister_bridge/app/bridge.py#L642)
