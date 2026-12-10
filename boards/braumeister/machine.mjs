@@ -104,7 +104,7 @@ export function resetProfileMachine(image, inputs) {
   bus.attachPMIC(pmic);
   const nvm=new NVMController({productionSignature:inputs.signature.bytes,timeBase:clock,pageBuffer:new EEPROMPageBuffer(storage)});
   nvm.register(mmio,{fault,clock:()=>cpu.cycles,context:timedContext});
-  const eeprom=bus.attachEEPROM(nvm,{programming:{eraseWriteCycles:24000}});
+  const eeprom=bus.attachEEPROM(nvm,{mappedWrites:true,programming:{eraseWriteCycles:24000}});
   function advanceEvents(cycle) {
     if(nvm.activity.pending)nvm.advanceTo(cycle);
     if(spic.needsClock && (!(gpio.ports.C.dir & 16) || (spic.busy && spic.pending.frame.completeCycle <= cycle)))spic.advanceTo(cycle);

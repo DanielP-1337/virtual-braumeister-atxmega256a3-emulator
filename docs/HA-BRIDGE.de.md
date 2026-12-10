@@ -4,6 +4,8 @@ Diese Anleitung gilt für die stabile **Braumeister Bridge 0.7.0** und die Home-
 
 Der virtuelle Braumeister bekommt eine eigene, 16-stellige Geräte-ID mit `02` am Anfang. Die Firmware sendet Temperatur, Bildschirm und Rezeptplätze an den Geräteeingang der Braumeister Bridge. In der Antwort erhält sie Menütasten und Rezeptaufträge. Die HEX-Datei bleibt im Browser.
 
+Auch BrewControl 1.1.31 hat im Emulator Rezeptdaten und den Hauptmenüstatus an die Bridge 0.7.0 gemeldet. Bei dieser Firmware vergingen auf dem Testrechner 20 Sekunden zwischen zwei Statusmeldungen. Mit der regulären Fünf-Sekunden-Frist lief der Menüauftrag vor der Zustellung ab. Mit 90 Sekunden in der Testinstanz bestätigte die Bridge das Öffnen und Schließen der Einstellungen. Der Test am physischen Braumeister steht aus. [Messwerte und Vergleich mit 1.1.27](results/BREWCONTROL-1.1.31-BRIDGE.md)
+
 ## WLAN am Notebook ausprobieren
 
 Im Bedienfeld unter **WLAN-Modul** die Option **Virtuelles WLAN** auswählen, die eigene HEX laden und **Starten** drücken. Läuft bereits ein Sud, übernimmt **Reset** die Auswahl beim Neustart. Das simulierte Netz heißt **BrewLab**. Für diesen Modus genügt der Browser. [Bedienfeld öffnen](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=braumeister)

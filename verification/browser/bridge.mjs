@@ -110,7 +110,7 @@ try {
   console.log('The same device reported its uploaded recipe again after a reload.');
 
   // The actual LCD must also expose the WLAN module to the operator. Wait for
-  // each cyan menu selection before sending the next physical softkey pulse.
+  // each yellow menu selection before sending the next physical softkey pulse.
   await until('main menu after reload', async () => {
     const [device] = await devices();
     return device.bm_stat_received > before.bm_stat_received && device.bm_stat?.split(';')[3]?.split('X')[3] === '101';
@@ -121,7 +121,7 @@ try {
     if (row > 0) await key(2);
     await until('settings selection ' + row, () => page.locator('#lcd').evaluate((canvas, y) => {
       const [r, g, b] = canvas.getContext('2d').getImageData(10, y, 1, 1).data;
-      return r < 80 && g > 170 && b > 170;
+      return r > 170 && g > 170 && b < 80;
     }, 46 + row * 18));
   }
   await key(4);

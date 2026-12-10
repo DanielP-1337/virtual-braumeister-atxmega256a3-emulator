@@ -51,11 +51,11 @@ def render(raw, destination, *, survey=False, power_on=None):
             else:
                 selected = payload[1]
             continue
-        if selected in (0x44, 0x45, 0x46, 0x4E, 0x4F) and len(payload) == 2:
+        if len(payload) == 2 and (selected in (0x01, 0x44, 0x45, 0x46, 0x4E, 0x4F) or (power_on and selected in controls)):
             regs[selected] = int.from_bytes(payload, "big")
             require_cursor.discard(selected)
-        elif power_on and selected in controls and len(payload) == 2:
-            initialization[hex(selected)] += 1
+            if power_on and selected in controls:
+                initialization[hex(selected)] += 1
         elif selected == 0x22:
             if not all(r in regs for r in (0x44, 0x45, 0x46, 0x4E, 0x4F)):
                 invalid.append((frame, "incomplete window", len(payload)))
@@ -87,9 +87,11 @@ def render(raw, destination, *, survey=False, power_on=None):
                     raise ValueError(f"Write exceeds pixel window at {frame}")
                 continue
             windows += 1
+            bgr = regs.get(0x01, 0) & 0x0800
             for i in range(0, len(payload), 3):
                 k = 4 * (y*w+x)
-                buf[k:k+3] = payload[i:i+3]
+                color = payload[i:i+3]
+                buf[k:k+3] = color[::-1] if bgr else color
                 buf[k+3] = 255
                 writes += 1
                 x += 1

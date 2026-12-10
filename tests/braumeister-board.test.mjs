@@ -10,9 +10,19 @@ import { panelTestHex } from '../verification/browser/panel-fixture.mjs';
 import { Kettle } from '../boards/braumeister/kettle.mjs';
 import { createBrewEeprom, sensorCode } from '../boards/braumeister/brew-profile.mjs';
 import { ADCASingleConversion } from '../src/peripherals/adca-conversion.mjs';
+import { NVM_BASE, NVM_REGISTERS } from '../src/peripherals/nvm.mjs';
 import { TIME_TICKS_PER_SECOND } from '../src/peripherals/system-clock.mjs';
 import { PanelIdle } from '../boards/braumeister/idle-panel.mjs';
 import { advanceLcdTransfer } from '../boards/braumeister/lcd-transfer.mjs';
+
+test('Braumeister buffers mapped EEPROM stores with the erase/write page command selected', () => {
+  const { cpu } = new BraumeisterBoard(parseHex(panelTestHex()));
+  cpu.write(NVM_BASE + NVM_REGISTERS.CTRLB, 0x08); // EEMAPEN
+  cpu.write(NVM_BASE + NVM_REGISTERS.CMD, 0x35);
+  cpu.write(0x1380, 0x5a);
+  assert.equal(cpu.read(NVM_BASE + NVM_REGISTERS.STATUS) & 0x02, 0x02); // EELOAD
+  assert.equal(cpu.read(0x1380), 0xff); // The store only loads the page buffer.
+});
 
 test('a folded LCD register write uses the real SPI peer and yields at a deadline inside a command', () => {
   const b = new BraumeisterBoard(parseHex(panelTestHex()));
@@ -199,6 +209,24 @@ test('LCD stream handles split commands, cursor advance, deselect and clipped fu
   assert.equal(d.takeFrame(), null);
   d.transfer(0x10, 0x22); d.transfer(8, 1); d.transfer(8, 2); d.transfer(8, 3);
   assert.equal(d.writes, 4);
+});
+
+test('the LCD uses the current BGR bit for each display RAM write', () => {
+  const display = new BrewDisplay();
+  function write(register, ...bytes) {
+    display.transfer(0, 0);
+    display.transfer(0, register);
+    for (const byte of bytes) display.transfer(8, byte);
+  }
+  write(0x46, 0, 2); // Three pixels in one row.
+  write(0x22, 0x16, 0xf2, 0xfe);
+  write(0x01, 0x38, 0xef); // BrewControl enables BGR.
+  write(0x22, 0x16, 0xf2, 0xfe);
+  write(0x01, 0x30, 0xef); // Clear only the BGR bit.
+  write(0x22, 0x16, 0xf2, 0xfe);
+  assert.deepEqual([...display.rgba.slice(0, 12)], [
+    0x16, 0xf2, 0xfe, 255, 0xfe, 0xf2, 0x16, 255, 0x16, 0xf2, 0xfe, 255,
+  ]);
 });
 
 test('synthetic RTC random-read pointer advances on actual transfers and battery SRAM stays in memory', () => {

@@ -2,7 +2,7 @@ export const LCD_WIDTH = 320;
 export const LCD_HEIGHT = 240;
 
 // Logical LCD wiring from the cold-start SPI decoder. PC4 selects the LCD
-// (active low), PC3 selects data. Pixels arrive as RGB triplets on SPIC.
+// (active low), PC3 selects data. Each SPIC pixel occupies three bytes.
 export class BrewDisplay {
   constructor() {
     this.rgba = new Uint8ClampedArray(LCD_WIDTH * LCD_HEIGHT * 4);
@@ -49,7 +49,10 @@ export class BrewDisplay {
     // Clip excess pixels in the uniform full-screen clear at power-on.
     if (left > x || x > right || right >= LCD_WIDTH || top > y || y > bottom || bottom >= LCD_HEIGHT) return;
     const p = 4 * (y * LCD_WIDTH + x);
-    const red = rgb >>> 16, green = (rgb >>> 8) & 255, blue = rgb & 255;
+    // Driver Output Control (R01h), bit 11 selects BGR for writes to display RAM.
+    const bgr = (r[0x01] & 0x0800) !== 0;
+    const first = rgb >>> 16, green = (rgb >>> 8) & 255, last = rgb & 255;
+    const red = bgr ? last : first, blue = bgr ? first : last;
     if (this.rgba[p] !== red || this.rgba[p + 1] !== green || this.rgba[p + 2] !== blue || this.rgba[p + 3] !== 255) {
       this.rgba.set([red, green, blue, 255], p);
       this.dirty = true;

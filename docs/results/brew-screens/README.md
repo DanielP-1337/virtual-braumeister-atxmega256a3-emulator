@@ -4,6 +4,8 @@ The original BrewControl 1.1.27 firmware drew these 320 × 240 screens. The firs
 
 The numbers beside the captions are firmware dispatcher states. Temperatures and recipes are emulator inputs. Each distinct image from the 80 saved checkpoints across 11 brew runs appears once. A separate earlier capture of the recipe list follows the gallery.
 
+The archived PNGs preserve SPI byte order. The cyan buttons in these captures appear yellow on the emulated LCD when BrewControl sets its BGR bit.
+
 ## Recipe selection and pump priming
 
 This continuous boot used a 72 °C mash-in target and a constant reading of 73.0 °C. The P indicator and the progress bar change while the priming message stays on the screen.

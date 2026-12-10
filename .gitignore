@@ -24,6 +24,7 @@
 /docs/results/*
 !/docs/results/*.md
 !/docs/results/xproto-watch-xy.png
+!/docs/results/brewcontrol-1.1.31-main-menu.png
 !/docs/results/reset-runs.json
 !/docs/results/ha-bridge-parallel-2026-12-06.json
 !/docs/results/menu-screens/

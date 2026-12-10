@@ -47,7 +47,16 @@ try {
       const bitmap = await createImageBitmap(new Blob([Uint8Array.from(bytes)], { type: 'image/png' }));
       const ctx = new OffscreenCanvas(320, 240).getContext('2d');
       ctx.drawImage(bitmap, 0, 0);
-      return rects.map(rect => [...ctx.getImageData(...rect).data]);
+      return rects.map(rect => {
+        // The archived PNGs retain SPI byte order. BrewControl selects BGR on the panel.
+        const pixels = ctx.getImageData(...rect).data;
+        for (let i = 0; i < pixels.length; i += 4) {
+          const first = pixels[i];
+          pixels[i] = pixels[i + 2];
+          pixels[i + 2] = first;
+        }
+        return [...pixels];
+      });
     }, { bytes: [...ref], rects });
     await page.waitForFunction(({ reference, rects }) => {
       const message = document.querySelector('#notice').textContent;
@@ -64,7 +73,7 @@ try {
     const buf = document.querySelector('#lcd').getContext('2d').getImageData(0, 0, 320, 240).data;
     for (let y = 0; y < 28; y++) buf.fill(0, 4 * (320 * y + 231), 4 * (320 * y + 278));
     const sha = new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
-    return [...sha].map(v => v.toString(16).padStart(2, '0')).join('') === '6bfdd14593100a50cf5b05260eb12d3cf6f93f43444ba440b5820f3e332fc29f';
+    return [...sha].map(v => v.toString(16).padStart(2, '0')).join('') === '16304c603869e87567c8044a5b00f0561fd7e0b2ac3d54c89193e499c3ad0539';
   }, null, { timeout: 10000 });
   assert.ok(Math.abs((await value('water')) - 12) < .3);
   const speeds = [];
