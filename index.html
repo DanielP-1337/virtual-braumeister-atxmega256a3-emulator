@@ -10,6 +10,7 @@
   <title>XMEGA Labor · ATxmega256A3</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./web/style.css">
+  <link rel="stylesheet" href="./web/camera.css">
   <script type="module" src="./web/app.mjs"></script>
 </head>
 <body>
@@ -36,7 +37,7 @@
     </div>
 
     <div class="model-picker"><label for="board-model">Platinenmodell</label>
-      <select id="board-model"><option value="timer">Referenzplatine · Timer-LED</option><option value="braumeister">Braumeister 20 L · Steuerung</option><option value="xproto-watch">Xproto Watch · Oszilloskop-Uhr</option></select>
+      <select id="board-model"><option value="timer">Referenzplatine · Timer-LED</option><option value="braumeister">Braumeister 20 L · Steuerung</option><option value="xproto-watch">Xproto Watch · Oszilloskop-Uhr</option><option value="bluefox">mvBlueFOX · Virtuelle Kamera</option></select>
       <div id="brew-controls" hidden>
         <label for="volume">Malzrohr</label>
         <select id="volume"><option value="10">10 L · kurzes Malzrohr</option><option value="20" selected>20 L · Standardmalzrohr</option></select>
@@ -61,6 +62,20 @@
               <div class="ground"><i></i></div>
             </div>
           </div>
+        </div>
+        <div id="camera-stage" hidden>
+          <div class="camera-monitor">
+            <div class="camera-screen">
+              <canvas id="camera-image" width="320" height="240" role="img" aria-label="Letztes Bild der virtuellen Kamera"></canvas>
+              <button type="button" id="camera-target" aria-label="Messfeld mit den Pfeiltasten verschieben oder mit Eingabe zentrieren" disabled><canvas id="camera-field" width="640" height="480" aria-hidden="true"></canvas></button>
+              <span id="camera-empty">Warte auf Trigger an PC0 …</span>
+            </div>
+          </div>
+          <dl class="camera-readings">
+            <div><dt>Letztes Ergebnis</dt><dd id="camera-decision" role="status">–</dd></div>
+            <div><dt>Grauwert / Grenze</dt><dd id="camera-mean">–</dd></div>
+            <div><dt>Trigger bis PD2</dt><dd id="camera-time">–</dd></div>
+          </dl>
         </div>
         <div id="watch-stage" hidden>
           <div class="watch-assembly">
@@ -105,6 +120,36 @@
           <button type="button" id="open" class="file-button">HEX-Datei öffnen</button>
           <input id="file" type="file" accept=".hex,.ihex,.ihx" hidden>
           <p>Deine Datei bleibt im Arbeitsspeicher dieses Tabs.</p>
+          <div class="demo-info" id="camera-info" hidden>
+            <h3>Bohrungsprüfung</h3>
+            <p>Alle 100 ms löst die Demo eine Aufnahme aus. Liegt der mittlere Grauwert im Messfeld unter der Grenze, setzt die Firmware PD0 auf High.</p>
+            <div class="links"><a href="./examples/bluefox/inspect.S" download>Quellcode</a><a href="./examples/bluefox/inspect.hex" download>Demo-HEX</a><button type="button" class="text-button" id="camera-demo">Demo laden</button></div>
+            <fieldset id="camera-inputs" class="camera-controls" disabled>
+              <legend>Bildquelle</legend>
+              <div class="camera-pair">
+                <select id="camera-source" aria-label="Bildquelle">
+                  <option value="part">Werkstück</option><option value="bars">Farbbalken</option>
+                  <option value="sequence" disabled>Eigene Bilder</option>
+                </select>
+                <button type="button" id="camera-open">Bilder öffnen</button>
+                <input type="file" id="camera-files" multiple accept="image/png,image/jpeg" hidden>
+              </div>
+              <p id="camera-file-hint" aria-live="polite">Bis zu 16 PNG- oder JPEG-Bilder, nur lokal.</p>
+              <label id="camera-offset-row" class="camera-range" for="camera-offset">Bohrungsversatz <output id="camera-offset-value" for="camera-offset">0 px</output>
+                <input id="camera-offset" type="range" min="0" max="96" step="1" value="0">
+              </label>
+              <label class="camera-range" for="camera-threshold">Grenzwert <output id="camera-threshold-value" for="camera-threshold">100</output>
+                <input id="camera-threshold" type="range" min="0" max="255" step="1" value="100">
+              </label>
+              <label class="camera-range" for="camera-exposure">Belichtung <output id="camera-exposure-value" for="camera-exposure">4 ms</output>
+                <input id="camera-exposure" type="range" min="1" max="40" step="1" value="4">
+              </label>
+              <div class="camera-pair">
+                <label class="camera-connection"><input type="checkbox" id="camera-connected" checked> Verbunden</label>
+                <button type="button" id="camera-next" disabled>Einzelaufnahme</button>
+              </div>
+            </fieldset>
+          </div>
           <div class="demo-info" id="timer-info"><h3>Timer-Demo</h3><p>TCC0 schaltet die LED alle 500&nbsp;ms um.</p>
             <div class="links"><a href="./examples/timer-blink/blink.S" download>Quellcode</a><a href="./examples/timer-blink/blink.hex" download>Demo-HEX</a><button type="button" id="demo" class="text-button">Demo laden</button></div>
           </div>
@@ -136,6 +181,23 @@
         </div>
       </section>
 
+      <section id="camera-tools" class="card" aria-labelledby="camera-tools-title" hidden>
+        <div class="card-head"><h2 id="camera-tools-title">Sensor &amp; Messfeld</h2><span class="format" id="camera-format">640 × 480</span></div>
+        <fieldset class="camera-controls" id="camera-options" disabled>
+          <div class="camera-options-row">
+            <label>Bildverarbeitung
+              <select id="camera-mode"><option value="mono">Mono8</option><option value="bayer">Bayer GRBG → RGB</option></select>
+            </label>
+            <label>Binning
+              <select id="camera-binning"><option value="1">1 × 1</option><option value="2" selected>2 × 2</option></select>
+            </label>
+            <button type="button" id="camera-save" disabled>PNG speichern</button>
+          </div>
+          <p>Das Messfeld umfasst 48 × 48 Sensorpixel. Mit einem Klick ins Bild oder den Pfeiltasten verschiebst du es.</p>
+          <div class="camera-pair"><span id="camera-position">Mitte · 320 / 240</span><button type="button" id="camera-center" class="text-button">Zentrieren</button></div>
+          <p id="camera-note" role="status"></p>
+        </fieldset>
+      </section>
       <section id="timer-scope" class="card scope" aria-labelledby="signal-title">
         <div class="card-head"><h2 id="signal-title">Signalverlauf</h2><span class="format">PC0 · letzte 2 s</span></div>
         <div class="scope-body">

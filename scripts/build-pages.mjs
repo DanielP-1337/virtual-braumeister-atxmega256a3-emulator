@@ -8,10 +8,13 @@ export const output = join(root, 'dist', 'pages');
 // firmware, board captures, and private inputs alongside the public sources.
 export const files = [
   'index.html', 'LICENSE', 'examples/timer-blink/blink.S', 'examples/timer-blink/blink.hex',
+  'examples/bluefox/inspect.S', 'examples/bluefox/inspect.hex',
+  ...['board', 'camera', 'sensor', 'targets'].map(name => 'boards/bluefox/' + name + '.mjs'),
   ...['watch.hex', 'watch.eep', 'source.zip', 'Build-Watch.ps1'].map(name => 'examples/xproto-watch/' + name),
   ...['board', 'display', 'scope'].map(name => 'boards/xproto-watch/' + name + '.mjs'),
   'web/app.mjs', 'web/scope.mjs', 'web/thermal-plot.mjs', 'web/worker.mjs', 'web/style.css',
   'web/bridge-link.mjs', 'web/wifi-panel.mjs',
+  'web/camera-panel.mjs', 'web/camera.css',
   ...['board', 'machine', 'display', 'keys', 'rtc', 'serial', 'calibration-wait', 'quiet-wait', 'counted-wait',
     'kettle', 'brew-profile', 'lcd-transfer', 'idle-panel', 'redpine', 'wifi-uart']
     .map(name => 'boards/braumeister/' + name + '.mjs'),

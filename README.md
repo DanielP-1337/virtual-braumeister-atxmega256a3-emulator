@@ -1,6 +1,6 @@
 # Virtual Braumeister ATxmega256A3 Emulator
 
-A JavaScript emulator for the ATxmega256A3. The same AVR interpreter runs the timer board, the legacy Braumeister 20 L controller, and the ATxmega256A3U-based Xproto Oscilloscope Watch. It executes firmware from the reset vector in the browser and in Node.js.
+A JavaScript emulator for the ATxmega256A3. The same AVR interpreter runs the timer board, the legacy Braumeister 20 L controller, the ATxmega256A3U-based Xproto Oscilloscope Watch, and a virtual camera inspection board. It executes firmware from the reset vector in the browser and in Node.js.
 
 ## Browser demo
 
@@ -9,6 +9,16 @@ The demo starts with a freely licensed AVR program. At the 2 MHz reset clock, TC
 Select **HEX-Datei öffnen** to load your own ATxmega256A3 flash image (Intel HEX, up to 4 MiB of text). The image starts paused at the reset vector. Select **Starten** to run, **Einzelschritt** to advance one instruction or take a pending interrupt, and **Reset** to restart the loaded image. An unsupported instruction or register access stops execution with its word PC and diagnostic. File selection and execution work offline once the demo has loaded. Closing or reloading the tab discards the local image.
 
 The timer board provides GPIO, TCC0, USARTD0 and the interrupt controller. The optional brewing board adds the 320 × 240 display, four softkeys and the controller's peripheral wiring. The ATxmega interpreter and the timer board have no dependency on the brewing board. [Open the Braumeister control panel](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=braumeister)
+
+### Virtual mvBlueFOX camera
+
+[Open the virtual mvBlueFOX camera on GitHub Pages](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=bluefox) or choose **mvBlueFOX · Virtuelle Kamera** under **Platinenmodell**. To run locally, start `node scripts/serve-pages.mjs` and add `?board=bluefox` to the local URL.
+
+The bundled ATxmega256A3 firmware triggers a virtual inspection every 100 ms. Move **Bohrungsversatz** from 0 to 96 px to move the bore out of the measurement field. The firmware reads an 8-bit grey value and changes PD0 from pass to reject. Uncheck **Verbunden** to exercise the 50 ms timeout on PD1.
+
+The browser can replay up to 16 local PNG or JPEG files and simulate mono or GRBG acquisition, bilinear colour reconstruction and digital 2×2 averaging. A virtual host handles the images. The board presents a GPIO interface to firmware and does not enumerate as a USB device or implement the Balluff SDK. The timing example uses published CCD220 parameters. The exact camera model and real host latency remain unverified. Run `node examples/bluefox/run.mjs` for a headless check. [German instructions and signal definitions](examples/bluefox/README.de.md) · [Camera model](boards/bluefox/camera.mjs) · [MIT firmware](examples/bluefox/inspect.S)
+
+For a separate **USB/IP camera test**, run `node examples/bluefox/usb.mjs --self-test --save` with Node.js 24. A local host enumerates a simulated USB 2.0 high-speed device over TCP, reads four frames through bulk IN and verifies the AVR results. The lab protocol uses the shared private test ID `1209:0001`. Operating-system attachment requires a USB/IP client. Balluff driver compatibility remains unverified. [Windows instructions, USB protocol and hardware profile capture](examples/bluefox/USB.de.md)
 
 ### Xproto Oscilloscope Watch
 
@@ -126,6 +136,7 @@ The firmware stores successive SPIC replies in the four SRAM cells at `0x4870` t
 |---|---|
 | `src/` | CPU, memory bus, peripherals, Intel HEX loader, and deterministic execution and discovery APIs |
 | `web/`, `examples/timer-blink/` | Browser workbench and the MIT timer LED firmware |
+| `boards/bluefox/`, `examples/bluefox/` | Virtual camera, image processing, trigger interface and inspection firmware |
 | `boards/braumeister/` | Optional brewing controller wiring, live LCD, button inputs and board-specific wait handling |
 | `tests/` | Independent instruction, timing, memory, peripheral, and runner tests |
 | `verification/` | Synthetic AVR assembly and comparison tools for GNU AVR and Atmel Studio |

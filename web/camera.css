@@ -1,0 +1,73 @@
+#camera-stage { flex: 1; display: flex; flex-direction: column }
+.camera-monitor {
+  display: grid; place-items: center; flex: 1; background: #192824;
+  padding: 18px; border-block: 1px solid var(--line);
+}
+.camera-screen { width: min(100%, 548px); aspect-ratio: 4 / 3; position: relative; background: #101b19 }
+#camera-image, #camera-field, #camera-target, #camera-empty {
+  position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; background: transparent;
+}
+#camera-target { cursor: crosshair; padding: 0; border: 0 }
+#camera-target:disabled { cursor: default }
+#camera-target:focus-visible { outline-color: #dbefa1 }
+#camera-empty { display: grid; place-items: center; color: #daebe1; font-size: .94rem; text-align: center; padding: 1em }
+.camera-readings {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  padding: 14px 22px; border-top: 1px solid var(--line); margin: 0; order: -1;
+}
+.camera-readings dt { font-size: .83rem; color: var(--muted) }
+.camera-readings dd { font: 600 1rem var(--mono); margin: 6px 0 0 }
+#camera-decision { font-family: inherit }
+#camera-decision[data-outcome=pass] { color: #087354 }
+#camera-decision[data-outcome=reject], #camera-decision[data-outcome=timeout] { color: #9c3d12 }
+#camera-stage:not([hidden]) ~ .board-foot { flex-wrap: wrap; row-gap: 4px; font-family: var(--mono) }
+.camera-controls { border: 0; padding: 0; margin: 0; min-width: 0 }
+.camera-controls legend, .camera-controls label { font-size: .88rem; font-weight: 600 }
+#camera-inputs { margin-top: 16px }
+#camera-inputs legend { margin-bottom: 6px; padding: 0 }
+.camera-controls select {
+  min-width: 0; max-width: 100%; font-family: inherit; font-size: .9rem; font-weight: 400;
+  padding: 7px; color: var(--ink); border-radius: 5px; background: white; border: 1px solid #bac8c0; min-height: 39px;
+}
+.camera-controls select:focus-visible, .camera-controls input:focus-visible { outline: 3px solid #b95418; outline-offset: 3px }
+.camera-controls input { accent-color: var(--teal); cursor: pointer }
+.camera-pair, .camera-options-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.camera-pair select { flex: 1 1 7em }
+.camera-pair button:not(.text-button) { padding-inline: 10px }
+#camera-file-hint { font-size: .8rem; overflow-wrap: anywhere }
+#camera-file-hint[data-error=true] { color: #9c3d12 }
+.camera-range { margin: 14px 0; display: grid; grid-template-columns: 1fr auto; gap: 4px }
+.camera-range output { font: .9rem var(--mono) }
+.camera-range input { grid-column: 1 / -1; width: 100%; margin: 0; min-height: 20px }
+.camera-connection { display: flex; align-items: center; gap: 7px; min-height: 39px }
+.camera-connection input { width: 17px; height: 17px; margin: 0 }
+#camera-options { padding: 0 22px 18px }
+.camera-options-row { align-items: end; justify-content: start; gap: 12px }
+.camera-options-row label { display: grid; gap: 5px }
+#camera-options p, #camera-options .camera-pair { font-size: .88rem; line-height: 1.45; color: var(--muted); margin-top: 10px }
+#camera-position { font-family: var(--mono) }
+#camera-options #camera-note[data-warning=true] { color: #894110 }
+#camera-note:empty { display: none }
+.layout:has(#camera-stage:not([hidden])) #frequency { white-space: nowrap }
+@media (min-width: 661px) and (max-width: 1010px) {
+  .layout:has(#camera-stage:not([hidden])) {
+    grid-template-columns: minmax(0, 1.4fr) minmax(285px, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+  .layout:has(#camera-stage:not([hidden])) .firmware { grid-column: 2; grid-row: 1 / 3 }
+  .layout:has(#camera-stage:not([hidden])) .diagnostics { grid-column: 1 / -1 }
+  .layout:has(#camera-stage:not([hidden])) .registers { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px }
+}
+@media (max-width: 940px) {
+  .camera-readings { grid-template-columns: 1fr 1fr }
+  .camera-readings div:first-child { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px }
+  .camera-readings div:first-child dd { margin: 0 }
+  .camera-monitor { padding: 10px }
+  #camera-options, .camera-readings, #camera-stage:not([hidden]) ~ .board-foot { padding-inline: 16px }
+}
+@media (pointer: coarse) {
+  .camera-controls button, .camera-controls select, .camera-connection, .camera-range input { min-height: 44px }
+}
+@media (max-width: 660px) {
+  .camera-readings { order: 0; border-top: 0; border-bottom: 1px solid var(--line) }
+}

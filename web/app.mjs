@@ -1,5 +1,6 @@
 import { ThermalPlot } from './thermal-plot.mjs';
 import { renderWifi, saveWifiEeprom, setupWifi, wifiSettings } from './wifi-panel.mjs';
+import { createCameraPanel } from './camera-panel.mjs';
 const byId = id => document.getElementById(id);
 const volume = byId('volume'), speed = byId('speed');
 const thermalPlot = new ThermalPlot(byId('thermal-plot'), byId('heat-start'), byId('heat-end'));
@@ -21,21 +22,25 @@ const formatInt = new Intl.NumberFormat('de-DE');
 const seconds = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const hex = (value, digits) => '0x' + value.toString(16).toUpperCase().padStart(digits, '0');
 const maxFileSize = 4 * 1024 * 1024;
-let worker = null, request = 0, demoText, watchFirmware;
+let worker = null, request = 0, demoText, watchFirmware, cameraFirmware;
 let current = null, frame = null, loading = false, loadError = '', workerError = '';
 let shownProfile = 'timer', havePanelPixels = false;
+const cameraPanel = createCameraPanel((data, transfer) => worker?.postMessage(data, transfer));
 
 function showProfile(profile) {
   if (shownProfile === profile) return;
+  if (shownProfile === 'bluefox') cameraPanel.leave();
   shownProfile = profile;
   const brew = profile === 'braumeister';
   const watch = profile === 'xproto-watch';
+  const camera = profile === 'bluefox';
   document.querySelector('h1').textContent = watch ? 'ATxmega256A3U' : 'ATxmega256A3';
   byId('watch-stage').hidden = byId('watch-info').hidden = !watch;
+  byId('camera-stage').hidden = byId('camera-tools').hidden = byId('camera-info').hidden = !camera;
   fileInput.multiple = watch;
   fileInput.accept = watch ? '.hex,.ihex,.ihx,.eep' : '.hex,.ihex,.ihx';
   byId('open').textContent = watch ? 'HEX und EEPROM öffnen' : 'HEX-Datei öffnen';
-  byId('timer-stage').hidden = byId('timer-scope').hidden = byId('timer-info').hidden = brew || watch;
+  byId('timer-stage').hidden = byId('timer-scope').hidden = byId('timer-info').hidden = profile !== 'timer';
   byId('brew-stage').hidden = byId('brew-info').hidden = byId('panel-notes').hidden = !brew;
   byId('brew-controls').hidden = byId('speed-row').hidden = !brew;
   byId('board-title').textContent = brew ? 'Braumeister 20 L' : 'Referenzplatine';
@@ -45,6 +50,14 @@ function showProfile(profile) {
   byId('counter-label').textContent = brew ? 'Gezählte AVR-Instruktionen' : 'TCC0.CNT / PER';
   byId('divider-label').textContent = brew ? 'SPI-Bytes (SPIC)' : 'Vorteiler';
   byId('irq-label').textContent = brew ? 'Geschriebene Pixel' : 'Overflow-Interrupts';
+  if (camera) {
+    byId('board-title').textContent = 'mvBlueFOX · Simulation';
+    byId('description').textContent = 'Die AVR-Firmware löst die Kamera aus und prüft den Grauwert im Messfeld.';
+    byId('machine-title').textContent = 'Prozessor & Kamera';
+    byId('counter-label').textContent = 'Trigger an PC0';
+    byId('divider-label').textContent = 'Bilder bereit';
+    byId('irq-label').textContent = 'Zeitüberschreitungen';
+  }
   if (watch) {
     byId('board-title').textContent = 'Xproto Watch';
     byId('description').textContent = 'Oszilloskop-Uhr von Gabotronics mit der Originalfirmware bedienen.';
@@ -106,6 +119,7 @@ function render() {
   }
   const phase = workerError || frame?.fault ? 'fault' : frame?.running ? 'running' : frame ? 'paused' : 'empty';
   const busy = loading || !state || !!workerError;
+  if (profile === 'bluefox') cameraPanel.render(state ? frame : null, busy, current?.demo === true && !workerError);
   status.dataset.state = phase;
   const labels = { fault: 'Angehalten', running: 'Läuft', paused: 'Pausiert', empty: 'Keine Firmware' };
   const newLabel = loading ? 'Lädt …' : labels[phase];
@@ -136,7 +150,7 @@ function render() {
   if (!state) {
     byId('filename').textContent = '–';
     byId('file-info').textContent = loading ? 'Firmware wird geladen …' : 'Eigene HEX-Datei auswählen';
-    byId('pin-label').textContent = brew ? 'Softkeys · PF4–PF7' : 'PC0 hochohmig';
+    if (profile !== 'bluefox') byId('pin-label').textContent = brew ? 'Softkeys · PF4–PF7' : 'PC0 hochohmig';
     for (const id of ['elapsed','pc','counter','divider','interrupts','frequency']) byId(id).textContent = '–';
     return;
   }
@@ -145,6 +159,12 @@ function render() {
   byId('frequency').textContent = formatInt.format(frame.clockHz / 1e6) + ' MHz';
   byId('elapsed').textContent = seconds.format(state.elapsedSeconds ?? state.cycles / frame.clockHz) + ' s';
   byId('pc').textContent = hex(state.pcWord, 5);
+  if (profile === 'bluefox') {
+    byId('counter').textContent = formatInt.format(state.camera.triggers);
+    byId('divider').textContent = formatInt.format(state.camera.frames);
+    byId('interrupts').textContent = formatInt.format(state.timeouts);
+    return;
+  }
   if (brew || profile === 'xproto-watch') {
     byId('pin-label').textContent = brew ? 'Softkeys · PF4–PF7' : '8 Tasten · PF0–PF7';
     byId('counter').textContent = formatInt.format(state.steps);
@@ -180,6 +200,7 @@ function getWorker() {
   next.onmessage = ({ data }) => {
     if (worker !== next) return;
     if (data.type === 'wifi-eeprom') { saveWifiEeprom(data.bytes); return; }
+    if (data.type === 'camera-error') { cameraPanel.receive(data); return; }
     if (data.type === 'load-error') {
       if (data.id === request) showLoadError(data.message);
       return;
@@ -200,7 +221,9 @@ function getWorker() {
       workerError = '';
     }
     frame = data;
-    if (data.pixels && data.profile === 'xproto-watch') {
+    if (data.profile === 'bluefox') {
+      if (modelSelect.value === 'bluefox') cameraPanel.receive(data);
+    } else if (data.pixels && data.profile === 'xproto-watch') {
       watchLcd.getContext('2d').putImageData(new ImageData(data.pixels, 128, 128), 0, 0);
     } else if (data.pixels) {
       lcdContext.putImageData(new ImageData(data.pixels, lcd.width, lcd.height), 0, 0);
@@ -254,6 +277,16 @@ function loadWatch() {
   return loadFirmware({ name: 'Xproto Watch · Build 4143', demo: true },
     async () => (await files)[0], async () => (await files)[1]);
 }
+function loadCamera() {
+  return loadFirmware({ name: 'inspect.hex', demo: true }, async () => {
+    if (cameraFirmware) return cameraFirmware;
+    const response = await fetch(new URL('../examples/bluefox/inspect.hex', import.meta.url));
+    if (!response.ok) throw new Error('Kamera-HEX · HTTP ' + response.status);
+    cameraFirmware = await response.text();
+    return cameraFirmware;
+  });
+}
+byId('camera-demo').onclick = loadCamera;
 byId('watch-demo').onclick = loadWatch;
 byId('watch-probes').onchange = event => worker?.postMessage({ type: 'watch-probes', value: event.target.value });
 byId('open').onclick = () => fileInput.click();
@@ -276,6 +309,7 @@ fileInput.onchange = () => {
 byId('demo').onclick = loadDemo;
 function selectModel() {
   if (modelSelect.value === 'timer') { loadDemo(); return; }
+  if (modelSelect.value === 'bluefox') { loadCamera(); return; }
   if (modelSelect.value === 'xproto-watch') { loadWatch(); return; }
   loading = true;
   loadError = '';
@@ -306,11 +340,11 @@ stepButton.onclick = () => worker?.postMessage({ type: 'step' });
 resetButton.onclick = () => worker?.postMessage({ type: 'reset' });
 document.addEventListener('visibilitychange', () => {
   worker?.postMessage({ type: 'visibility', hidden: document.hidden });
-  if (document.hidden && modelSelect.value === 'timer') worker?.postMessage({ type: 'pause' });
+  if (document.hidden && ['timer', 'bluefox'].includes(modelSelect.value)) worker?.postMessage({ type: 'pause' });
 });
 new ResizeObserver(drawScope).observe(canvas);
 new ResizeObserver(() => thermalPlot.draw()).observe(byId('thermal-plot'));
 setupWifi(() => { worker?.postMessage(wifiSettings()); render(); });
 const requestedModel = new URL(location.href).searchParams.get('board');
-if (['braumeister', 'xproto-watch'].includes(requestedModel)) modelSelect.value = requestedModel;
+if (['braumeister', 'xproto-watch', 'bluefox'].includes(requestedModel)) modelSelect.value = requestedModel;
 selectModel();

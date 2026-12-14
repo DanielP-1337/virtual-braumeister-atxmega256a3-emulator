@@ -5,6 +5,7 @@ import { BraumeisterBoard, hasVerifiedWaitLoops } from '../boards/braumeister/bo
 import { TIME_TICKS_PER_SECOND } from '../src/peripherals/system-clock.mjs';
 import { BridgeLink } from './bridge-link.mjs';
 import { WatchBoard } from '../boards/xproto-watch/board.mjs';
+import { BlueFoxBoard } from '../boards/bluefox/board.mjs';
 
 let entry, localEntry, board, trace, fault;
 let profile = 'timer', latestRequest = 0;
@@ -14,6 +15,7 @@ let litres = 20, speed = 4;
 let wifiMode = 'off', relayPort = 4173, eui, savedEeprom, link;
 let activeWifiMode = 'off', activePort = 0;
 let watchProbes = 'lissajous';
+let stopAfterTrigger = null;
 let startTicks = 0, rateTime, rateTicks, actualSpeed = null;
 const wake = new MessageChannel();
 let generation = 0, wakePending = false;
@@ -43,6 +45,7 @@ function reset(nextEntry, nextProfile) {
   const nextTrace = nextProfile === 'timer' ? new PinTrace() : null;
   const nextBoard = nextTrace
     ? new TimerBoard(nextEntry.image, { onPinChange: (cycle, drive) => nextTrace.record(cycle, drive) })
+    : nextProfile === 'bluefox' ? new BlueFoxBoard(nextEntry.image, { camera: board?.camera })
     : nextProfile === 'xproto-watch' ? new WatchBoard(nextEntry.image, { eeprom: nextEntry.eeprom })
     : new BraumeisterBoard(nextEntry.image, { verifiedWaitLoops: nextEntry.verifiedWaitLoops, litres, operatorPlayback: true, wifi });
   stop();
@@ -73,6 +76,7 @@ function stop() {
   generation++;
   wakePending = false;
   running = false;
+  stopAfterTrigger = null;
 }
 
 function snapshot(type = 'state', details = {}) {
@@ -82,7 +86,9 @@ function snapshot(type = 'state', details = {}) {
     Object.assign(state.wifi, { mode: activeWifiMode, port: activePort, error: link?.error, device: link?.device });
   }
   let pixels;
-  if (board.verifiedWaitLoops && running) {
+  if (board.camera) {
+    pixels = board.camera.takeFrame();
+  } else if (board.verifiedWaitLoops && running) {
     pixels = board.completeFrame;
     board.completeFrame = null;
   } else {
@@ -120,7 +126,10 @@ function tick() {
   try {
     while (!link?.pending && board.cpu.cycles < target && performance.now() - now < 12) {
       if (brewing) board.runBatch(target);
-      else for (let i = 0; i < 256 && board.cpu.cycles < target; i++) board.step();
+      else if (profile === 'bluefox' && entry.source.demo) {
+        board.runDemoBatch(target, stopAfterTrigger);
+        if (stopAfterTrigger !== null && board.report?.trigger >= stopAfterTrigger) { stop(); break; }
+      } else for (let i = 0; i < 256 && board.cpu.cycles < target; i++) board.step();
     }
   } catch (error) {
     halt(error);
@@ -199,12 +208,13 @@ self.onmessage = async ({ data }) => {
     try {
       const candidate = parseHex(data.text);
       if (!candidate.present[0] || !candidate.present[1]) throw new Error('Das erste Befehlswort am Resetvektor fehlt (Byte 0x000000).');
-      const verifiedWaitLoops = data.profile !== 'xproto-watch' && !data.source.demo && await hasVerifiedWaitLoops(candidate);
+      const sharedEntry = data.profile === 'timer' || data.profile === 'braumeister';
+      const verifiedWaitLoops = sharedEntry && !data.source.demo && await hasVerifiedWaitLoops(candidate);
       if (data.id !== latestRequest) return;
       const eeprom = data.eepromText == null ? undefined : parseHex(data.eepromText, 4096).flash;
       const loaded = { image: candidate, source: data.source, verifiedWaitLoops, eeprom };
       reset(loaded, data.profile);
-      if (!data.source.demo && data.profile !== 'xproto-watch') localEntry = loaded;
+      if (!data.source.demo && sharedEntry) localEntry = loaded;
       snapshot('ready', { id: data.id, source: data.source });
     } catch (error) {
       self.postMessage({ type: 'load-error', id: data.id, message: error.message });
@@ -212,6 +222,25 @@ self.onmessage = async ({ data }) => {
     return;
   }
   if (!board) return;
+  if (profile === 'bluefox' && data.type === 'camera') {
+    try {
+      if (data.images) board.camera.loadImages(data.images);
+      else board.camera.configure(data.settings);
+      snapshot(data.images ? 'camera-loaded' : 'state');
+    } catch (error) {
+      self.postMessage({ type: 'camera-error', message: error.message });
+    }
+    return;
+  }
+  if (profile === 'bluefox' && data.type === 'camera-next' && entry.source.demo && !running && !fault) {
+    // Pausing mid-exposure must not return a result for the old settings.
+    stopAfterTrigger = board.camera.triggers + 1;
+    anchor(performance.now());
+    running = true;
+    snapshot();
+    tick();
+    return;
+  }
   if (data.type === 'key' && profile === 'xproto-watch' && running && !fault) {
     board.press(data.pin);
     return;
