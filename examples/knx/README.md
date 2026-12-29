@@ -1,4 +1,6 @@
-# KNX Virtual Lab v0.2
+# KNX Virtual Lab v0.2 · Offline mode
+
+For the separate v0.3 LAN mode see [Netzwerkbetrieb](NETZWERK.md).
 
 Start `node scripts/serve-pages.mjs` from the repository root and open
 [the local lab](http://127.0.0.1:4173/knx.html). Once the page loads, it works offline

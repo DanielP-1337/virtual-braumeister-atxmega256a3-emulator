@@ -10,7 +10,11 @@ Select **HEX-Datei öffnen** to load your own ATxmega256A3 flash image (Intel HE
 
 The timer board provides GPIO, TCC0, USARTD0 and the interrupt controller. The optional brewing board adds the 320 × 240 display, four softkeys and the controller's peripheral wiring. The ATxmega interpreter and the timer board have no dependency on the brewing board. [Open the Braumeister control panel](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=braumeister)
 
-### KNX Virtual Lab v0.2
+### KNX Virtual Lab v0.3
+
+**LAN mode** · [Connect independent AVR instances over WebSockets (German guide)](examples/knx/NETZWERK.md). Run the optional local Python relay with Node.js 24 and open its URL on both devices. A phone can run the button firmware while the notebook executes the actuator. GitHub Pages serves only the offline lab.
+
+**Offline mode**
 
 [Open the lab](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html) or open `/knx.html` on the local demo server. Connect up to 32 independent AVR buttons, actuators and temperature sensors. Configure physical and group addresses, save projects as JSON and export filtered DPT 1.001 and 9.001 telegrams as CSV. [Instructions, firmware and model limits](examples/knx/README.md)
 

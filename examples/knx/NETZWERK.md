@@ -1,0 +1,83 @@
+# KNX Virtual Lab v0.3 im lokalen Netzwerk
+
+Das Notebook stellt eine lokale Webseite und einen WebSocket-Bus bereit. Pro Tab
+läuft eine eigene ATxmega256A3-Instanz mit Taster-, Aktor- oder Sensor-Firmware.
+Der Server verbindet maximal 32 Teilnehmer. Die Offline-Version unter
+`knx.html` bleibt unabhängig und benötigt keinen Netzwerkserver.
+
+## Vorbereitung unter Windows
+
+Verwende Node.js 24 und Python 3.11 oder neuer. Öffne PowerShell im Stammverzeichnis
+des ausgecheckten Projekts. Für die einmalige Installation von aiohttp braucht pip
+eine Paketquelle. Danach kann das Labor ohne Internet laufen.
+
+```powershell
+py -3 -m venv .venv-knx
+.\.venv-knx\Scripts\python.exe -m pip install -r scripts\knx\requirements.txt
+.\.venv-knx\Scripts\python.exe scripts\knx\server.py
+```
+
+Der Server zeigt die URL und einen zufälligen Sitzungscode an. Öffne
+[http://127.0.0.1:4174/](http://127.0.0.1:4174/) in zwei Tabs auf dem Notebook.
+Trage denselben Code in beiden Tabs ein. Unter **Gerät** wählst du zuerst den
+Gerätetyp und passt anschließend bei Bedarf die vorgeschlagenen Adressen an.
+
+| Tab | Gerät | Physikalische Adresse | Gruppe |
+| --- | --- | --- | --- |
+| 1 | Taster | 1.1.1 | 1/0/1 |
+| 2 | Schaltaktor | 1.1.2 | 1/0/1 |
+| 3 (optional) | Temperatursensor | 1.1.3 | 2/0/1 |
+
+Klicke in jedem Tab auf **Verbinden**. Drücke den Taster zweimal. Im zweiten Tab
+sollte PC0 zuerst EIN und dann AUS anzeigen. Ein Sensor sendet seinen Messwert
+auf **Senden**. Alle Teilnehmer sehen das Telegramm im Gruppenmonitor.
+
+## Smartphone und Notebook
+
+1. Beende den lokalen Testserver mit Strg+C. Ermittle mit `ipconfig` die IPv4-Adresse
+   des aktiven WLAN-Adapters.
+2. Ersetze die Beispieladresse im folgenden Befehl durch die Adresse des Notebooks.
+
+```powershell
+.\.venv-knx\Scripts\python.exe scripts\knx\server.py --host 192.168.1.42
+```
+
+3. Öffne auf **beiden** Geräten die jetzt angezeigte HTTP-Adresse, z. B.
+   `http://192.168.1.42:4174/`. Verwende den neuen Sitzungscode. Das Smartphone
+   muss das Notebook im lokalen Netz erreichen können. Gast-WLAN mit Client-Isolation
+   oder eine Firewall kann dies verhindern.
+4. Verbinde den Aktor am Notebook und den Taster am Smartphone. Zum Beenden
+   **Trennen** wählen und den Server mit Strg+C stoppen.
+
+Der Server bindet standardmäßig nur an Loopback. Verwende den LAN-Modus nur in
+einem vertrauenswürdigen privaten Netz. HTTP und WS übertragen den Sitzungscode
+und die Daten im Klartext. Jeder Teilnehmer im selben Bus sieht alle Telegramme.
+Keine Portweiterleitung ins Internet einrichten. Der Server greift weder auf einen
+physischen KNX-Bus noch auf Home Assistant zu.
+
+## Zustände und Grenzen
+
+- Der Server prüft physikalische Adressen, Gruppen, Gerätetyp, Rahmen und Prüfsumme.
+  Ein Gruppenwert bleibt im Arbeitsspeicher, solange mindestens ein Teilnehmer der
+  Gruppe verbunden ist. Ein neu verbundener Aktor empfängt diesen Wert über USARTD0.
+- Beim gleichzeitigen Schalten prüft der Server die letzte bekannte Telegrammnummer.
+  Bei einer Überschneidung wiederholt der betroffene Taster die Aktion mit aktuellem
+  Wert maximal dreimal. Bei einer Trennung bitte erneut verbinden.
+- Der lokale TP-UART sieht im Netzwerkmodus keine lokalen Empfänger. Die
+  Netzwerkbestätigung erfolgt separat über das vom Server zurückgesendete Telegramm.
+  Die Spalte **Aktoren** zählt angemeldete Empfänger. Den tatsächlichen Ausgang
+  siehst du im jeweiligen Aktor-Tab.
+- Das lokale Labor behält JSON-Projekte und CSV-Export. Im Netzwerkmodus nimmt
+  jeder Tab mit einem Gerät teil. Eine Sitzung führt keine Projektdateien zusammen.
+
+## Automatischer Test
+
+```powershell
+$env:PYTHON = (Resolve-Path .\.venv-knx\Scripts\python.exe).Path
+node --test verification/knx/network.test.mjs
+```
+
+Unter Linux und macOS verwende `python3 -m venv .venv-knx` und
+`.venv-knx/bin/python -m pip install -r scripts/knx/requirements.txt`.
+Starte `.venv-knx/bin/python scripts/knx/server.py` oder teste mit
+`PYTHON=.venv-knx/bin/python node --test verification/knx/network.test.mjs`.
