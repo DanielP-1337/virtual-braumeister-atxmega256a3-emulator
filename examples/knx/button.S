@@ -11,133 +11,139 @@ _start:
     sts 0x9a5, r16
     ldi r16, 0x18
     sts 0x9a4, r16
-    ldi r18, 128
-    ldi r19, 1
-; Toggle r18 once per press. Send indexed data pairs, then the XOR check byte.
+; SRAM 0x2000..3 holds source and destination, high byte first.
+; PC0 triggers one write. r20 accumulates the inverted XOR.
 press:
     lds r16, 0x648
     sbrs r16, 0
     rjmp press
+    ldi r20, 255
+    ; Toggle the last confirmed group value (APDU byte).
+    lds r18, 0x2004
+    ldi r19, 1
     eor r18, r19
-tx0a:
+cmd0:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx0a
+    rjmp cmd0
     ldi r17, 128
     sts 0x9a0, r17
-tx0b:
+data0:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx0b
+    rjmp data0
     ldi r17, 188
+    eor r20, r17
     sts 0x9a0, r17
-tx1a:
+cmd1:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx1a
+    rjmp cmd1
     ldi r17, 129
     sts 0x9a0, r17
-tx1b:
+data1:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx1b
-    ldi r17, 17
+    rjmp data1
+    lds r17, 0x2000
+    eor r20, r17
     sts 0x9a0, r17
-tx2a:
+cmd2:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx2a
+    rjmp cmd2
     ldi r17, 130
     sts 0x9a0, r17
-tx2b:
+data2:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx2b
-    ldi r17, 1
+    rjmp data2
+    lds r17, 0x2001
+    eor r20, r17
     sts 0x9a0, r17
-tx3a:
+cmd3:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx3a
+    rjmp cmd3
     ldi r17, 131
     sts 0x9a0, r17
-tx3b:
+data3:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx3b
-    ldi r17, 8
+    rjmp data3
+    lds r17, 0x2002
+    eor r20, r17
     sts 0x9a0, r17
-tx4a:
+cmd4:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx4a
+    rjmp cmd4
     ldi r17, 132
     sts 0x9a0, r17
-tx4b:
+data4:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx4b
-    ldi r17, 1
+    rjmp data4
+    lds r17, 0x2003
+    eor r20, r17
     sts 0x9a0, r17
-tx5a:
+cmd5:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx5a
+    rjmp cmd5
     ldi r17, 133
     sts 0x9a0, r17
-tx5b:
+data5:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx5b
+    rjmp data5
     ldi r17, 225
+    eor r20, r17
     sts 0x9a0, r17
-tx6a:
+cmd6:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx6a
+    rjmp cmd6
     ldi r17, 134
     sts 0x9a0, r17
-tx6b:
+data6:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx6b
+    rjmp data6
     ldi r17, 0
+    eor r20, r17
     sts 0x9a0, r17
-tx14:
+cmd7:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx14
+    rjmp cmd7
     ldi r17, 135
     sts 0x9a0, r17
-tx15:
+data7:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx15
+    rjmp data7
+    eor r20, r18
     sts 0x9a0, r18
-tx16:
+cmd8:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx16
+    rjmp cmd8
     ldi r17, 72
     sts 0x9a0, r17
-    ldi r20, 187
-    eor r20, r18
-tx17:
+data8:
     lds r16, 0x9a1
     sbrs r16, 5
-    rjmp tx17
+    rjmp data8
     sts 0x9a0, r20
-; Poll RXCIF before each DATA read.
-rx0:
+confirm:
     lds r16, 0x9a1
     sbrs r16, 7
-    rjmp rx0
+    rjmp confirm
     lds r16, 0x9a0
     cpi r16, 139
-    brne undo
-    rjmp release
-undo:
-    eor r18, r19
+    brne release
+    sts 0x2004, r18
 release:
     lds r16, 0x648
     sbrc r16, 0

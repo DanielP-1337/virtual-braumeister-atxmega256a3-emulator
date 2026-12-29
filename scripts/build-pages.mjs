@@ -8,6 +8,7 @@ export const output = join(root, 'dist', 'pages');
 // firmware, board captures, and private inputs alongside the public sources.
 export const files = [
   'knx.html', 'web/knx.mjs', 'web/knx.css', 'boards/knx/bus.mjs', 'boards/knx/lab.mjs',
+  'boards/knx/project.mjs', 'examples/knx/sensor.hex', 'examples/knx/sensor.S',
   'examples/knx/button.hex', 'examples/knx/actuator.hex', 'examples/knx/button.S', 'examples/knx/actuator.S',
   'index.html', 'LICENSE', 'examples/timer-blink/blink.S', 'examples/timer-blink/blink.hex',
   'examples/bluefox/inspect.S', 'examples/bluefox/inspect.hex',
