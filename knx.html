@@ -8,21 +8,57 @@
 <link rel="stylesheet" href="./web/knx.css">
 <script type="module" src="./web/knx.mjs"></script>
 <main>
-  <nav><a href="./">← XMEGA Labor</a><span>LOKAL · v0.1</span></nav>
+  <nav><a href="./">← XMEGA Labor</a><span>LOKAL · v0.2</span></nav>
   <h1>KNX Virtual Lab</h1>
-  <p>Jedes Gerät führt eigene AVR-Firmware aus. Drücke den Taster, um die Gruppe 1/0/1 umzuschalten.</p>
-  <section id="devices" aria-label="Teilnehmer">
-    <article><small>1.1.1 · PC0 IN</small><h2>Taster</h2><button id="press" disabled>Drücken</button></article>
-    <article><small>1.1.2 · PC0 OUT</small><h2>Schaltaktor A</h2><output id="first">…</output></article>
-    <article><small>1.1.3 · PC0 OUT</small><h2>Schaltaktor B</h2><button id="add" disabled>+ Verbinden</button><output hidden id="second"></output></article>
-  </section>
-  <div class="bus">TP-UART2 · 1/0/1 · DPT 1.001</div>
-  <div class="row"><h2>Gruppenmonitor</h2><button id="reset" disabled>Reset</button></div>
+  <p>Jedes Gerät führt eigene AVR-Firmware aus. Verbinde Taster und Aktoren über dieselbe Gruppenadresse.</p>
   <p id="status" role="status">Firmware lädt …</p>
-  <div class="scroll">
-    <table><thead><tr><th>Zeit (ms)</th><th>Quelle</th><th>Ziel</th><th>Dienst</th><th>Wert</th><th>Empfänger</th><th>Telegramm (Hex)</th></tr></thead>
-    <tbody></tbody></table>
+  <div id="lab" hidden>
+    <div class="row">
+      <button id="add" class="primary">+ Gerät</button>
+      <button id="save">JSON speichern</button>
+      <button id="load">JSON laden</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+      <button id="reset">Neu starten</button>
+    </div>
+    <section id="devices" aria-label="Teilnehmer"></section>
+    <div class="bus">TP-UART2 · <span id="count"></span></div>
+    <div class="row">
+      <h2>Gruppenmonitor</h2>
+      <button id="csv">CSV exportieren</button>
+      <button id="clear">Leeren</button>
+    </div>
+    <div class="row filters">
+      <input id="query" type="search" aria-label="Telegramme filtern" placeholder="Adresse, Wert oder Hex …">
+      <select id="dpt" aria-label="Datenpunkttyp">
+        <option value="">Alle Datentypen</option>
+        <option value="1.001">Schalten · 1.001</option>
+        <option value="9.001">Temperatur · 9.001</option>
+      </select>
+    </div>
+    <p id="summary" aria-live="polite"></p>
+    <div class="scroll"><table><thead><tr></tr></thead><tbody></tbody></table></div>
+    <p>Der Monitor behält die letzten 100 Schreibtelegramme. CSV enthält die gefilterte Ansicht. JSON speichert Geräte, Adressen und Temperaturvorgaben. Beim Laden oder Neustart beginnen alle Ausgänge mit AUS und der Monitor wird geleert.</p>
   </div>
-  <p>Die Simulationszeit läuft nur bei Aktionen. Der Monitor zeigt die letzten 100 Schreibtelegramme, neueste zuerst. Reset startet das Labor mit zwei Geräten neu.</p>
 </main>
+<dialog id="editor" aria-labelledby="title">
+  <form id="settings">
+    <h2 id="title">Gerät hinzufügen</h2>
+    <label>Gerätetyp<select id="type"></select></label>
+    <label>Physikalische Adresse<input id="address" required maxlength="9" autocomplete="off"></label>
+    <label>Gruppenadresse<input id="group" required maxlength="8" autocomplete="off"></label>
+    <p id="error" role="alert"></p>
+    <div class="row">
+      <button class="primary">Übernehmen</button>
+      <button id="cancel" type="button">Abbrechen</button>
+      <button id="remove" type="button">Entfernen</button>
+    </div>
+  </form>
+</dialog>
+<template id="device">
+  <article>
+    <div class="row"><small></small><button class="edit">Bearbeiten</button></div>
+    <h2></h2>
+    <div class="action"></div>
+  </article>
+</template>
 </html>

@@ -59,10 +59,12 @@ rx8:
     sbrs r16, 7
     rjmp rx8
     lds r25, 0x9a0
-    ; Check group address 1/0/1, routing, length and APDU before driving PC0.
-    cpi r20, 8
+    ; Check group address in SRAM, routing, length and APDU before driving PC0.
+    lds r16, 0x2002
+    cp r20, r16
     brne reject
-    cpi r21, 1
+    lds r16, 0x2003
+    cp r21, r16
     brne reject
     cpi r22, 225
     brne reject
