@@ -7,6 +7,11 @@ on:
       - 'scripts/knx/**'
       - 'scripts/build-pages.mjs'
       - 'knx-network.html'
+      - 'knx.html'
+      - 'web/knx.css'
+      - 'web/knx.mjs'
+      - 'tests/knx.test.mjs'
+      - 'verification/browser/knx.mjs'
       - 'web/knx-network.mjs'
       - 'verification/knx/**'
       - 'verification/browser/knx-network.mjs'
@@ -32,3 +37,15 @@ jobs:
       - run: node --test tests/knx.test.mjs tests/timer-board.test.mjs tests/usartd0.test.mjs verification/knx/network.test.mjs
       - run: npm ci --prefix verification/browser --ignore-scripts
       - run: node --test verification/browser/knx-network.mjs
+      - name: Verify the offline lab in Chrome
+        run: node verification/browser/knx.mjs
+      - name: Compare all three KNX images with GNU AVR
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gcc-avr avr-libc
+          for program in examples/knx/button examples/knx/actuator examples/knx/sensor; do
+            avr-gcc -mmcu=atxmega256a3 -nostdlib -Wl,-e,_start -o "$RUNNER_TEMP/demo.elf" "$program.S"
+            avr-objcopy -j .text -O binary "$RUNNER_TEMP/demo.elf" "$RUNNER_TEMP/rebuilt.bin"
+            avr-objcopy -I ihex -O binary "$program.hex" "$RUNNER_TEMP/shipped.bin"
+            cmp "$RUNNER_TEMP/shipped.bin" "$RUNNER_TEMP/rebuilt.bin"
+          done
