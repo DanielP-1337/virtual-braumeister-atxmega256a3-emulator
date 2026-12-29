@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'knx.html'
+      - 'boards/knx/**'
+      - 'examples/knx/**'
+      - 'tests/knx.test.mjs'
       - 'web/**'
       - 'src/**'
       - 'boards/braumeister/**'
@@ -43,7 +47,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends gcc-avr avr-libc
-          for program in examples/timer-blink/blink examples/bluefox/inspect; do
+          for program in examples/timer-blink/blink examples/bluefox/inspect examples/knx/button examples/knx/actuator; do
             avr-gcc -mmcu=atxmega256a3 -nostdlib -Wl,-e,_start -o "$RUNNER_TEMP/demo.elf" "$program.S"
             avr-objcopy -j .text -O binary "$RUNNER_TEMP/demo.elf" "$RUNNER_TEMP/rebuilt.bin"
             avr-objcopy -I ihex -O binary "$program.hex" "$RUNNER_TEMP/shipped.bin"
@@ -51,13 +55,14 @@ jobs:
           done
       - name: Exercise the boards and stage the public site
         run: |
-          node --test tests/timer-board.test.mjs tests/braumeister-board.test.mjs tests/browser-wifi.test.mjs tests/xproto-watch.test.mjs tests/bluefox*.test.mjs
+          node --test tests/knx.test.mjs tests/timer-board.test.mjs tests/braumeister-board.test.mjs tests/browser-wifi.test.mjs tests/xproto-watch.test.mjs tests/bluefox*.test.mjs
           node scripts/build-pages.mjs
       - name: Verify the browser and local file loading
         run: |
           npm ci --prefix verification/browser --ignore-scripts
           node verification/browser/pages.mjs
           node verification/browser/bluefox.mjs
+          node verification/browser/knx.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/pages

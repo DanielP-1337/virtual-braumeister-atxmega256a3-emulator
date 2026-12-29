@@ -10,6 +10,10 @@ Select **HEX-Datei öffnen** to load your own ATxmega256A3 flash image (Intel HE
 
 The timer board provides GPIO, TCC0, USARTD0 and the interrupt controller. The optional brewing board adds the 320 × 240 display, four softkeys and the controller's peripheral wiring. The ATxmega interpreter and the timer board have no dependency on the brewing board. [Open the Braumeister control panel](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=braumeister)
 
+### KNX Virtual Lab v0.1
+
+[Open the lab](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html) or open `/knx.html` on the local demo server. One AVR button controls one or two independently emulated actuators on a shared virtual bus. Inspect DPT 1.001 writes in the group monitor. [Instructions, firmware and model limits](examples/knx/README.md)
+
 ### Virtual mvBlueFOX camera
 
 [Open the virtual mvBlueFOX camera on GitHub Pages](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=bluefox) or choose **mvBlueFOX · Virtuelle Kamera** under **Platinenmodell**. To run locally, start `node scripts/serve-pages.mjs` and add `?board=bluefox` to the local URL.

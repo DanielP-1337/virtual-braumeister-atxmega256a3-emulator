@@ -1,0 +1,35 @@
+* { box-sizing:border-box }
+body { margin:0; background:#f4f6f2; color:#152e30; font:16px/1.5 system-ui,sans-serif }
+main { max-width:1100px; margin:auto; padding:24px clamp(16px,4vw,48px) }
+nav,.row { display:flex; align-items:center; justify-content:space-between }
+a,small,nav span { color:#17665c; font-weight:650 }
+small,nav span,.bus,td { font:600 13px/1.6 monospace }
+h1 { font-size:clamp(30px,5vw,52px); letter-spacing:-.05em; margin:32px 0 0 }
+h2 { font-size:19px; margin:8px 0 16px }
+p { color:#496163; margin:8px 0 24px }
+#devices { display:grid; grid-template-columns:repeat(3,1fr); gap:14px }
+article,.scroll { border:1px solid #d5dfda; border-radius:14px; background:white }
+article { padding:20px; position:relative }
+article::after { content:''; position:absolute; bottom:-21px; left:50%; height:20px; border-left:2px solid #22826d }
+button,output { display:inline-block; padding:12px 18px; border:0; border-radius:9px; background:#e4eeea; color:#144f49; font:600 15px system-ui }
+button { cursor:pointer }
+button:hover { filter:brightness(.93) }
+button:disabled { opacity:.5 }
+#press,.bus { color:white; background:#10685b }
+output::before { content:'●'; margin-right:10px; color:#809692 }
+output.on { background:#fff0bf; color:#60440c }
+output.on::before { color:#efa600; text-shadow:0 0 8px #ffc543 }
+[hidden] { display:none }
+.bus { text-align:center; padding:8px; border-radius:6px; margin:20px 0 32px }
+.scroll { overflow:auto }
+table { width:100%; border-collapse:collapse; text-align:left; white-space:nowrap; font-size:14px }
+th,td { padding:12px; border-bottom:1px solid #eef2ee }
+tbody tr:first-child { background:#effaf4 }
+@media(max-width:640px) {
+  #devices { grid-template-columns:1fr; gap:8px; border-left:3px solid #10685b; padding-left:10px }
+  article { display:grid; grid-template-columns:1fr auto; padding:12px }
+  article::after { display:none }
+  article h2 { margin:0; font-size:16px }
+  article :is(button,output) { grid-column:2; grid-row:1/3; align-self:center }
+  .bus { margin-top:0 }
+}

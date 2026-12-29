@@ -13,7 +13,7 @@ const interactive = { trace: false };
 // Standalone A3 on its reset clock. onPinChange sees PC0 after retirement.
 // onTransmit(cycle, byte) observes USARTD0 at the end of the last stop bit.
 export class TimerBoard {
-  constructor(image, { onPinChange = null, onTransmit = null } = {}) {
+  constructor(image, { onPinChange = null, onTransmit = null, receiver = null } = {}) {
     this.cpu = new XmegaCPU(image, { directLoadTiming: 'avrxm' });
     const { bus } = this.cpu;
     const wiring = { fault: (reason, details) => this.cpu.fault(reason, details) };
@@ -25,7 +25,7 @@ export class TimerBoard {
     this.clock.register(bus.mmio, wiring);
     waveform.register(bus.mmio, wiring);
     interrupts.register(bus.mmio);
-    this.usartd0 = new UsartD0({ clockedTx: true, onTransmit });
+    this.usartd0 = new UsartD0({ clockedTx: true, onTransmit, receiver });
     this.usartd0.register(bus.mmio, wiring);
     this.overflows = 0;
     bus.attachPMIC(new PMIC({

@@ -115,7 +115,7 @@ export class USARTControl {
       transmitterEnabled: Boolean(this.ctrlb & TXEN) };
   }
 
-  register(registry, { context = () => ({}), mapTransmitData = false, mapTransmitQueue = false,
+  register(registry, { context = () => ({}), readData = undefined, mapTransmitData = false, mapTransmitQueue = false,
     fault = (message, details) => { throw Object.assign(new Error(message), details); } } = {}) {
     if (this.registered) throw new Error(this.layout.name + ' control already registered');
     if (mapTransmitData && (registry.handlers.has(this.layout.base) || registry.handlers.has(this.layout.base + 4))) {
@@ -142,7 +142,7 @@ export class USARTControl {
       },
     });
     if (mapTransmitData) {
-      registry.map(this.layout.base, { write: (value, cycle) => this.writeData(value, cycle, context, fault, mapTransmitQueue) });
+      registry.map(this.layout.base, { read: readData, write: (value, cycle) => this.writeData(value, cycle, context, fault, mapTransmitQueue) });
     }
     this.registered = true;
   }

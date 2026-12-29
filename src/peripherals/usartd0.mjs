@@ -8,7 +8,8 @@ const DREIF = 0x20, TXCIF = 0x40;
 
 // ATxmega256A3 device pack, USARTD0 vectors 88 (RXC), 89 (DRE), 90 (TXC).
 export class UsartD0 {
-  constructor({ onAccess = null, dreObservation = null, clockedTx = false, onTransmit = null } = {}) {
+  constructor({ onAccess = null, dreObservation = null, clockedTx = false, onTransmit = null, receiver = null } = {}) {
+    this.receiver = receiver;
     const options = { layout: USARTD0, onAccess };
     this.frame = new USARTFrameControl(options);
     this.clocksPerSample = 1;
@@ -40,8 +41,9 @@ export class UsartD0 {
       const empty = this.control.dataRegisterEmptyAt(cycle);
       let classification;
       if (kind === 'read') {
-        if (receiveDisabled && this.control.unclockedFrame === null && empty !== null) {
+        if ((receiveDisabled || this.receiver) && this.control.unclockedFrame === null && empty !== null) {
           value = (empty ? DREIF : 0) | (this.control.transmitComplete ? TXCIF : 0);
+          if (!receiveDisabled && this.receiver.ready(cycle)) value |= 0x80;
         } else classification = 'USART_STATUS_FLAGS_UNMODELED';
       } else if (receiveDisabled && this.control.frameCycles && value === TXCIF) {
         this.control.transmitComplete = false;
@@ -58,7 +60,12 @@ export class UsartD0 {
     registry.map(statusAddress, { read: cycle => accessStatus('read', null, cycle),
       write: (value, cycle) => accessStatus('write', value, cycle) });
     this.interrupts.register(registry, wiring);
-    this.control.register(registry, { ...wiring, mapTransmitData: true, mapTransmitQueue: true });
+    this.control.register(registry, { ...wiring, readData: this.receiver ? cycle => {
+      if (!(this.control.ctrlb & 0x10) || !this.receiver.ready(cycle)) {
+        return fail('USARTD0 DATA read without a received byte', { classification: 'USART_RX_EMPTY' });
+      }
+      return this.receiver.read(cycle);
+    } : undefined, mapTransmitData: true, mapTransmitQueue: true });
     this.frame.register(registry, wiring);
     this.baud.register(registry, wiring);
     this.baudHigh.register(registry, wiring);
