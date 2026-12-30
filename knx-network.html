@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KNX Netzwerk · XMEGA Labor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./web/knx.css">
+<script type="module" src="./web/knx-network.mjs"></script>
+<main>
+  <nav><strong>XMEGA Labor</strong><span>LAN · v0.3</span></nav>
+  <h1>KNX im Netzwerk</h1>
+  <p>Öffne diese Adresse auf einem zweiten Gerät. Wähle pro Tab eine eigene physikalische Adresse und für zusammengehörige Geräte dieselbe Gruppe.</p>
+  <div class="bus" id="connection" role="status">Getrennt</div>
+  <button id="cancel" hidden>Verbindungsaufbau abbrechen</button>
+  <form id="join">
+    <div class="row">
+      <label>Gerät <select id="type"><option value="button">Taster</option><option value="actuator">Schaltaktor</option><option value="sensor">Temperatursensor</option></select></label>
+      <label>Adresse <input id="address" value="1.1.1" size="10" required></label>
+      <label>Gruppe <input id="group" value="1/0/1" size="10" required></label>
+      <label>Sitzungscode <input id="code" type="password" size="14" required autocomplete="off"></label>
+      <button class="primary" id="connect" disabled>Verbinden</button>
+    </div>
+    <p>Der Code steht im Terminal des Servers. Nur im vertrauenswürdigen lokalen Netz verwenden. Die Verbindung ist unverschlüsselt.</p>
+  </form>
+  <div id="active" hidden>
+    <article>
+      <div class="row"><h2 id="name"></h2><button id="leave">Trennen</button></div>
+      <div class="action">
+        <label id="sample" hidden>°C <input id="temperature" type="number" step="any" min="-273" max="670760.96" required value="21.5"></label>
+        <button id="send" class="primary">Drücken</button>
+        <output id="pin" hidden></output>
+        <div class="action" id="outputs" aria-live="polite" hidden></div>
+      </div>
+    </article>
+    <h2>Teilnehmer</h2>
+    <ul id="members"></ul>
+  </div>
+  <h2>Gruppenmonitor</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Nr.</th><th>Quelle</th><th>Ziel</th><th>DPT</th><th>Wert</th><th>Aktoren</th><th>Hex</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p>Die letzten 100 Telegramme dieser Verbindung. Ein neuer Teilnehmer erhält den letzten Wert seiner Gruppe, solange mindestens ein Gerät der Gruppe verbunden bleibt.</p>
+</main>
+</html>
