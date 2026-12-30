@@ -57,6 +57,13 @@ physischen KNX-Bus noch auf Home Assistant zu.
 
 ## Wenn das WLAN kurz ausfällt
 
+Beim Wechsel zurück in den Tab und bei einer Online-Meldung des Browsers fragt
+das Gerät den aktuellen Wert seiner Gruppe ab. Solange keine Sendebestätigung
+aussteht, erfolgt die Prüfung zusätzlich alle 15 Sekunden. Die Abfrage erzeugt
+kein Schalttelegramm. Ein bereits bekannter Wert erscheint nicht erneut im Monitor.
+Bleibt die Antwort fünf Sekunden lang aus, startet der Tab die Wiederverbindung.
+Im Hintergrund kann das Handy die Timer anhalten oder verzögern.
+
 Nach einer erfolgreichen Anmeldung verbindet sich der Tab bei einem erkannten
 Verbindungsabbruch automatisch wieder. Währenddessen ist die Bedienung gesperrt.
 Der Tab wartet vor den sechs Versuchen jeweils 1, 2, 4, 8, 12 und 16 Sekunden.

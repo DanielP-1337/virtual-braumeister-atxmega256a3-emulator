@@ -71,6 +71,10 @@ try {
     try { session.send(el('temperature').valueAsNumber); }
     catch (error) { session.leave(error.message); }
   };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') session.check();
+  });
+  window.addEventListener('online', () => session.check());
   window.addEventListener('pagehide', () => session.leave());
   el('connect').disabled = false;
 } catch (error) { el('connection').textContent = error.message; }

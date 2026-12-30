@@ -297,3 +297,76 @@ test('an unresponsive toggle blocks only its own group and loses its turn on tim
   assert.equal(released.source,'1.1.1');
   assert.equal(light.node.node.board.pin,0);
 });
+
+test('a silent receive outage is detected on wake and restores the current output', {timeout:18000}, async t => {
+  const server = await start(t);
+  const key = await connect(t,server,'button','1.1.1');
+  await key.ready();
+  const link = await interruptible(t,server);
+  const {session,next} = observe(t,link.open);
+  const ready = next('ready');
+  session.join({type:'actuator',address:'1.1.2',group:'1/0/1'},server.token);
+  await ready;
+  const previous = session.node;
+  link.pauseReplies(); // No WebSocket close event, TCP is still open.
+  key.send(key.node.send());
+  await key.read();
+  assert.equal(session.socket.readyState,WebSocket.OPEN);
+  assert.equal(previous.node.board.pin,0);
+  const waiting = next('waiting');
+  session.check();
+  await waiting;
+  const [snapshot,,pin] = await next('frame');
+  assert.equal(snapshot.seq,1);
+  assert.equal(pin,1);
+  assert.notEqual(session.node,previous);
+  assert.equal(previous.node.board.pin,0);
+});
+
+test('a group snapshot repairs a missed frame once without broadcasting a second switch', {timeout:12000}, async t => {
+  const server = await start(t);
+  const key = await connect(t,server,'button','1.1.1');
+  await key.ready();
+  const {session,next,events} = observe(t, () => {
+    const socket = new WebSocket(server.url.replace('http:', 'ws:')+'/bus',{headers:{Origin:server.url}});
+    socket.addEventListener('message', event => {
+      const packet = JSON.parse(event.data);
+      if (packet.kind === 'frame' && packet.seq === 1) {
+        event.stopImmediatePropagation();
+        events.emit('missed');
+      }
+    });
+    return socket;
+  });
+  const ready = next('ready');
+  session.join({type:'actuator',address:'1.1.2',group:'1/0/1'},server.token);
+  await ready;
+  const node = session.node;
+  const missed = next('missed');
+  key.send(key.node.send());
+  await Promise.all([missed,key.read()]);
+  assert.equal(node.node.board.pin,0);
+  const recovered = next('frame');
+  session.check();
+  const [snapshot,,pin] = await recovered;
+  assert.equal(snapshot.seq,1);
+  assert.equal(pin,1);
+  assert.equal(session.node,node);
+  const cycles = node.lab.cycle;
+  const seen = [];
+  events.on('frame', packet => seen.push(packet.seq));
+  const synced = new Promise(resolve => {
+    session.socket.addEventListener('message',event => {
+      if (JSON.parse(event.data).kind === 'sync') resolve();
+    });
+  });
+  session.check();
+  await synced;
+  assert.equal(node.lab.cycle,cycles);
+  const changed = next('frame');
+  key.send(key.node.send());
+  await key.read();
+  assert.equal((await changed)[2],0);
+  assert.deepEqual(seen,[2]);
+  assert.equal(key.node.sequence,2);
+});

@@ -159,6 +159,13 @@ def create_app(host, port, token):
                 msg = event.json()
                 if not isinstance(msg, dict):
                     raise ValueError("Ungültige Nachricht.")
+                if msg == {"kind": "sync"}:
+                    # Unicast only. Reading the snapshot must not publish a bus
+                    # telegram, take a turn, or advance the sequence number.
+                    await asyncio.wait_for(ws.send_json({
+                        "kind": "sync", "frame": room.latest.get(hello["group"])
+                    }), 2)
+                    continue
                 # Reserve this group's next write while the AVR recomputes a
                 # stale toggle. Never wait for its response under the bus lock.
                 async with turn:

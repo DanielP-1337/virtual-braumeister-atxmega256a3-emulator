@@ -22,6 +22,9 @@ export class Session {
 
   detach() {
     clearTimeout(this.timer);
+    clearInterval(this.interval);
+    clearTimeout(this.probe);
+    this.probe = null;
     const socket = this.socket;
     this.socket = null;
     this.node = null;
@@ -52,6 +55,17 @@ export class Session {
     this.timer = setTimeout(() => this.lost(), 10000);
   }
 
+  // An idle actuator has no outgoing writes to time out. Probe both directions
+  // independently of the write timer, including when a mobile tab wakes up.
+  check() {
+    if (!this.established || this.attempt || !this.node || this.node.pending || this.probe) return;
+    if (this.socket.readyState !== WebSocket.OPEN) return this.lost();
+    try {
+      this.socket.send(JSON.stringify({kind:'sync'}));
+      this.probe = setTimeout(() => this.lost(), 5000);
+    } catch { this.lost(); }
+  }
+
   connect() {
     try {
       this.view.waiting(this.attempt ? 'Verbindung wird wiederhergestellt …' : 'Verbindung wird aufgebaut …');
@@ -76,8 +90,14 @@ export class Session {
             clearTimeout(this.timer);
             this.attempt = 0;
             this.established = true;
+            this.interval = setInterval(() => this.check(), 15000);
             this.view.ready(node.node.config);
             if (packet.frame) this.frame(packet.frame);
+          } else if (packet.kind === 'sync') {
+            clearTimeout(this.probe);
+            this.probe = null;
+            // Do not feed an already applied snapshot to the USART or monitor.
+            if (packet.frame && packet.frame.seq > node.sequence) this.frame(packet.frame);
           } else if (packet.kind === 'members') {
             this.view.members(packet.devices);
           } else {
