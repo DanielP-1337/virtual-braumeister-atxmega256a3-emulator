@@ -12,7 +12,9 @@ The timer board provides GPIO, TCC0, USARTD0 and the interrupt controller. The o
 
 ### KNX Virtual Lab v0.3
 
-**LAN mode** · [Connect independent AVR instances over WebSockets (German guide)](examples/knx/NETZWERK.md). Run the optional local Python relay with Node.js 24 and open its URL on both devices. A phone can run the button firmware while the notebook executes the actuator. GitHub Pages serves only the offline lab.
+**Windows PowerShell 5.1** · The [KNX launcher](scripts/knx/Start-KNX-Lab.ps1) connects the notebook as an actuator and the phone as a button. Open the lab from the launcher and scan its QR code on the phone. [Setup and troubleshooting in German](examples/knx/NETZWERK.md#schnellstart-mit-windows-powershell-51)
+
+**Manual LAN mode** · [Connect independent AVR instances over WebSockets (German guide)](examples/knx/NETZWERK.md). Run the optional local Python relay with Node.js 24 and open its URL on both devices. A phone can run the button firmware while the notebook executes the actuator. GitHub Pages serves only the offline lab.
 
 **Offline mode**
 

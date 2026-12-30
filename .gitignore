@@ -43,6 +43,11 @@
 /scripts/*
 !/scripts/ExportFirmware.java
 !/scripts/Export_XmegaRegisterReferences.java
+!/scripts/knx/
+/scripts/knx/*
+!/scripts/knx/Start-KNX-Lab.ps1
+!/scripts/knx/server.py
+!/scripts/knx/requirements.txt
 !/scripts/Invoke-Analysis.ps1
 !/scripts/Save-PdiEeprom.ps1
 !/scripts/Test-Exports.ps1

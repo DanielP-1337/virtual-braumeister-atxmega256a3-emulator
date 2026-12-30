@@ -5,7 +5,65 @@ läuft eine eigene ATxmega256A3-Instanz mit Taster-, Aktor- oder Sensor-Firmware
 Der Server verbindet maximal 32 Teilnehmer. Die Offline-Version unter
 `knx.html` bleibt unabhängig und benötigt keinen Netzwerkserver.
 
-## Vorbereitung unter Windows
+## Schnellstart mit Windows PowerShell 5.1
+
+Verbinde Notebook und Handy mit demselben privaten WLAN. Du brauchst
+Windows mit Desktop, Node.js 24 und Python ab 3.11. Git für Windows übernimmt
+den ersten Klon und die Updates. Für die Ersteinrichtung brauchst du Zugriff
+auf GitHub und eine Python-Paketquelle.
+
+Öffne Windows PowerShell im Projektordner und starte den
+[Launcher](../../scripts/knx/Start-KNX-Lab.ps1) ohne Administratorrechte.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\knx\Start-KNX-Lab.ps1
+```
+
+1. Bestätige bei der ersten Einrichtung die Installation in `.venv-knx`.
+   Der Launcher ermittelt die WLAN-Adresse. Bei mehreren Adressen wählst du eine aus.
+2. Falls die Firewallregel fehlt, entscheidest du, ob der Launcher sie anlegt.
+   Die zusätzliche Windows-Abfrage betrifft die Prüfung und Freigabe des
+   eingehenden TCP-Ports (Standard 4174) für WLAN im privaten Profil aus dem
+   lokalen Subnetz. Die Regel bleibt nach dem Beenden bestehen. Bei **Nein**
+   startet der Server ohne Änderung der Firewall.
+3. Klicke am Notebook auf **Labor im Browser öffnen**. Der Schaltaktor
+   `1.1.2` verbindet sich automatisch mit Gruppe `1/0/1`.
+4. Scanne am Handy den QR-Code und öffne den Link. Der Taster `1.1.1` verbindet
+   sich mit derselben Gruppe. Tippe auf **Drücken**. Am Notebook wechselt PC0
+   auf **EIN**, beim nächsten Tippen auf **AUS**.
+
+Die Reihenfolge der beiden Geräte ist egal. Zum Ändern der Adresse wähle
+**Trennen**. Für zusätzliche Teilnehmer öffne die angezeigte Basisadresse,
+kopiere den Sitzungscode und wähle eine freie Adresse. **Server beenden**
+oder Schließen des Launcher-Fensters beendet die Sitzung.
+
+**Zugang zum Labor.** Der QR-Code und der Link der Schaltfläche enthalten den
+Sitzungscode im URL-Fragment. Der Browser entfernt das Fragment nach der
+Übernahme. Teile weder den QR-Code noch Screenshots davon. Verwende nur
+ein vertrauenswürdiges WLAN, da HTTP und WebSocket unverschlüsselt sind.
+Nach einem Serverneustart öffne das Labor erneut und scanne den neuen QR-Code.
+
+**Erststart mit nur einer Datei.** Lege `Start-KNX-Lab.ps1` in einen sonst
+leeren Ordner namens `virtual-braumeister-atxmega256a3-emulator`. Prüfe eine
+heruntergeladene Datei vor dem Freigeben. Starte im Ordner einmalig
+
+```powershell
+Unblock-File -LiteralPath .\Start-KNX-Lab.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Start-KNX-Lab.ps1
+```
+
+Das Skript klont `main` in den Ordner. Auch eine bisherige Kopie im
+Hauptordner bleibt beim Update erhalten. Verwende künftig die Version unter
+`scripts\knx`, damit du beim nächsten Start die per Git aktualisierte
+Fassung ausführst.
+
+**Updates und Offline-Betrieb.** Vor dem Start prüft der Launcher `origin/main`
+und aktualisiert einen sauberen `main` per `git pull --ff-only`. Bei
+fehlender Verbindung zu GitHub verwendet er den vorhandenen Stand.
+Mit `-SkipUpdate` entfällt der Git-Zugriff, mit `-SkipFirewallCheck` die
+Firewallprüfung. `-Port 4175` wählt bei Bedarf einen anderen Port.
+
+## Manueller Start unter Windows
 
 Verwende Node.js 24 und Python 3.11 oder neuer. Öffne PowerShell im Stammverzeichnis
 des ausgecheckten Projekts. Für die einmalige Installation von aiohttp braucht pip
@@ -32,7 +90,7 @@ Klicke in jedem Tab auf **Verbinden**. Drücke den Taster zweimal. Im zweiten Ta
 sollte PC0 zuerst EIN und dann AUS anzeigen. Ein Sensor sendet seinen Messwert
 auf **Senden**. Alle Teilnehmer sehen das Telegramm im Gruppenmonitor.
 
-## Smartphone und Notebook
+## Smartphone und Notebook ohne Launcher
 
 1. Beende den lokalen Testserver mit Strg+C. Ermittle mit `ipconfig` die IPv4-Adresse
    des aktiven WLAN-Adapters.
@@ -88,8 +146,9 @@ Ausgang im Aktor-Tab, bevor du erneut schaltest.
 ## Wenn der Server neu startet
 
 Ein Serverneustart beendet die bisherige Sitzung, auch wenn die URL gleich bleibt.
-Bei **Sitzungscode prüfen** gib auf **beiden Geräten** den neuen Code aus dem
-Terminal ein und wähle jeweils **Verbinden**. Alle Gruppenwerte sind gelöscht.
+Öffne mit dem Launcher den Notebook-Link und scanne den neuen QR-Code.
+Beim manuellen Start gib auf **beiden Geräten** den neuen Code aus dem Terminal
+ein und wähle jeweils **Verbinden**. Alle Gruppenwerte sind gelöscht.
 Ohne neuen Schaltbefehl startet der Aktor mit **PC0 AUS**. Der erste Tastendruck
 schaltet ihn auf **EIN**.
 

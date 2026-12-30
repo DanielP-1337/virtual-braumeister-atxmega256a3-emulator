@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { start } from '../knx/relay.mjs';
@@ -106,4 +107,44 @@ test('phone button and desktop actuator share a network bus', {timeout:60000}, a
   assert.equal(await lamp.locator('tbody tr').count(),7);
   assert.equal(await lamp.textContent('#pin'),'PC0 · AUS');
   assert.deepEqual(errors,[]);
+});
+
+test('launcher links join both devices without a manual submit', {timeout:30000}, async t => {
+  // Exercise the embedded relay on loopback without running WinForms, Git or firewall code.
+  const source = readFileSync(new URL('../../scripts/knx/Start-KNX-Lab.ps1',import.meta.url),'utf8');
+  const program = source.match(/\$serverProgram = @'\r?\n([\s\S]+?)\r?\n'@/)[1];
+  const format = source.match(/\$browserUrl = '([^']+)' -f \$url,\$sessionCode/)[1];
+  const {url,token} = await start(t,program);
+  const browser = await chromium.launch({channel:process.platform === 'win32' ? 'msedge' : 'chrome'});
+  t.after(() => browser.close());
+  const lamp = await browser.newPage();
+  const key = await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  for (const page of [lamp,key]) page.setDefaultTimeout(6000);
+  const phoneLink = url + '/#knx=' + token;
+  await Promise.all([
+    lamp.goto(format.replace('{0}',url+'/').replace('{1}',token)),
+    key.goto(phoneLink)
+  ]);
+  await key.getByText('1.1.2 · PC0 AUS',{exact:true}).waitFor();
+  assert.equal(await key.textContent('#connection'),'Verbunden · 1.1.1 → 1/0/1');
+  assert.equal(await lamp.textContent('#connection'),'Verbunden · 1.1.2 → 1/0/1');
+  for (const page of [lamp,key]) {
+    assert.equal(new URL(page.url()).hash,'');
+    assert.equal(await page.locator('tbody tr').count(),0);
+  }
+  await key.tap('#send');
+  await lamp.getByText('PC0 · EIN',{exact:true}).waitFor();
+  await key.getByText('1.1.2 · PC0 EIN',{exact:true}).waitFor();
+
+  const extra = await browser.newPage();
+  extra.setDefaultTimeout(6000);
+  await extra.goto(url+'/');
+  await extra.waitForSelector('#connect:enabled');
+  assert.equal(await extra.inputValue('#code'),'');
+  assert.ok(await extra.isVisible('#join'));
+  await extra.goto(phoneLink);
+  await extra.locator('#connection').filter({hasText:'belegt'}).waitFor();
+  assert.ok(await extra.isVisible('#join'));
+  await key.tap('#leave');
+  await key.getByText('Getrennt',{exact:true}).waitFor();
 });
