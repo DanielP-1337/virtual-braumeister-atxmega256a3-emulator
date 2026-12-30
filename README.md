@@ -10,7 +10,9 @@ Select **HEX-Datei öffnen** to load your own ATxmega256A3 flash image (Intel HE
 
 The timer board provides GPIO, TCC0, USARTD0 and the interrupt controller. The optional brewing board adds the 320 × 240 display, four softkeys and the controller's peripheral wiring. The ATxmega interpreter and the timer board have no dependency on the brewing board. [Open the Braumeister control panel](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=braumeister)
 
-### KNX Virtual Lab v0.3
+### KNX Virtual Lab v0.4
+
+**Developer mode** · After joining the LAN bus, select **Entwicklermodus** to load a local Intel HEX file, run or step the AVR, and inspect registers, SRAM, GPIO and USARTD0. [Two-device walkthrough in German](examples/knx/NETZWERK.md#entwicklermodus)
 
 **Windows PowerShell 5.1** · The [KNX launcher](scripts/knx/Start-KNX-Lab.ps1) connects the notebook as an actuator and the phone as a button. Open the lab from the launcher and scan its QR code on the phone. [Setup and troubleshooting in German](examples/knx/NETZWERK.md#schnellstart-mit-windows-powershell-51)
 

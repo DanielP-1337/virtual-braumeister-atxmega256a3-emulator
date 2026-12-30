@@ -83,13 +83,14 @@ class Room:
         device = self.clients[ws]
         seq, pin = msg.get("seq"), msg.get("pin")
         if (device["type"] != "actuator" or type(seq) is not int or seq < 0
-                or type(pin) is not int or pin not in (0, 1)):
+                or "pin" not in msg or (pin is not None and (type(pin) is not int or pin not in (0, 1)))):
             raise ValueError("Ungültige PC0-Rückmeldung.")
         frame = self.latest.get(device["group"])
         current = frame["seq"] if frame else 0
         if seq < current:  # Another button has already switched the group.
             return None
-        if seq != current or pin != (frame["bytes"][7] & 1 if frame else 0):
+        # A reset or halted developer CPU can withdraw its own old confirmation.
+        if seq != current or (pin is not None and pin != (frame["bytes"][7] & 1 if frame else 0)):
             raise ValueError("PC0 passt nicht zum Gruppenwert.")
         output = {"seq": seq, "pin": pin}
         if device.get("output") == output:
@@ -106,7 +107,8 @@ class Room:
         if device["type"] == "button":
             # Compare before publishing. A concurrent sender must toggle the new value.
             if msg.get("after") != (last["seq"] if last else 0):
-                return {"kind": "retry", "frame": last}
+                # Arbitrary firmware must never be driven through a second pulse.
+                return {"kind": "conflict" if msg.get("retry") is False else "retry", "frame": last}
             if data[7] == (last["bytes"][7] if last else 128):
                 raise ValueError("Unerwarteter Schaltwert.")
         self.sequence += 1
@@ -123,7 +125,8 @@ def create_app(host, port, token):
          "import {files} from './scripts/build-pages.mjs';console.log(JSON.stringify(files))"],
         cwd=ROOT, text=True)
     allowed = {f for f in json.loads(manifest) if f.startswith(("src/", "boards/knx/", "examples/knx/"))}
-    allowed.update(["boards/knx/network.mjs", "boards/knx/session.mjs", "web/knx-network.mjs", "web/knx.css", "knx-network.html"])
+    allowed.update(["boards/knx/developer.mjs", "web/knx-developer.mjs",
+                    "boards/knx/network.mjs", "boards/knx/session.mjs", "web/knx-network.mjs", "web/knx.css", "knx-network.html"])
     room = Room()
     lock = asyncio.Lock()
     authority = f"{host}:{port}"
@@ -206,6 +209,9 @@ def create_app(host, port, token):
                         result = room.publish(ws, msg)
                         if result["kind"] == "frame":
                             await broadcast(result)
+                            continue
+                        if result["kind"] == "conflict":
+                            await ws.send_json(result)
                             continue
                     await asyncio.wait_for(ws.send_json(result), 2)
                     try:

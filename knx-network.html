@@ -7,9 +7,9 @@
 <link rel="stylesheet" href="./web/knx.css">
 <script type="module" src="./web/knx-network.mjs"></script>
 <main>
-  <nav><strong>XMEGA Labor</strong><span>LAN · v0.3</span></nav>
+  <nav><strong>XMEGA Labor</strong><span>LAN · v0.4</span></nav>
   <h1>KNX im Netzwerk</h1>
-  <p>Öffne diese Adresse auf einem zweiten Gerät. Wähle pro Tab eine eigene physikalische Adresse und für zusammengehörige Geräte dieselbe Gruppe.</p>
+  <p>Jeder Tab emuliert einen ATxmega256A3. Verwende pro Gerät eine eigene Adresse und für zusammengehörige Geräte dieselbe Gruppe. Nach dem Verbinden kannst du im Entwicklermodus eigene HEX-Dateien laden.</p>
   <div class="bus" id="connection" role="status">Getrennt</div>
   <button id="cancel" hidden>Verbindungsaufbau abbrechen</button>
   <form id="join">
@@ -32,6 +32,64 @@
         <div class="action" id="outputs" aria-live="polite" hidden></div>
       </div>
     </article>
+    <section class="workbench" aria-label="ATxmega256A3">
+      <div class="row cpu-head">
+        <div>
+          <strong>ATxmega256A3</strong>
+          <div class="image-name" id="image-name"></div>
+        </div>
+        <button id="develop" aria-expanded="false" aria-controls="debugger">Entwicklermodus</button>
+      </div>
+      <div id="debugger" hidden>
+        <div class="cpu-bar">
+          <div><span id="cpu-state" class="chip">Pausiert</span></div>
+          <div>CPU-Takt<b>2 MHz</b></div>
+          <div>PC · Wort<b id="pc"></b></div>
+          <div>Taktzyklen<b id="cycles"></b></div>
+          <div>Befehle<b id="steps"></b></div>
+        </div>
+        <div class="tools">
+          <button class="primary" id="run">Start</button>
+          <button id="pause">Pause</button>
+          <button id="step">Einzelschritt</button>
+          <button id="reset">Reset</button>
+          <button id="load">HEX-Datei öffnen</button>
+          <input type="file" id="hex-file" accept=".hex,.ihex,.ihx" hidden>
+        </div>
+        <p id="cpu-note"></p>
+        <p id="cpu-error" role="alert"></p>
+        <div class="inspect" role="group" aria-label="Inspektor">
+          <button aria-pressed="true" data-panel="registers">Register</button>
+          <button aria-pressed="false" data-panel="memory">SRAM</button>
+          <button aria-pressed="false" data-panel="ports">GPIO</button>
+          <button aria-pressed="false" data-panel="serial">USARTD0</button>
+        </div>
+        <section id="registers" aria-label="CPU-Register">
+          <div id="special" class="reg-grid"></div>
+          <div id="general" class="reg-grid"></div>
+        </section>
+        <section id="memory" hidden aria-label="SRAM">
+          <div class="row">
+            <label>Adresse 0x<input id="address-hex" size="4" maxlength="6" value="2000" spellcheck="false"></label>
+            <button id="jump">Anzeigen</button>
+            <button id="prev" aria-label="64 Bytes zurück">←</button>
+            <button id="next" aria-label="64 Bytes weiter">→</button>
+          </div>
+          <p>0x2000 bis 0x5FFF · 64 Bytes pro Seite</p>
+          <pre id="dump"></pre>
+        </section>
+        <section id="ports" hidden aria-label="GPIO">
+          <div id="gpio"></div>
+          <p>Bits 7 bis 0 · DIR 1 = Ausgang · OUT = Ausgangsregister · IN = externe Pegel · – = unbekannt</p>
+        </section>
+        <section id="serial" hidden aria-label="USARTD0">
+          <div class="row"><strong>USARTD0 · letzte 128 Bytes</strong><button id="clear-serial">Leeren</button></div>
+          <p>Neueste zuerst · TX nach dem Stoppbit · RX beim Lesen von DATA</p>
+          <pre id="uart"></pre>
+        </section>
+        <p class="dev-hint">HEX-Dateien bleiben in diesem Tab. Laden und Reset halten die CPU am Resetvektor an. „Zur Demo“ verwirft die lokale Firmware.</p>
+      </div>
+    </section>
     <h2>Teilnehmer</h2>
     <ul id="members"></ul>
   </div>

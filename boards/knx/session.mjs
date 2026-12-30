@@ -1,4 +1,5 @@
 import { NetworkNode } from './network.mjs';
+import { DeveloperNode } from './developer.mjs';
 
 // A connection attempt gets a fresh CPU. After a drop, only the server snapshot
 // may restore state. Never retransmit a switch press whose outcome is unknown.
@@ -38,6 +39,7 @@ export class Session {
   leave(message = 'Getrennt') {
     this.detach();
     this.config = null;
+    this.firmware = null;
     this.token = null;
     this.view.closed(message);
   }
@@ -78,10 +80,39 @@ export class Session {
     } catch { this.lost(); }
   }
 
+  makeNode(firmware) {
+    return firmware ? new DeveloperNode(this.images,this.config,firmware)
+      : new NetworkNode(this.images,this.config);
+  }
+
+  get busy() {
+    return !this.node || this.node.pending || this.waking || !this.established || !!this.attempt;
+  }
+
+  // Reset only this CPU, without leaving the room, changing the group or
+  // replaying an outgoing write. The latest received frame goes back to RX.
+  useFirmware(firmware) {
+    if (this.busy) throw Error('Bitte den Zustandsabgleich abwarten.');
+    const next = this.makeNode(firmware);
+    if (this.node.lastFrame) next.receive(this.node.lastFrame);
+    this.firmware = firmware;
+    this.node = next;
+    if (this.config.type === 'actuator') this.reportOutput();
+    this.view.processor?.(next);
+  }
+
+  execute(single = false) {
+    if (this.busy || !this.firmware) return;
+    const packet = this.node.execute(single);
+    if (packet) this.transmit(packet);
+    if (this.config.type === 'actuator') this.reportOutput();
+  }
+
   connect() {
     try {
       this.view.waiting(this.attempt ? 'Verbindung wird wiederhergestellt …' : 'Verbindung wird aufgebaut …');
-      const node = this.node = new NetworkNode(this.images, this.config);
+      this.node = this.makeNode(this.firmware);
+      this.reported = null;
       const socket = this.socket = this.openSocket();
       this.armTimeout();
       socket.onopen = () => {
@@ -93,6 +124,7 @@ export class Session {
       socket.onmessage = event => {
         if (socket !== this.socket) return;
         try {
+          const node = this.node;
           const packet = JSON.parse(event.data);
           if (packet.kind === 'error') {
             // The old connection may still be waiting for the relay heartbeat.
@@ -106,6 +138,15 @@ export class Session {
             this.view.ready(node.node.config);
             if (packet.frame) this.frame(packet.frame);
             else if (this.config.type === 'actuator') this.reportOutput();
+            this.view.processor?.(node);
+          } else if (packet.kind === 'conflict' && this.firmware) {
+            clearTimeout(this.timer);
+            node.pending = false;
+            node.running = false;
+            if (packet.frame && packet.frame.seq > node.sequence) this.frame(packet.frame);
+            node.lastStep = 'Gruppe inzwischen geändert. Erneut starten und drücken.';
+            this.view.refresh?.();
+            if (this.waking) this.check();
           } else if (packet.kind === 'sync') {
             clearTimeout(this.probe);
             // Do not feed an already applied snapshot to the USART or monitor.
@@ -150,7 +191,10 @@ export class Session {
     // This is the emulated pin after firmware execution, never a new bus write.
     try {
       if (this.socket.readyState !== WebSocket.OPEN) return this.lost();
-      this.socket.send(JSON.stringify({kind:'pc0',seq:this.node.sequence,pin:this.node.node.board.pin}));
+      const seq = this.node.sequence, pin = this.node.feedback;
+      if (this.reported?.seq === seq && this.reported.pin === pin) return;
+      this.socket.send(JSON.stringify({kind:'pc0',seq,pin}));
+      this.reported = {seq,pin};
     } catch { this.lost(); }
   }
 
@@ -163,8 +207,9 @@ export class Session {
   }
 
   send(temperature) {
-    if (!this.node || this.node.pending || this.waking || !this.established || this.attempt) return;
-    this.transmit(this.node.send(temperature));
+    if (this.busy) return;
+    const packet = this.node.send(temperature);
+    if (packet) this.transmit(packet);
   }
 
   frame(packet) {

@@ -28,20 +28,30 @@ export class Lab {
       group: group ?? '1/0/1' }, image);
   }
 
-  add(device, image = this.images[device.type]) {
+  add(device, image = this.images[device.type], {boot = true, serial} = {}) {
     const config = validate([...this.devices, device]).at(-1);
     if (!image) throw Error('Firmware fehlt.');
     const port = new TpUart(this.bus, null);
     const offset = this.cycle;
     const board = new TimerBoard(image, {
-      receiver: { ready: c => port.ready(c + offset), read: () => port.read() },
-      onTransmit: (c,b) => port.write(c + offset,b),
+      receiver: {
+        ready: c => port.ready(c + offset),
+        read(c) {
+          const byte = port.read();
+          serial?.(c,'RX',byte);
+          return byte;
+        },
+      },
+      onTransmit(c,b) {
+        serial?.(c,'TX',b);
+        port.write(c + offset,b);
+      },
     });
     board.gpio.setInputSample('C', 0);
     const node = { board, port, offset };
     this.configure(node, config);
     this.boards.push(node);
-    this.advance(100);
+    if (boot) this.advance(100);
     return board;
   }
 
