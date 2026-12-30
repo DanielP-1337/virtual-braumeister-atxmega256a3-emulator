@@ -321,3 +321,4 @@ __pycache__/
 /boards/knx/*
 !/boards/knx/developer.mjs
 !/web/knx-developer.mjs
+!/web/knx-start.mjs

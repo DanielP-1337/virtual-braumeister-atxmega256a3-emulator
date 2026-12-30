@@ -93,3 +93,38 @@ dialog label { display:grid; gap:4px; margin-bottom:15px; font-weight:600 }
   #gpio>* { padding:6px 2px }
   .workbench pre { font-size:clamp(11px,3vw,14px); padding:6px }
 }
+
+/* KNX start page and local tools */
+#back { text-decoration:none; padding:10px 0 }
+#back:hover { text-decoration:underline }
+.hero { margin:24px 0 32px; border-radius:20px; padding:clamp(24px,4vw,48px); display:grid; grid-template-columns:1.45fr 1fr; gap:20px; align-items:center; background:#103332; color:white }
+.hero small { color:#9ce7cf; letter-spacing:.06em }
+.hero h1 { margin:10px 0; line-height:1.1; font-size:clamp(34px,5.1vw,60px) }
+.hero p { margin:16px 0 0; max-width:42ch; color:#d5eeea; font-size:clamp(16px,1.8vw,19px) }
+.hero svg { width:100%; max-width:360px; justify-self:center }
+.modes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
+.modes a { --accent:#10685b; display:flex; flex-direction:column; padding:24px; color:inherit; font-weight:400; text-decoration:none; border:1px solid #d5dfda; border-radius:16px; background:white }
+.modes a:nth-child(2) { --accent:#255f93 }
+.modes a:nth-child(3) { --accent:#91560e }
+.modes a:is(:hover,:focus-visible) { border-color:var(--accent); box-shadow:0 6px 16px #10333210 }
+.modes svg { width:36px; height:36px; fill:white; stroke:var(--accent); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.modes h3 { margin:18px 0 0; font-size:clamp(18px,2.1vw,22px); letter-spacing:-.03em }
+.modes strong { margin-top:auto; color:var(--accent) }
+.footnote { margin:24px 0; font-size:14px }
+.stimuli { gap:12px }
+.stimuli label { font-weight:600 }
+.stimuli select { margin-left:4px }
+#temperature { width:110px }
+#netzwerk article { padding:clamp(16px,4vw,36px); overflow-wrap:anywhere }
+#netzwerk pre { white-space:pre-wrap; padding:14px; color:#e4fff5; background:#123638; border-radius:8px; margin:0 0 22px }
+.download { display:inline-block; padding:12px 16px; color:white; background:#10685b; border-radius:9px; text-decoration:none; margin-bottom:12px }
+@media(max-width:820px) {
+  .hero { grid-template-columns:1fr; gap:12px; margin:14px 0 20px }
+  .hero svg { max-width:235px }
+  .modes { grid-template-columns:1fr; gap:12px }
+  .modes a { display:grid; grid-template-columns:32px 1fr; gap:4px 14px; padding:16px }
+  .modes svg { width:30px; height:30px; grid-row:1/4 }
+  .modes h3,.modes p { margin:0 }
+  .modes p,.modes strong { font-size:15px }
+  .stimuli select { display:block; margin:4px 0 }
+}

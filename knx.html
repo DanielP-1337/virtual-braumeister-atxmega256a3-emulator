@@ -6,39 +6,146 @@
 <title>KNX Virtual Lab · XMEGA Labor</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./web/knx.css">
-<script type="module" src="./web/knx.mjs"></script>
+<script type="module" src="./web/knx-start.mjs"></script>
 <main>
-  <nav><a href="./">← XMEGA Labor</a><span>LOKAL · v0.2</span></nav>
-  <h1>KNX Virtual Lab</h1>
-  <p>Jedes Gerät führt eigene AVR-Firmware aus. Verbinde Taster und Aktoren über dieselbe Gruppenadresse.</p>
-  <p id="status" role="status">Firmware lädt …</p>
-  <div id="lab" hidden>
-    <div class="row">
-      <button id="add" class="primary">+ Gerät</button>
-      <button id="save">JSON speichern</button>
-      <button id="load">JSON laden</button>
-      <input id="file" type="file" accept=".json,application/json" hidden>
-      <button id="reset">Neu starten</button>
+  <nav>
+    <a id="back" href="./">← XMEGA Labor</a>
+    <span>KNX · <span id="knx-version">v0.5</span></span>
+  </nav>
+  <section id="start">
+    <div class="hero">
+      <div>
+        <small>ATxmega256A3 · 2 MHz</small>
+        <h1>KNX Virtual Lab</h1>
+        <p>Schalte virtuelle Geräte, verfolge Telegramme und teste deine AVR-Firmware im Browser.</p>
+      </div>
+      <svg viewBox="0 0 350 188" role="img" aria-label="Taster 1.1.1 und Schaltaktor 1.1.2 an Gruppe 1/0/1" fill="none" stroke="#90dbc6" stroke-width="2">
+        <defs>
+          <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1" fill="#477674" stroke="none"/></pattern>
+          <g id="module">
+            <rect width="100" height="108" rx="10" fill="#153f40"/>
+            <path d="M0 24h100M0 84h100"/>
+            <path d="M18 10h8m10 0h8m10 0h8m10 0h8" stroke-linecap="round"/>
+            <circle cx="50" cy="108" r="4" fill="#90dbc6"/>
+          </g>
+        </defs>
+        <rect width="350" height="188" fill="url(#grid)"/>
+        <path d="M76 124v28h198v-28"/>
+        <use href="#module" x="26" y="16"/><use href="#module" x="224" y="16"/>
+        <rect x="55" y="49" width="42" height="42" rx="5" fill="#24605b"/>
+        <path d="M65 70h22m69 0h39m-9-9 9 9-9 9" stroke-width="3"/>
+        <g stroke="#ffce69" stroke-linecap="round">
+          <circle cx="274" cy="70" r="13" fill="#ffce69"/>
+          <path d="M274 47v5m0 36v5m-23-23h5m36 0h5m-39-16 4 4m24 24 4 4m0-32-4 4m-24 24-4 4"/>
+        </g>
+        <rect x="132" y="136" width="86" height="32" rx="16" fill="#103332"/>
+        <g fill="#e1fff6" stroke="none" font-family="monospace" font-size="14" text-anchor="middle">
+          <text x="76" y="117">1.1.1</text><text x="274" y="117">1.1.2</text><text x="175" y="157">1/0/1</text>
+        </g>
+      </svg>
     </div>
-    <section id="devices" aria-label="Teilnehmer"></section>
-    <div class="bus">TP-UART2 · <span id="count"></span></div>
-    <div class="row">
+    <h2>Betriebsart wählen</h2>
+    <div class="modes">
+      <a href="#labor">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="19" rx="3"/><path d="M11 28h10m-5-5v5M9 10h14m-14 6h14"/><circle cx="13" cy="10" r="2"/><circle cx="20" cy="16" r="2"/></svg>
+        <h3>Einzelplatz-Labor</h3>
+        <p>Bis zu 32 Geräte in einem Tab verbinden, Gruppen einrichten und Telegramme auswerten.</p>
+        <strong>Labor öffnen →</strong>
+      </a>
+      <a href="#entwickler">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="6" width="20" height="20" rx="3"/><path d="M11 2v4m5-4v4m5-4v4m-10 20v4m5-4v4m5-4v4M2 11h4m-4 5h4m-4 5h4m20-10h4m-4 5h4m-4 5h4"/><path d="m14 13-3 3 3 3m4-6 3 3-3 3"/></svg>
+        <h3>Entwicklermodus</h3>
+        <p>Eigene HEX-Datei laden, die CPU Schritt für Schritt ausführen und Register oder Ports prüfen.</p>
+        <strong>Debugger öffnen →</strong>
+      </a>
+      <a href="#netzwerk">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="22" height="16" rx="2"/><path d="M2 25h14M7 12q5-5 10 0m-8 3q3-3 6 0"/><rect x="19" y="12" width="11" height="17" rx="2"/><path d="M24 25h1"/></svg>
+        <h3>Netzwerk-Labor</h3>
+        <p>Notebook und Handy im privaten WLAN verbinden. Der lokale Server läuft auf dem Notebook.</p>
+        <strong>WLAN einrichten →</strong>
+      </a>
+    </div>
+    <p class="footnote">Einzelplatz-Labor und Debugger laufen nach dem Laden auch offline. Deine HEX-Dateien bleiben im Browser.</p>
+  </section>
+  <section id="labor" hidden>
+    <h1>Einzelplatz-Labor</h1>
+    <p>Jedes Gerät führt eigene AVR-Firmware aus. Verbinde Taster und Aktoren über dieselbe Gruppenadresse.</p>
+    <p id="status" role="status">Firmware lädt …</p>
+    <div id="lab" hidden>
+      <div class="row">
+        <button id="add" class="primary">+ Gerät</button>
+        <button id="save">JSON speichern</button>
+        <button id="load-project">JSON laden</button>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+        <button id="restart">Neu starten</button>
+      </div>
+      <section id="devices" aria-label="Teilnehmer"></section>
+      <div class="bus">TP-UART2 · <span id="count"></span></div>
+      <div class="row">
+        <h2>Gruppenmonitor</h2>
+        <button id="csv">CSV exportieren</button>
+        <button id="clear">Leeren</button>
+      </div>
+      <div class="row filters">
+        <input id="query" type="search" aria-label="Telegramme filtern" placeholder="Adresse, Wert oder Hex …">
+        <select id="dpt" aria-label="Datenpunkttyp">
+          <option value="">Alle Datentypen</option>
+          <option value="1.001">Schalten · 1.001</option>
+          <option value="9.001">Temperatur · 9.001</option>
+        </select>
+      </div>
+      <p id="summary" aria-live="polite"></p>
+      <div class="scroll"><table><thead><tr></tr></thead><tbody></tbody></table></div>
+      <p>Der Monitor behält die letzten 100 Schreibtelegramme. CSV enthält die gefilterte Ansicht. JSON speichert Geräte, Adressen und Temperaturvorgaben. Beim Laden oder Neustart beginnen alle Ausgänge mit AUS und der Monitor wird geleert.</p>
+    </div>
+  </section>
+  <section id="entwickler" hidden>
+    <h1>Entwicklermodus</h1>
+    <p>Wähle ein Gerät und starte die Demo oder öffne eine eigene Intel-HEX-Datei. Ein Gerätewechsel lädt die jeweilige Demo und verwirft die aktuelle Firmware.</p>
+    <p id="debug-status" role="status">Firmware lädt …</p>
+    <div id="bench" hidden>
+      <div class="row stimuli">
+        <label>Gerät
+          <select id="profile">
+            <option value="button">Taster · 1.1.1</option>
+            <option value="actuator">Schaltaktor · 1.1.2</option>
+            <option value="sensor">Temperatursensor · 1.1.3</option>
+          </select>
+        </label>
+        <small id="target"></small>
+        <label id="sample" hidden>°C <input id="temperature" type="number" step="any" min="-273" max="670760.96" required value="21.5"></label>
+        <button id="send">Drücken</button>
+        <output id="pin"></output><output id="peer-pin"></output>
+      </div>
+      <section class="workbench" aria-label="ATxmega256A3"></section>
       <h2>Gruppenmonitor</h2>
-      <button id="csv">CSV exportieren</button>
-      <button id="clear">Leeren</button>
+      <p id="monitor-note">Starte die CPU und betätige den Taster.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Nr.</th><th>Quelle</th><th>Ziel</th><th>DPT</th><th>Wert</th><th>Hex</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
     </div>
-    <div class="row filters">
-      <input id="query" type="search" aria-label="Telegramme filtern" placeholder="Adresse, Wert oder Hex …">
-      <select id="dpt" aria-label="Datenpunkttyp">
-        <option value="">Alle Datentypen</option>
-        <option value="1.001">Schalten · 1.001</option>
-        <option value="9.001">Temperatur · 9.001</option>
-      </select>
-    </div>
-    <p id="summary" aria-live="polite"></p>
-    <div class="scroll"><table><thead><tr></tr></thead><tbody></tbody></table></div>
-    <p>Der Monitor behält die letzten 100 Schreibtelegramme. CSV enthält die gefilterte Ansicht. JSON speichert Geräte, Adressen und Temperaturvorgaben. Beim Laden oder Neustart beginnen alle Ausgänge mit AUS und der Monitor wird geleert.</p>
-  </div>
+  </section>
+  <section id="netzwerk" hidden>
+    <h1>Netzwerk-Labor</h1>
+    <p>Nutze dasselbe private WLAN für Notebook und Handy. Der Launcher startet den WebSocket-Server auf dem Notebook. GitHub Pages stellt die Anleitung bereit.</p>
+    <article>
+      <h2>1 · Notebook vorbereiten</h2>
+      <p>Du brauchst Windows PowerShell 5.1, Git, Node.js 24 und Python ab 3.11. Für die Ersteinrichtung brauchst du Internetzugang.</p>
+      <a class="download" href="https://github.com/DanielP-1337/virtual-braumeister-atxmega256a3-emulator/raw/refs/heads/main/scripts/knx/Start-KNX-Lab.ps1">PowerShell-Launcher herunterladen ↓</a>
+      <p>Lege die geprüfte Datei in einen leeren Ordner namens <code>virtual-braumeister-atxmega256a3-emulator</code>. Öffne dort PowerShell und starte den Launcher.</p>
+      <pre><code>Unblock-File -LiteralPath .\Start-KNX-Lab.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Start-KNX-Lab.ps1</code></pre>
+      <p>Ist das Repo schon vorhanden? Starte direkt im Projektordner die mit Git aktualisierte Fassung.</p>
+      <pre><code>powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\knx\Start-KNX-Lab.ps1</code></pre>
+      <h2>2 · Schaltaktor verbinden</h2>
+      <p>Bestätige die Einrichtung und prüfe die Firewallabfrage für das private WLAN. Klicke auf <b>Labor im Browser öffnen</b>. Das Notebook übernimmt den Schaltaktor <b>1.1.2</b>.</p>
+      <h2>3 · Taster am Handy testen</h2>
+      <p>Scanne den QR-Code im Launcher. Tippe auf dem Handy als Taster <b>1.1.1</b> auf <b>Drücken</b>. Über die Gruppe <b>1/0/1</b> wechselt PC0 am Notebook zwischen EIN und AUS.</p>
+      <p>Die Verbindung ist unverschlüsselt. Halte den QR-Code mit dem Sitzungscode privat und beende den Server nach dem Test.</p>
+      <a href="https://github.com/DanielP-1337/virtual-braumeister-atxmega256a3-emulator/blob/main/examples/knx/NETZWERK.md">Anleitung, manueller Start und Fehlerhilfe ↗</a>
+    </article>
+  </section>
 </main>
 <dialog id="editor" aria-labelledby="title">
   <form id="settings">

@@ -1,9 +1,42 @@
-# KNX Virtual Lab v0.2 · Offline mode
+# KNX Virtual Lab v0.5
 
-For the separate v0.4 LAN mode with per-tab firmware debugging see [Netzwerkbetrieb](NETZWERK.md).
+[Startseite](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html) · [Einzelplatz-Labor](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#labor) · [Entwicklermodus](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#entwickler) · [Netzwerk-Labor](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#netzwerk)
+
+## Schnellstart
+
+Öffne die Startseite oder starte im Projektordner mit Node.js 24
+`node scripts/serve-pages.mjs` und rufe [das Labor](http://127.0.0.1:4173/knx.html) auf.
+Nach dem Laden funktionieren die ersten beiden Betriebsarten im offenen Tab auch offline.
+
+1. **Einzelplatz-Labor** – Drücke den Taster 1.1.1. Der Schaltaktor 1.1.2
+   wechselt über die Gruppe 1/0/1 seinen Ausgang PC0. Speichere das Projekt
+   vor dem Schließen als JSON. Bestehende Projekte im Format 0.2 bleiben lesbar.
+2. **Entwicklermodus** – Wähle Taster, Schaltaktor oder Temperatursensor.
+   Teste die Demo oder wähle **HEX-Datei öffnen** für dein ATxmega256A3-Programm
+   (Intel HEX, maximal 4 MiB Text). **Einzelschritt** führt einen Befehl aus.
+   Mit **Start** läuft die CPU weiter. Betätige den Taster und prüfe unter
+   **USARTD0** die gesendeten bzw. empfangenen Bytes. Beim Sensor kannst du
+   z. B. −10 °C senden. Prüfe den Gruppenmonitor und den SRAM ab 0x2000.
+3. **Netzwerk-Labor** – Folge der [WLAN-Anleitung](NETZWERK.md) für
+   Notebook und Handy. Der WebSocket-Server läuft auf dem Notebook.
+
+Die lokalen Betriebsarten haben getrennte Busse. Beim Wechsel zur Startseite
+bleibt das Projekt im Tab erhalten und die Entwickler-CPU pausiert. **Reset**
+setzt den Debugger samt Gegenstelle zurück und behält die geladene Datei.
+**Demo laden**, Gerätewechsel und Neuladen verwerfen die eigene Firmware.
+
+Der Debugger nutzt die gleichen festen Adressen wie das Beispielprojekt unten.
+Für Taster und Aktor läuft jeweils die andere Demo als zweiter AVR mit eigener
+Uhr im Tab. Beim Sensor zeigt der Monitor den Messwert. Wie beim LAN-Debugger
+erfolgt die Zustellung zwischen den CPUs über vollständige Telegramme. Der
+lokale TP-UART jeder CPU sieht keinen direkten Empfänger. Für eigene Firmware
+gelten die [Hinweise zu Adressen, SRAM und USARTD0](NETZWERK.md#entwicklermodus).
+Diese Simulation erreicht keine realen KNX-Geräte.
+
+## Single-tab lab
 
 Start `node scripts/serve-pages.mjs` from the repository root and open
-[the local lab](http://127.0.0.1:4173/knx.html). Once the page loads, it works offline
+[the local lab](http://127.0.0.1:4173/knx.html#labor). Once the page loads, it works offline
 in one tab. No ETS, physical bus, cloud account or additional Node packages are required.
 
 ## Try two independent circuits

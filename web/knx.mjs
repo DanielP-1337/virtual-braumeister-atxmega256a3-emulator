@@ -1,11 +1,10 @@
-import { parseHex } from '../src/hex.mjs';
 import { Lab } from '../boards/knx/lab.mjs';
 import { types, headings, columns, csv, filterFrames, importProject, exportProject } from '../boards/knx/project.mjs';
 
 const el = id => document.getElementById(id);
 const status = el('status');
 const editor = el('editor');
-const rows = document.querySelector('tbody');
+const rows = el('lab').querySelector('tbody');
 let lab, images, editing;
 
 function download(name, text, mime) {
@@ -156,14 +155,14 @@ el('query').oninput = el('dpt').onchange = monitor;
 el('clear').onclick = () => { lab.bus.log.length = 0; monitor(); };
 el('csv').onclick = () => download('knx-monitor.csv',csv(filtered()),'text/csv');
 el('save').onclick = () => download('knx-projekt.json',exportProject(lab.devices),'application/json');
-el('load').onclick = () => el('file').click();
+el('load-project').onclick = () => el('file').click();
 
 function start(devices) {
   lab = new Lab(...images, devices);
   el('query').value = el('dpt').value = '';
   render();
 }
-el('reset').onclick = () => start(lab.devices);
+el('restart').onclick = () => start(lab.devices);
 el('file').onchange = async event => {
   const file = event.target.files[0];
   event.target.value = '';
@@ -179,20 +178,15 @@ el('file').onchange = async event => {
   }
 };
 
-try {
+export function startLab(firmware) {
+  images = firmware;
   for (const [key,label] of Object.entries(types)) el('type').add(new Option(label,key));
   for (const name of headings) {
     const th = document.createElement('th');
     th.textContent = name;
-    document.querySelector('thead tr').append(th);
+    el('lab').querySelector('thead tr').append(th);
   }
-  images = await Promise.all(['button','actuator','sensor'].map(async name => {
-    const response = await fetch('./examples/knx/' + name + '.hex');
-    if (!response.ok) throw Error(name + ' · HTTP ' + response.status);
-    return parseHex(await response.text());
-  }));
   start();
   el('lab').hidden = false;
-} catch (error) {
-  status.textContent = 'Start fehlgeschlagen · ' + error.message;
+  status.textContent = '';
 }
