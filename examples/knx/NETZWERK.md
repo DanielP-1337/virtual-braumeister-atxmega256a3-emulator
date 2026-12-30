@@ -55,6 +55,24 @@ und die Daten im Klartext. Jeder Teilnehmer im selben Bus sieht alle Telegramme.
 Keine Portweiterleitung ins Internet einrichten. Der Server greift weder auf einen
 physischen KNX-Bus noch auf Home Assistant zu.
 
+## Wenn das WLAN kurz ausfällt
+
+Nach einer erfolgreichen Anmeldung verbindet sich der Tab bei einem erkannten
+Verbindungsabbruch automatisch wieder. Währenddessen ist die Bedienung gesperrt.
+Der Tab wartet vor den sechs Versuchen jeweils 1, 2, 4, 8, 12 und 16 Sekunden.
+Das gibt dem Server Zeit, eine noch belegte Adresse freizugeben. Über
+**Verbindungsaufbau abbrechen** beendest du die Versuche. Nach **Trennen**
+bleibt der Tab getrennt.
+
+Der Server liefert den letzten vorhandenen Gruppenwert. Ein Tastendruck ohne
+Bestätigung wird dabei nicht erneut gesendet. Prüfe nach einem Abbruch den
+Ausgang im Aktor-Tab, bevor du erneut schaltest. Hat der Server neu gestartet,
+gib den neuen Sitzungscode ein. Nach einem Neustart sind die Gruppenwerte leer.
+
+Bei einer bereits belegten Adresse während der ersten Anmeldung wähle eine
+freie physikalische Adresse oder trenne den anderen Tab. Bei einem falschen
+Sitzungscode korrigiere die Eingabe und wähle erneut **Verbinden**.
+
 ## Zustände und Grenzen
 
 - Der Server prüft physikalische Adressen, Gruppen, Gerätetyp, Rahmen und Prüfsumme.
@@ -62,7 +80,7 @@ physischen KNX-Bus noch auf Home Assistant zu.
   Gruppe verbunden ist. Ein neu verbundener Aktor empfängt diesen Wert über USARTD0.
 - Beim gleichzeitigen Schalten prüft der Server die letzte bekannte Telegrammnummer.
   Bei einer Überschneidung wiederholt der betroffene Taster die Aktion mit aktuellem
-  Wert maximal dreimal. Bei einer Trennung bitte erneut verbinden.
+  Wert maximal dreimal.
 - Der lokale TP-UART sieht im Netzwerkmodus keine lokalen Empfänger. Die
   Netzwerkbestätigung erfolgt separat über das vom Server zurückgesendete Telegramm.
   Die Spalte **Aktoren** zählt angemeldete Empfänger. Den tatsächlichen Ausgang

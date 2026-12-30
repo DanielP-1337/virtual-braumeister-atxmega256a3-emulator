@@ -1,0 +1,110 @@
+import { NetworkNode } from './network.mjs';
+
+// A connection attempt gets a fresh CPU. After a drop, only the server snapshot
+// may restore state. Never retransmit a switch press whose outcome is unknown.
+const delays = [1000, 2000, 4000, 8000, 12000, 16000];
+
+export class Session {
+  constructor(images, openSocket, view) {
+    this.images = images;
+    this.openSocket = openSocket;
+    this.view = view;
+  }
+
+  join(config, token) {
+    if (this.config) return;
+    this.config = config;
+    this.token = token;
+    this.established = false;
+    this.attempt = 0;
+    this.connect();
+  }
+
+  detach() {
+    clearTimeout(this.timer);
+    const socket = this.socket;
+    this.socket = null;
+    this.node = null;
+    socket?.close();
+  }
+
+  leave(message = 'Getrennt') {
+    this.detach();
+    this.config = null;
+    this.token = null;
+    this.view.closed(message);
+  }
+
+  lost() {
+    this.detach();
+    if (!this.established || this.attempt >= delays.length) {
+      this.leave('Verbindung unterbrochen. Bitte neu verbinden.');
+      return;
+    }
+    const delay = delays[this.attempt++];
+    this.view.waiting('Verbindung unterbrochen. Neuer Versuch in ' + delay / 1000 +
+      ' s (' + this.attempt + '/' + delays.length + ').');
+    this.timer = setTimeout(() => this.connect(), delay);
+  }
+
+  armTimeout() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.lost(), 10000);
+  }
+
+  connect() {
+    try {
+      this.view.waiting(this.attempt ? 'Verbindung wird wiederhergestellt …' : 'Verbindung wird aufgebaut …');
+      const node = this.node = new NetworkNode(this.images, this.config);
+      const socket = this.socket = this.openSocket();
+      this.armTimeout();
+      socket.onopen = () => {
+        if (socket === this.socket) this.transmit({...this.config, token:this.token});
+      };
+      socket.onclose = () => {
+        if (socket === this.socket) this.lost();
+      };
+      socket.onmessage = event => {
+        if (socket !== this.socket) return;
+        try {
+          const packet = JSON.parse(event.data);
+          if (packet.kind === 'error') {
+            // The old connection may still be waiting for the relay heartbeat.
+            if (this.attempt && packet.code === 'address_busy') this.lost();
+            else this.leave(packet.message);
+          } else if (packet.kind === 'ready') {
+            clearTimeout(this.timer);
+            this.attempt = 0;
+            this.established = true;
+            this.view.ready(node.node.config);
+            if (packet.frame) this.frame(packet.frame);
+          } else if (packet.kind === 'members') {
+            this.view.members(packet.devices);
+          } else {
+            this.frame(packet);
+          }
+        } catch (error) { this.leave(error.message); }
+      };
+    } catch (error) { this.leave(error.message); }
+  }
+
+  transmit(packet) {
+    try {
+      if (this.socket.readyState !== WebSocket.OPEN) return this.lost();
+      this.socket.send(JSON.stringify(packet));
+      this.armTimeout();
+    } catch { this.lost(); }
+  }
+
+  send(temperature) {
+    if (!this.node || this.node.pending || !this.established || this.attempt) return;
+    this.transmit(this.node.send(temperature));
+  }
+
+  frame(packet) {
+    const frame = this.node.receive(packet);
+    if (frame.retry) return this.transmit(frame.retry);
+    if (!this.node.pending) clearTimeout(this.timer);
+    this.view.frame(packet, frame, this.node.node.board.pin, this.node.pending);
+  }
+}

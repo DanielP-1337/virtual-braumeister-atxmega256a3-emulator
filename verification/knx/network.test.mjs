@@ -1,5 +1,8 @@
+import { createServer } from 'node:http';
+import { connect as connectTcp } from 'node:net';
+import { Session } from '../../boards/knx/session.mjs';
 import { start } from './relay.mjs';
-import { once } from 'node:events';
+import { EventEmitter, once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
@@ -49,7 +52,7 @@ async function connect(t, server, type, address, group='1/0/1', token=server.tok
 
 test('loopback relay drives two separate AVR instances and replays after reconnect', {timeout:20000}, async t => {
   const server = await start(t);
-  for (const path of ['/','/web/knx-network.mjs','/boards/knx/network.mjs','/examples/knx/sensor.hex']) {
+  for (const path of ['/','/web/knx-network.mjs','/boards/knx/network.mjs','/boards/knx/session.mjs','/examples/knx/sensor.hex']) {
     assert.equal((await fetch(server.url+path)).status,200);
   }
   for (const path of ['/scripts/knx/server.py','/README.md','/web/app.mjs']) {
@@ -95,4 +98,131 @@ test('loopback relay drives two separate AVR instances and replays after reconne
   bad.bytes[8] ^= 1;
   key.send(bad);
   assert.match((await key.next('error')).message,/abgelehnt/);
+});
+
+// Abort a real TCP stream without a WebSocket close handshake. Only the
+// connection under test passes through this loopback forwarding socket.
+async function interruptible(t,server) {
+  const target = new URL(server.url);
+  const proxy = createServer();
+  const links = new Set();
+  t.after(() => {
+    for (const socket of links) socket.destroy();
+    proxy.close();
+  });
+  let current, downstream;
+  proxy.on('upgrade',(request,socket,head) => {
+    current = socket;
+    const upstream = downstream = connectTcp(Number(target.port),target.hostname);
+    for (const stream of [socket,upstream]) {
+      links.add(stream);
+      stream.on('error', () => stream.destroy());
+      stream.on('close', () => {
+        links.delete(stream);
+        (stream === socket ? upstream : socket).destroy();
+      });
+    }
+    const headers = {...request.headers,host:target.host};
+    upstream.write('GET /bus HTTP/1.1\r\n' +
+      Object.entries(headers).map(([k,v]) => k+': '+v+'\r\n').join('')+'\r\n');
+    if (head.length) upstream.write(head);
+    socket.pipe(upstream).pipe(socket);
+  });
+  proxy.listen(0,'127.0.0.1');
+  await once(proxy,'listening');
+  return {
+    open: () => new WebSocket('ws://127.0.0.1:'+proxy.address().port+'/bus',
+      {headers:{Origin:server.url}}),
+    drop: () => current.resetAndDestroy(),
+    pauseReplies: () => downstream.pause(),
+  };
+}
+
+function observe(t,open) {
+  const events = new EventEmitter();
+  const view = Object.fromEntries(['waiting','closed','ready','frame','members'].map(kind =>
+    [kind,(...args) => events.emit(kind,...args)]));
+  const session = new Session(images,open,view);
+  t.after(() => session.leave());
+  const next = kind => once(events,kind,{signal:AbortSignal.timeout(6000)});
+  return {session,next};
+}
+
+test('an abrupt TCP loss restores the latest group value through the actuator firmware', {timeout:15000}, async t => {
+  const server = await start(t);
+  const key = await connect(t,server,'button','1.1.1');
+  await key.ready();
+  const link = await interruptible(t,server);
+  const {session,next} = observe(t,link.open);
+  const ready = next('ready');
+  session.join({type:'actuator',address:'1.1.2',group:'1/0/1'},server.token);
+  await ready;
+  const previous = session.node;
+  assert.equal(previous.node.board.pin,0);
+  const waiting = next('waiting');
+  link.drop();
+  await waiting;
+  const restored = next('frame');
+  key.send(key.node.send());
+  await key.read();
+  const [packet,frame,pin] = await restored;
+  assert.equal(packet.seq,1);
+  assert.equal(frame.value,1);
+  assert.equal(pin,1);
+  assert.notEqual(previous,session.node);
+  assert.equal(previous.node.board.pin,0);
+  const nextFrame = next('frame');
+  key.send(key.node.send());
+  await key.read();
+  assert.equal((await nextFrame)[2],0);
+  assert.equal(session.node.sequence,2);
+});
+
+test('manual cancellation stops reconnect and initial address conflicts stay manual', async t => {
+  const server = await start(t);
+  const key = await connect(t,server,'button','1.1.1');
+  await key.ready();
+  const link = await interruptible(t,server);
+  let attempts = 0;
+  const {session,next} = observe(t,() => { attempts++; return link.open(); });
+  const denied = next('closed');
+  session.join({type:'actuator',address:'1.1.1',group:'1/0/1'},server.token);
+  assert.match((await denied)[0],/belegt/);
+  const ready = next('ready');
+  session.join({type:'actuator',address:'1.1.2',group:'1/0/1'},server.token);
+  await ready;
+  const waiting = next('waiting');
+  link.drop();
+  await waiting;
+  session.leave();
+  await new Promise(resolve => setTimeout(resolve,1200));
+  assert.equal(attempts,2);
+  assert.equal(session.node,null);
+});
+
+test('a lost confirmation never repeats a switch press after reconnect', {timeout:15000}, async t => {
+  const server = await start(t);
+  const lamp = await connect(t,server,'actuator','1.1.2');
+  await lamp.ready();
+  const link = await interruptible(t,server);
+  const {session,next} = observe(t,link.open);
+  const ready = next('ready');
+  session.join({type:'button',address:'1.1.1',group:'1/0/1'},server.token);
+  await ready;
+  link.pauseReplies();
+  session.send();
+  await lamp.read();
+  assert.equal(lamp.node.node.board.pin,1);
+  assert.equal(session.node.pending,true);
+  const waiting = next('waiting');
+  link.drop();
+  await waiting;
+  const [snapshot] = await next('frame');
+  assert.equal(snapshot.seq,1);
+  assert.equal(session.node.pending,false);
+  const confirmed = next('frame');
+  session.send();
+  await lamp.read();
+  assert.equal((await confirmed)[0].seq,2);
+  assert.equal(lamp.node.node.board.pin,0);
 });

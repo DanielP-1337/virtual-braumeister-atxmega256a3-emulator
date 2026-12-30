@@ -46,6 +46,10 @@ def check_frame(device, data):
             raise ValueError("Temperatur außerhalb des Messbereichs.")
 
 
+class AddressBusy(ValueError):
+    pass
+
+
 class Room:
     def __init__(self):
         self.clients = {}
@@ -58,13 +62,13 @@ class Room:
         address(device["group"], True)
         if device["type"] not in ("button", "actuator", "sensor"):
             raise ValueError("Unbekannter Gerätetyp.")
-        if len(self.clients) >= 32:
-            raise ValueError("Bus belegt (32 Teilnehmer).")
         for peer in self.clients.values():
             if device["address"] == peer["address"]:
-                raise ValueError("Physikalische Adresse bereits belegt.")
+                raise AddressBusy("Physikalische Adresse bereits belegt.")
             if device["group"] == peer["group"] and (device["type"] == "sensor") != (peer["type"] == "sensor"):
                 raise ValueError("Datentypen der Gruppe stimmen nicht überein.")
+        if len(self.clients) >= 32:
+            raise ValueError("Bus belegt (32 Teilnehmer).")
         self.clients[ws] = device
 
     def leave(self, ws):
@@ -98,7 +102,7 @@ def create_app(host, port, token):
          "import {files} from './scripts/build-pages.mjs';console.log(JSON.stringify(files))"],
         cwd=ROOT, text=True)
     allowed = {f for f in json.loads(manifest) if f.startswith(("src/", "boards/knx/", "examples/knx/"))}
-    allowed.update(["boards/knx/network.mjs", "web/knx-network.mjs", "web/knx.css", "knx-network.html"])
+    allowed.update(["boards/knx/network.mjs", "boards/knx/session.mjs", "web/knx-network.mjs", "web/knx.css", "knx-network.html"])
     room = Room()
     lock = asyncio.Lock()
     authority = f"{host}:{port}"
@@ -159,7 +163,9 @@ def create_app(host, port, token):
                         await broadcast(result)
         except (ValueError, TypeError, RecursionError, TimeoutError, ConnectionError) as err:
             if not ws.closed:
-                await ws.send_json({"kind": "error", "message": str(err) if type(err) is ValueError else "Verbindung abgelehnt."})
+                message = str(err) if type(err) in (ValueError, AddressBusy) else "Verbindung abgelehnt."
+                code = "address_busy" if isinstance(err, AddressBusy) else "rejected"
+                await ws.send_json({"kind": "error", "code": code, "message": message})
         finally:
             async with lock:
                 if ws in room.clients:
