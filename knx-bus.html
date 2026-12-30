@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss://broker.emqx.io:8084; img-src data:; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>KNX Multiplayer-Bus · XMEGA Labor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./web/knx.css">
+<script type="module" src="./web/knx-bus.mjs"></script>
+<link rel="stylesheet" href="./web/knx-bus.css">
+<main>
+  <nav><a id="back" href="./knx.html#netzwerk">← Netzwerk-Labor</a><span>WebRTC · v0.7</span></nav>
+  <div class="row heading">
+    <h1>Multiplayer-Bus</h1>
+    <button class="primary" id="invite" hidden>+ Teilnehmer einladen</button>
+  </div>
+  <p id="connection" role="status">Firmware lädt …</p>
+  <p id="notice" role="alert"></p>
+  <div id="connected" hidden>
+    <div class="workspace">
+      <article id="station">
+        <div class="row">
+          <div><small id="identity"></small><h2 id="profile"></h2></div>
+          <button id="edit">Bearbeiten</button>
+        </div>
+        <div id="panel">
+          <div id="display" aria-live="polite"></div>
+          <div id="channels"></div>
+          <div id="levels" role="group" aria-label="Tastenebene"></div>
+        </div>
+        <label id="sample" hidden>Temperatur in °C
+          <input id="temperature" type="number" step="any" min="-273" max="670760.96" required value="21.5">
+        </label>
+        <p id="hint"></p>
+      </article>
+      <article class="map">
+        <div class="row"><h2>Bus-Topologie</h2><small id="count"></small></div>
+        <div id="topology"></div>
+        <p id="route">Noch kein Telegramm</p>
+      </article>
+    </div>
+    <details id="inspector">
+      <summary>AVR · Entwicklermodus</summary>
+      <div class="row">
+        <label>Kanal <select id="channel"></select></label>
+        <button id="send">Drücken</button>
+        <output id="pin"></output>
+      </div>
+      <p>Jeder Kanal hat eine eigene CPU. Beim Kanalwechsel pausiert die bisherige eigene Firmware.</p>
+      <section class="workbench" aria-label="ATxmega256A3"></section>
+    </details>
+    <div class="row"><h2>Gruppenmonitor</h2><small id="history"></small></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Nr.</th><th>Quelle</th><th>Kanal</th><th>Ziel</th><th>DPT</th><th>Wert</th><th>Ausgänge</th><th>Hex</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p>Die letzten 100 Telegramme auf allen Geräten. „Ausgänge“ zählt adressierte Aktorkanäle. Die Statusleuchten zeigen deren Rückmeldung.</p>
+  </div>
+  <button id="leave">Verlassen</button>
+  <p class="footnote">Das erste Gerät koordiniert den Bus und muss geöffnet bleiben. Schließe diesen Tab erst nach dem Test. Firmware und Kamerabilder bleiben lokal.</p>
+</main>
+<dialog id="invitation" aria-labelledby="invite-title">
+  <h2 id="invite-title">Teilnehmer einladen</h2>
+  <form id="invite-form">
+    <label>Gerät <select id="invite-profile"></select></label>
+    <div class="row">
+      <label>Physikalische Adresse <input id="invite-address" size="10" maxlength="9" required></label>
+      <label>Erste Gruppe <input id="invite-group" size="10" maxlength="8" required></label>
+    </div>
+    <p>Weitere Kanäle erhalten fortlaufende Gruppen. Jedes Gerät kann seine Zuordnung später bearbeiten.</p>
+    <label>Verbindungsaufbau
+      <select id="method-select">
+        <option value="#start">Ein Scan · mit EMQX</option>
+        <option value="#manuell">Zwei Scans · ohne Vermittlung</option>
+      </select>
+    </label>
+    <p>Bei einem Scan sieht der öffentliche EMQX-Testdienst IP-Adressen und verschlüsselte Verbindungsdaten zur Kopplung und Wiederverbindung. Telegramme laufen direkt über WebRTC.</p>
+    <button class="primary">QR-Code erstellen</button>
+  </form>
+  <p id="invite-note" role="alert"></p>
+  <section id="pairing" hidden>
+    <div class="qr-layout">
+      <canvas id="qr" aria-label="Privater QR-Code für die Kopplung"></canvas>
+      <div>
+        <h2 id="instruction"></h2>
+        <p id="method"></p>
+        <p><b id="expires"></b> · Halte den Code privat.</p>
+        <button id="copy">Link kopieren</button>
+        <p id="copy-note" role="status"></p>
+        <textarea id="code" aria-label="Kopplungsdaten" readonly hidden></textarea>
+      </div>
+    </div>
+    <div id="return-code" hidden>
+      <h2>Antwort des Handys übernehmen</h2>
+      <div class="row">
+        <button id="scan" class="primary">Antwort scannen</button>
+        <input id="response" placeholder="Oder Antwort einfügen" aria-label="Antwortcode" maxlength="3010" autocomplete="off">
+        <button id="accept">Übernehmen</button>
+      </div>
+      <video id="camera" muted playsinline hidden></video>
+      <p id="scan-note" role="status"></p>
+    </div>
+  </section>
+  <button id="cancel-invite">Abbrechen</button>
+</dialog>
+<dialog id="editor" aria-labelledby="editor-title">
+  <h2 id="editor-title">Mein Gerät</h2>
+  <form id="settings">
+    <label>Gerätetyp <select id="type"></select></label>
+    <div class="row">
+      <label>Physikalische Adresse <input id="address" size="10" maxlength="9" required></label>
+      <label>Erste Gruppe <input id="base" size="10" maxlength="8"></label>
+      <button id="series" type="button">Fortlaufend zuweisen</button>
+    </div>
+    <p>Beim Speichern laden alle Kanäle dieses Geräts die Demo-Firmware neu. Gruppenzustände bleiben erhalten, solange die Gruppe belegt ist.</p>
+    <div id="mapping"></div>
+    <p id="error" role="alert"></p>
+    <div class="row"><button id="apply" class="primary">Speichern</button><button type="button" id="cancel">Abbrechen</button></div>
+  </form>
+</dialog>
+</html>

@@ -1,3 +1,4 @@
+import { verifyBus } from './knx-bus.mjs';
 import { verifyPair } from './knx-pair.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -138,6 +139,7 @@ try {
     await context.close();
   }
   await verifyPair(browser,local.url);
+  await verifyBus(browser,local.url);
 } finally {
   await browser?.close();
   await new Promise(resolve => local.server.close(resolve));

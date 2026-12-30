@@ -1,3 +1,5 @@
+import { MultiBus, preset } from '../../boards/knx/multibus.mjs';
+import { Station } from '../../boards/knx/station.mjs';
 import { Pair } from '../../boards/knx/pair.mjs';
 import { invitation } from '../../web/knx-rtc.mjs';
 import { encode, randomKey } from '../../web/knx-signal.mjs';
@@ -773,4 +775,127 @@ test('direct AVR pair restores one missed receipt without replay, even across a 
   assert.deepEqual(log,[1,1,2]);
   assert.throws(() => host.receive({kind:'write',after:2,bytes:[1]}),/Schalttelegramm/);
   assert.throws(() => guest.receive({kind:'state',seq:2,pin:1,bytes:writes[1].bytes}),/Rückmeldung/);
+});
+
+function multiplayer() {
+  const members = new Map(), queue = [], errors = [];
+  const bus = new MultiBus((id,message) => {
+    const packet = structuredClone(message);
+    queue.push(() => members.get(id).receive(packet));
+  });
+  function flush() {
+    for (let n=0;queue.length;n++) {
+      assert.ok(n < 500,'unbounded bus traffic');
+      queue.shift()();
+    }
+  }
+  function add(id,profile,first='1/0/1') {
+    const station = new Station(images,p => queue.push(() => bus.handle(id,p)),{
+      stop(){},ready(){},processor(){},roster(){},refresh(){},frame(){},pins(){},
+      error(message){ errors.push(message); },
+    });
+    members.set(id,station);
+    bus.configure(id,preset(profile,'1.1.'+id,first));
+    flush();
+    return station;
+  }
+  return {bus,add,flush,errors};
+}
+
+test('multiplayer AVR channels 1 and 24, fan-out, sensor and late join', () => {
+  const {bus,add,flush} = multiplayer();
+  const host = add(2,'bank'), phone = add(1,'pad'), tablet = add(3,'pad4','1/0/13');
+  phone.press(0);
+  tablet.press(11);
+  flush();
+  assert.deepEqual(host.nodes.map(n => n.feedback),[1,...Array(22).fill(0),1]);
+  const relay = add(4,'relay','1/0/24');
+  assert.equal(relay.node.feedback,1);
+  assert.deepEqual(relay.log,phone.log);
+  const config = preset('bank','1.1.2','1/0/1');
+  config.channels[1].group = '1/0/24';
+  host.post({kind:'configure',config});
+  flush();
+  assert.equal(host.nodes[1].feedback,1);
+  tablet.press(11);
+  flush();
+  assert.equal(bus.log.at(-1).recipients,3);
+  assert.equal(relay.node.feedback,0);
+  assert.equal(phone.members.find(d => d.id === 2).pins[1],0);
+  const sensor = add(5,'sensor','2/0/1');
+  sensor.press(0,-10);
+  flush();
+  assert.equal(host.log.at(-1).bytes.length,11);
+  assert.equal(host.log.at(-1).recipients,0);
+  assert.deepEqual(host.log,sensor.log);
+  assert.equal(host.nodes[0].feedback,1);
+});
+
+test('multiplayer concurrent toggle, reconnect, removal and address reuse', () => {
+  const {bus,add,flush} = multiplayer();
+  const a = add(1,'button'), b = add(3,'button'), relay = add(2,'relay');
+  a.press(0);
+  b.press(0);
+  flush();
+  assert.deepEqual(relay.log.map(p => p.seq),[1,2]);
+  assert.equal(relay.node.feedback,0);
+  assert.equal(b.node.retries,1);
+  assert.equal(b.node.pending,false);
+  relay.pause();
+  bus.offline(2);
+  a.press(0);
+  flush();
+  assert.equal(a.members.find(d => d.id === 2).online,false);
+  assert.equal(relay.node.feedback,0);
+  bus.resume(2);
+  flush();
+  assert.equal(relay.node.feedback,1);
+  assert.deepEqual(a.log,relay.log);
+  for (const id of [1,2,3]) bus.remove(id);
+  assert.equal(bus.latest.size,0);
+  assert.equal(add(2,'relay').node.feedback,0);
+});
+
+test('multiplayer paused AVR receives its own group only and never retries a custom pulse', () => {
+  const {add,flush,errors} = multiplayer();
+  const relay = add(2,'relay'), a = add(1,'button'), b = add(3,'button');
+  relay.useFirmware({name:'actor.hex',image:images[1]});
+  b.useFirmware({name:'custom.hex',image:images[0]});
+  b.node.running = true;
+  for (let i=0;i<10;i++) b.execute();
+  a.press(0);
+  b.press(0);
+  for (let i=0;i<100 && !b.node.pending;i++) b.execute();
+  assert.equal(b.node.pending,true);
+  flush();
+  assert.match(errors[0],/erneut betätigen/);
+  assert.equal(b.node.running,false);
+  assert.equal(b.node.pending,false);
+  assert.equal(relay.log.length,1);
+  assert.equal(relay.node.feedback,null);
+  assert.equal(relay.node.cpu.cycles,0);
+  relay.node.running = true;
+  for (let i=0;i<100 && relay.node.feedback !== 1;i++) relay.execute();
+  flush();
+  assert.equal(a.members.find(d => d.id === 2).pins[0],1);
+});
+
+test('multiplayer validates device ownership, DPT, channel, revision and room limit', () => {
+  const bus = new MultiBus(()=>{});
+  bus.configure(1,preset('pad','1.1.1','1/0/1'));
+  assert.throws(() => bus.configure(2,preset('relay','1.1.1','1/0/1')),/belegt/);
+  assert.throws(() => bus.configure(2,preset('sensor','1.1.2','1/0/12')),/getrennte/);
+  assert.throws(() => preset('bank','1.1.3','31/7/254'),/Zu wenig/);
+  const wrong = preset('relay','1.1.3','1/0/1');
+  wrong.channels[0].label = '  ';
+  assert.throws(() => bus.configure(3,wrong),/Kanalnamen/);
+  const button = new NetworkNode(images,{type:'button',address:'1.1.1',group:'1/0/1'});
+  const write = {kind:'write',index:0,revision:1,...button.send()};
+  assert.throws(() => bus.handle(1,{...write,index:1}),/Kanal/);
+  for (let i=2;i<=8;i++) bus.configure(i,preset('button','1.1.'+i,'1/0/1'));
+  assert.throws(() => bus.handle(2,write),/Kanal/);
+  assert.throws(() => bus.configure(9,preset('relay','1.1.9','1/0/1')),/voll/);
+  bus.configure(1,preset('relay','1.1.1','1/0/1'));
+  bus.handle(1,write);
+  assert.equal(bus.log.length,0);
 });

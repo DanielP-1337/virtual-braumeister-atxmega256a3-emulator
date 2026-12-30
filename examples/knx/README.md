@@ -1,4 +1,4 @@
-# KNX Virtual Lab v0.6
+# KNX Virtual Lab v0.7
 
 [Startseite](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html) · [Einzelplatz-Labor](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#labor) · [Entwicklermodus](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#entwickler) · [Netzwerk-Labor](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#netzwerk)
 
@@ -17,7 +17,10 @@ Nach dem Laden funktionieren die ersten beiden Betriebsarten im offenen Tab auch
    Mit **Start** läuft die CPU weiter. Betätige den Taster und prüfe unter
    **USARTD0** die gesendeten bzw. empfangenen Bytes. Beim Sensor kannst du
    z. B. −10 °C senden. Prüfe den Gruppenmonitor und den SRAM ab 0x2000.
-3. **Netzwerk-Labor** – Wähle **Sitzung erstellen** und öffne den QR-Link
+3. **Netzwerk-Labor** – Wähle **Multiplayer-Bus starten** für bis zu acht Browser.
+   Lade pro QR-Code ein Gerät ein. Zwei Touch-Taster bedienen zusammen alle
+   24 Ausgänge des Gastgebers. Für den einfachen Zweier-Test wähle
+   **Sitzung erstellen** und öffne den QR-Link
    am Handy. WebRTC verbindet beide Browser direkt. Die [WLAN-Anleitung](NETZWERK.md)
    erklärt den zweiten QR-Code ohne Vermittlungsdienst und den LAN-Server für größere Gruppen.
 

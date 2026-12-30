@@ -335,3 +335,11 @@ __pycache__/
 !/web/vendor/knx-encode-LICENSE.txt
 !/web/vendor/knx-decode-LICENSE.txt
 !/verification/browser/knx-pair.mjs
+!/knx-bus.html
+!/web/knx-bus.css
+!/web/knx-bus.mjs
+!/web/knx-bus-link.mjs
+!/boards/knx/multibus.mjs
+!/boards/knx/station.mjs
+!/verification/browser/knx-bus.mjs
+!/web/knx-bus-view.mjs

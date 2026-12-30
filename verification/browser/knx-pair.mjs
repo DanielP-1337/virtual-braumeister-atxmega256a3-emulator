@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 // Only the public MQTT endpoint is replaced. Both Chromium contexts use
 // actual WebRTC, Web Crypto, QR pixels, ATxmega firmware and DOM handlers.
-function broker() {
+export function broker() {
   const topics = new Map(), payloads = [];
   let connections = 0;
   function route(ws) {
@@ -46,7 +46,7 @@ function broker() {
   return {route,payloads,count:() => connections};
 }
 
-async function decode(page) {
+export async function decode(page) {
   await page.waitForSelector('#qr:visible');
   return page.evaluate(async () => {
     await import('./web/vendor/knx-decode.mjs');

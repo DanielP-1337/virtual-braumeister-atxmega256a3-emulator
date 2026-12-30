@@ -1,4 +1,66 @@
-# KNX Virtual Lab v0.6 im lokalen Netzwerk
+# KNX Virtual Lab v0.7 im lokalen Netzwerk
+
+## Multiplayer-Bus mit bis zu acht Geräten
+
+1. Verbinde die Geräte mit demselben privaten WLAN. Öffne am Notebook das
+   [Netzwerk-Labor](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#netzwerk)
+   und wähle **Multiplayer-Bus starten**. Das Notebook ist jetzt Gastgeber und
+   Schaltaktor `1.1.2`. Lass den Tab geöffnet. Du brauchst keinen PowerShell-Launcher.
+2. Wähle **+ Teilnehmer einladen** und **QR-Code erstellen**. Scanne den Code
+   innerhalb von zwei Minuten mit dem Handy und öffne den Link. Tippe auf
+   **Licht 01**. Auf dem Notebook schaltet Ausgang 01 über `1/0/1` ein.
+3. Erstelle für das zweite Handy oder Tablet eine neue Einladung. Wechsle dort
+   zu **Ebene 2** und tippe auf **Licht 12**. Am Notebook leuchtet Ausgang 24.
+   Im Monitor siehst du die Quelladresse, den sendenden Kanal und `1/0/24`.
+4. Probiere einen zweiten Schaltaktor mit der ersten Gruppe `1/0/1` aus.
+   Der zuletzt geschaltete Wert kommt beim Beitritt an. Beide Ausgänge
+   reagieren auf den nächsten Tastendruck. Die Statusleuchten in der
+   Bus-Topologie zeigen die Rückmeldungen der einzelnen AVR-Kanäle.
+
+| Standardgerät | Adresse | Gruppen |
+| --- | --- | --- |
+| Notebook mit 24 Schaltausgängen | `1.1.2` | `1/0/1` bis `1/0/24` |
+| Erster Touch-Taster | `1.1.1` | `1/0/1` bis `1/0/12` |
+| Zweiter Touch-Taster | `1.1.3` | `1/0/13` bis `1/0/24` |
+
+### Räume und Kanäle einrichten
+
+Wähle **Bearbeiten** auf dem jeweiligen Gerät. Vergib eine freie physikalische
+Adresse und benenne Tasten und Ausgänge etwa „Küche“ oder „Flur“. Du kannst
+Gruppen einzeln ändern oder ab **Erste Gruppe** mit **Fortlaufend zuweisen**
+füllen. Verwende dieselbe Gruppe für alle zusammengehörigen Kanäle.
+Für eine Wechselschaltung gib beiden Tastern etwa `1/0/1`. Mehrere Finger
+können unterschiedliche Tasten bedienen. Zur Wahl stehen zwei Ebenen mit
+je sechs oder drei Ebenen mit je vier Funktionen und einzelne Taster oder
+Aktoren. Ein Temperatursensor sendet DPT 9.001 auf einer eigenen Gruppe,
+z. B. `2/0/1`. Für Schalten gilt DPT 1.001.
+
+Die Profile simulieren Schaltfunktionen. Jalousien, Dimmen, ETS-Parameter,
+Herstellerfirmware und ein Anschluss an die Hausinstallation sind nicht enthalten.
+Ein Mehrfachgerät hat eine physikalische Adresse und **eine eigene emulierte
+ATxmega256A3-CPU pro Kanal**. Unter **AVR · Entwicklermodus** wählst du den
+Kanal, öffnest **Entwicklermodus** und kannst eine passende lokale HEX-Datei
+laden. Beim Kanalwechsel pausiert das laufende eigene Programm. Speichern
+im Geräteeditor lädt die Demos für dieses Gerät neu.
+
+### Verbindungen und Grenzen
+
+Jeder Gast hat einen eigenen direkten Datenkanal zum Gastgeber. Dieser ordnet
+Telegramme, verteilt sie an alle und hält die letzten 100 Einträge sowie den
+letzten Wert jeder noch belegten Gruppe im Speicher. Bei gleichzeitigen
+Schaltversuchen korrigiert die Demo einen veralteten Gruppenwert mit bis zu
+drei Wiederholungen. Bei eigener Firmware musst du nach einem Konflikt selbst
+erneut drücken. **Bus beenden** oder ein Neuladen des Gastgebers beendet die
+Sitzung. Einstellungen und Protokoll bleiben nur bis zum Sitzungsende erhalten.
+
+Lade nur vertraute Teilnehmer ein. Alle sehen auch die Kanalnamen und den
+bisherigen Gruppenmonitor. Verwende für jedes Gerät einen frischen QR-Code.
+Für **Ein Scan · mit EMQX** gelten die Datenschutzhinweise unten.
+Die Verbindung eines einzelnen Gasts kann sich bis zu dreimal neu aufbauen.
+Eigene Firmware pausiert dabei. Nach der Rückkehr gleicht der Gast die Gruppen
+ab. Bei **Zwei Scans · ohne Vermittlung** übernimmt der Gastgeber den
+Antwortcode wie unten beschrieben. Nach einem Abbruch ist in diesem Modus
+eine neue Einladung erforderlich. Andere Teilnehmer können weiterarbeiten.
 
 ## Zwei Geräte per WebRTC
 
