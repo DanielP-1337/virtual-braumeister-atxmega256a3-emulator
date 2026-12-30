@@ -4,7 +4,10 @@ import { connect as connectTcp } from 'node:net';
 import { Session } from '../../boards/knx/session.mjs';
 import { start } from './relay.mjs';
 import { EventEmitter, once } from 'node:events';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -14,6 +17,36 @@ import { NetworkNode } from '../../boards/knx/network.mjs';
 const root = fileURLToPath(new URL('../../',import.meta.url));
 const images = ['button','actuator','sensor'].map(name =>
   parseHex(readFileSync(root+'examples/knx/'+name+'.hex','utf8')));
+
+test('launcher reads the local LAN version without starting the server', t => {
+  const page = readFileSync(root+'knx-network.html','utf8');
+  const version = page.match(/<span id="knx-version">([^<]+)<\/span>/)?.[1];
+  assert.ok(version);
+  const shell = process.platform === 'win32' ? 'powershell.exe' : 'pwsh';
+  const args = ['-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned',
+    '-File',root+'scripts/knx/Start-KNX-Lab.ps1','-ShowVersion'];
+  function title(...options) {
+    const result = spawnSync(shell, [...args,...options], {encoding:'utf8',timeout:15000});
+    if (result.error?.code === 'ENOENT') return t.skip('PowerShell unavailable');
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim().split(/\r?\n/).at(-1);
+  }
+  const current = title();
+  if (current === undefined) return;
+  assert.equal(current, 'KNX Virtual Lab '+version);
+  const folder = mkdtempSync(join(tmpdir(), 'knx version '));
+  t.after(() => rmSync(folder,{recursive:true,force:true}));
+  for (const [html,expected] of [
+    [page.replace('>'+version+'<','>v12.3.4-beta.1<'), 'KNX Virtual Lab v12.3.4-beta.1'],
+    ['<span>LAN · v0.3</span>', 'KNX Virtual Lab v0.3'],
+    ['<span id="knx-version">unbekannt</span>', 'KNX Virtual Lab'],
+    [page+page, 'KNX Virtual Lab'],
+  ]) {
+    writeFileSync(join(folder,'knx-network.html'),html);
+    assert.equal(title('-RepoPath',folder),expected);
+  }
+});
 
 async function connect(t, server, type, address, group='1/0/1', token=server.token) {
   const config = {type,address,group,temperature:21.5};

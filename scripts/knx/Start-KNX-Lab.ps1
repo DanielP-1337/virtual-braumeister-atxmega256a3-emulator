@@ -1,7 +1,7 @@
 ﻿#requires -Version 5.1
 <#
 .SYNOPSIS
-    Startet KNX Virtual Lab v0.3 auf der WLAN-IPv4 des Notebooks.
+    Startet KNX Virtual Lab auf der WLAN-IPv4 des Notebooks.
 .DESCRIPTION
     Nur im vertrauten Heimnetz verwenden. HTTP und WebSocket sind unverschlüsselt.
     Der QR-Code enthält den Sitzungscode. QR-Code und Screenshots privat halten.
@@ -24,6 +24,8 @@
     Standardname KNX-Virtual-Lab, bei anderen Ports z. B. KNX-Virtual-Lab-4175.
     Ablehnen lässt die Firewall unverändert. Der Server startet trotzdem.
     Zum Kopieren des vollständigen Sitzungscodes die Schaltfläche verwenden.
+.PARAMETER ShowVersion
+    Zeigt die lokale KNX-Version ohne Git-Zugriff, Firewallprüfung oder Serverstart.
 .PARAMETER SkipFirewallCheck
     Unterdrückt die Firewall-Prüfung und die Rückfrage zur Regelerstellung.
 .PARAMETER SkipUpdate
@@ -46,11 +48,27 @@ param(
     [string]$WlanIP,
     [switch]$Setup,
     [switch]$SkipUpdate,
-    [switch]$SkipFirewallCheck
+    [switch]$SkipFirewallCheck,
+    [switch]$ShowVersion
 )
 
 $ErrorActionPreference = 'Stop'
-if ($env:OS -ne 'Windows_NT') { throw 'Dieses Skript benötigt Windows mit Desktop.' }
+if (-not $ShowVersion -and $env:OS -ne 'Windows_NT') { throw 'Dieses Skript benötigt Windows mit Desktop.' }
+
+function Get-KnxLabTitle {
+    param([string]$Root)
+
+    $title = 'KNX Virtual Lab'
+    $page = Get-Content -LiteralPath (Join-Path $Root 'knx-network.html') -Raw -Encoding UTF8
+    # Ältere Klone haben noch die einfache Kopfzeile ohne Versionsmarkierung.
+    $pattern = '(?:<span\s+id="knx-version">|<span>\s*LAN\s*·)\s*(v[0-9]+\.[0-9]+(?:\.[0-9]+)?(?:-[0-9A-Za-z.-]+)?)\s*</span>'
+    $versions = [regex]::Matches([string]$page, $pattern)
+    if ($versions.Count -eq 1) {
+        return $title + ' ' + $versions[0].Groups[1].Value
+    }
+    Write-Warning 'Keine eindeutige KNX-Version in knx-network.html gefunden. Die Versionsanzeige entfällt.'
+    return $title
+}
 
 function Confirm-KnxFirewall {
     param([ValidateRange(1024,65535)][int]$TcpPort, [int]$NicIndex)
@@ -365,12 +383,17 @@ if (-not $RepoPath) {
     throw 'Launcher in C:\Git\virtual-braumeister-atxmega256a3-emulator legen oder -RepoPath angeben.'
 }
 $RepoPath = (Get-Item -LiteralPath $RepoPath).FullName
+if ($ShowVersion) {
+    Get-KnxLabTitle -Root $RepoPath
+    return
+}
 if (-not $SkipUpdate) { Update-KnxRepository -Root $RepoPath }
 foreach ($file in @('scripts\knx\server.py','scripts\knx\requirements.txt','scripts\build-pages.mjs','knx-network.html')) {
     if (-not (Test-Path -LiteralPath (Join-Path $RepoPath $file) -PathType Leaf)) {
-        throw "KNX Virtual Lab v0.3 unvollständig. Es fehlt $file in $RepoPath. Bitte den Git-Klon, den Branch main und die Update-Meldung prüfen."
+        throw "KNX Virtual Lab unvollständig. Es fehlt $file in $RepoPath. Bitte den Git-Klon, den Branch main und die Update-Meldung prüfen."
     }
 }
+$labTitle = Get-KnxLabTitle -Root $RepoPath
 if (-not (Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue)) {
     throw 'Bitte Node.js 24 installieren und PowerShell neu öffnen.'
 }
@@ -399,7 +422,7 @@ if ($WlanIP) {
     $WlanIP = $addresses[$selection-1].IPv4
 }
 $url = 'http://{0}:{1}/' -f $WlanIP,$Port
-Write-Host "KNX Virtual Lab   $url" -ForegroundColor Cyan
+Write-Host "$labTitle   $url" -ForegroundColor Cyan
 Write-Host 'Nur im vertrauten Heimnetz verwenden. Die Verbindung ist unverschlüsselt.'
 $listeners = [System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
 foreach ($endpoint in $listeners) {
@@ -411,7 +434,7 @@ $pythonExe = Initialize-KnxPython -Root $RepoPath
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
-# Die vorhandene v0.3-App nur für diesen Prozess um die QR-Übernahme
+# Die Netzwerk-App nur für diesen Prozess um die QR-Übernahme
 # ergänzen. Keine Änderungen an den von Git verwalteten Dateien.
 $serverProgram = @'
 import ipaddress
@@ -639,7 +662,7 @@ try {
     Write-Host 'Server läuft. Zum Beenden das QR-Fenster schließen.' -ForegroundColor Green
 
     $form = New-Object System.Windows.Forms.Form
-    $form.Text = 'KNX Virtual Lab v0.3'
+    $form.Text = $labTitle
     $form.AutoScaleMode = 'None'
     $form.ClientSize = [System.Drawing.Size]::new(460,594)
     $form.StartPosition = 'CenterScreen'
@@ -648,7 +671,7 @@ try {
     $form.BackColor = [System.Drawing.Color]::White
     $form.Font = [System.Drawing.Font]::new('Segoe UI',15,[System.Drawing.FontStyle]::Regular,[System.Drawing.GraphicsUnit]::Pixel)
 
-    Add-KnxLabel 'KNX Virtual Lab' 6 25 '#143B39' $true
+    Add-KnxLabel $labTitle 6 25 '#143B39' $true
     Add-KnxLabel 'Server läuft  ·  QR-Code scannen zum Verbinden' 44 14 '#146A59' $true
     Add-KnxLabel ("Firewall  ·  TCP $Port  ·  $firewallStatus") 67 12 $firewallColor
     # 29 x 29 Module plus vier weiße Module Rand auf jeder Seite.
