@@ -500,3 +500,35 @@ test('a group snapshot repairs a missed frame once without broadcasting a second
   assert.deepEqual(seen,[2]);
   assert.equal(key.node.sequence,2);
 });
+
+test('relay restart rejects the old code on both tabs and starts with an empty group', {timeout:20000}, async t => {
+  const server = await start(t);
+  const open = () => new WebSocket(server.url.replace('http:', 'ws:')+'/bus',{headers:{Origin:server.url}});
+  const key = observe(t,open);
+  const lamp = observe(t,open);
+  async function join(token) {
+    const ready = Promise.all([key.next('ready'),lamp.next('ready')]);
+    key.session.join({type:'button',address:'1.1.1',group:'1/0/1'},token);
+    lamp.session.join({type:'actuator',address:'1.1.2',group:'1/0/1'},token);
+    await ready;
+  }
+  async function switchOn() {
+    const frames = Promise.all([key.next('frame'),lamp.next('frame')]);
+    key.session.send();
+    const [echo,output] = await frames;
+    assert.equal(echo[0].seq,1);
+    assert.equal(output[2],1);
+  }
+  await join(server.token);
+  await switchOn();
+  const [fresh,keyError,lampError] = await Promise.all([
+    server.restart(),key.next('closed'),lamp.next('closed')
+  ]);
+  assert.notEqual(fresh.token,server.token);
+  for (const [message] of [keyError,lampError]) assert.match(message,/Sitzungscode/);
+  await join(fresh.token);
+  assert.equal(key.session.node.sequence,0);
+  assert.equal(lamp.session.node.sequence,0);
+  assert.equal(lamp.session.node.node.board.pin,0);
+  await switchOn();
+});

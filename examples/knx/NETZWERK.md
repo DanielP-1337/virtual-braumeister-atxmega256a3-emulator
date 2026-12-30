@@ -83,8 +83,15 @@ bleibt der Tab getrennt.
 
 Der Server liefert den letzten vorhandenen Gruppenwert. Ein Tastendruck ohne
 Bestätigung wird dabei nicht erneut gesendet. Prüfe nach einem Abbruch den
-Ausgang im Aktor-Tab, bevor du erneut schaltest. Hat der Server neu gestartet,
-gib den neuen Sitzungscode ein. Nach einem Neustart sind die Gruppenwerte leer.
+Ausgang im Aktor-Tab, bevor du erneut schaltest.
+
+## Wenn der Server neu startet
+
+Ein Serverneustart beendet die bisherige Sitzung, auch wenn die URL gleich bleibt.
+Bei **Sitzungscode prüfen** gib auf **beiden Geräten** den neuen Code aus dem
+Terminal ein und wähle jeweils **Verbinden**. Alle Gruppenwerte sind gelöscht.
+Ohne neuen Schaltbefehl startet der Aktor mit **PC0 AUS**. Der erste Tastendruck
+schaltet ihn auf **EIN**.
 
 Bei einer bereits belegten Adresse während der ersten Anmeldung wähle eine
 freie physikalische Adresse oder trenne den anderen Tab. Bei einem falschen
