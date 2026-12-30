@@ -1,4 +1,4 @@
-# KNX Virtual Lab v0.5
+# KNX Virtual Lab v0.6
 
 [Startseite](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html) · [Einzelplatz-Labor](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#labor) · [Entwicklermodus](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#entwickler) · [Netzwerk-Labor](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#netzwerk)
 
@@ -17,8 +17,9 @@ Nach dem Laden funktionieren die ersten beiden Betriebsarten im offenen Tab auch
    Mit **Start** läuft die CPU weiter. Betätige den Taster und prüfe unter
    **USARTD0** die gesendeten bzw. empfangenen Bytes. Beim Sensor kannst du
    z. B. −10 °C senden. Prüfe den Gruppenmonitor und den SRAM ab 0x2000.
-3. **Netzwerk-Labor** – Folge der [WLAN-Anleitung](NETZWERK.md) für
-   Notebook und Handy. Der WebSocket-Server läuft auf dem Notebook.
+3. **Netzwerk-Labor** – Wähle **Sitzung erstellen** und öffne den QR-Link
+   am Handy. WebRTC verbindet beide Browser direkt. Die [WLAN-Anleitung](NETZWERK.md)
+   erklärt den zweiten QR-Code ohne Vermittlungsdienst und den LAN-Server für größere Gruppen.
 
 Die lokalen Betriebsarten haben getrennte Busse. Beim Wechsel zur Startseite
 bleibt das Projekt im Tab erhalten und die Entwickler-CPU pausiert. **Reset**
@@ -104,3 +105,12 @@ node --test tests/knx.test.mjs tests/timer-board.test.mjs tests/usartd0.test.mjs
 For offline UI checks at 390 and 1280 pixels, install the existing verification
 dependencies with `npm ci --prefix verification/browser --ignore-scripts`
 and run `node verification/browser/knx.mjs` with Chrome (Edge on Windows).
+
+## QR libraries
+
+The WebRTC page serves both libraries locally. The files below are unmodified
+upstream builds with an .mjs extension. They are used only for QR encoding
+and decoding. The decoder loads on demand for the notebook camera.
+
+- [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator/blob/83b7e8fe3fddd3b0368dbafd6ce56995bd25e3c8/js/dist/qrcode.mjs) by Kazuhiko Arase, [MIT](../../web/vendor/knx-encode-LICENSE.txt).
+- [jsQR 1.4.0](https://github.com/cozmo/jsQR/blob/8e6a036beafa7053dd44b1b76ac578d22b1b3311/dist/jsQR.js) by Cosmo Wolfe and contributors, [Apache 2.0](../../web/vendor/knx-decode-LICENSE.txt).

@@ -128,3 +128,26 @@ dialog label { display:grid; gap:4px; margin-bottom:15px; font-weight:600 }
   .modes p,.modes strong { font-size:15px }
   .stimuli select { display:block; margin:4px 0 }
 }
+
+/* WebRTC pairing */
+.pair-options { margin:20px 0; padding:24px; background:#103332; border-radius:16px; color:white }
+.pair-options p { color:#d5eeea }
+.pair-options .download { background:#a1f0d7; color:#103332; margin:0 }
+.pair-options a + a { color:white; padding:12px }
+.pair-options .disclosure { margin:16px 0 0; font-size:14px }
+#pairing { margin:16px 0; padding:clamp(12px,3vw,32px); background:white; border:1px solid #d5dfda; border-radius:14px }
+.qr-layout { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); align-items:center; gap:24px }
+#qr,#camera { width:100%; max-width:540px; margin:auto }
+#qr { image-rendering:pixelated }
+#camera { margin:12px auto }
+#code { width:100%; height:86px; overflow-wrap:anywhere }
+#return-code { margin-top:18px }
+#privacy { margin-top:20px; font-size:14px }
+#connected article { margin-bottom:16px }
+@media (max-width:680px) {
+  .qr-layout { grid-template-columns:minmax(0,1fr); gap:12px }
+  .pair-options { padding:16px }
+  .pair-options .row a { width:100%; text-align:center }
+  #pairing { padding:10px }
+}
+#netzwerk summary { cursor:pointer; padding:14px 0; color:#17665c; font-weight:650 }

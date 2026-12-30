@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss://broker.emqx.io:8084; img-src data:; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>KNX Direktverbindung · XMEGA Labor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./web/knx.css">
+<script type="module" src="./web/knx-pair.mjs"></script>
+<main>
+  <nav><a id="back" href="./knx.html#netzwerk">← Netzwerk-Labor</a><span>WebRTC</span></nav>
+  <h1 id="role">Direktverbindung</h1>
+  <div class="bus" id="connection" role="status">Firmware lädt …</div>
+  <section id="pairing" hidden>
+    <div class="qr-layout">
+      <canvas id="qr" aria-label="Privater QR-Code für die Kopplung"></canvas>
+      <div>
+        <h2 id="instruction"></h2>
+        <p id="method"></p>
+        <p><b id="expires"></b> · Halte den Code privat.</p>
+        <button id="copy">Link kopieren</button>
+        <p id="copy-note" role="status"></p>
+        <textarea id="code" aria-label="Kopplungsdaten" readonly hidden></textarea>
+      </div>
+    </div>
+    <div id="return-code" hidden>
+      <h2>Antwort des Handys übernehmen</h2>
+      <div class="row">
+        <button id="scan" class="primary">Antwort scannen</button>
+        <input id="response" placeholder="Oder Antwort einfügen" aria-label="Antwortcode" maxlength="3010" autocomplete="off">
+        <button id="accept">Übernehmen</button>
+      </div>
+      <video id="camera" muted playsinline hidden></video>
+      <p id="scan-note" role="status"></p>
+    </div>
+  </section>
+  <section id="connected" hidden>
+    <article>
+      <div class="row">
+        <h2>1.1.1 → 1/0/1 → 1.1.2</h2>
+        <button class="primary" id="send" disabled>Drücken</button>
+        <output id="pin">PC0 · –</output>
+      </div>
+    </article>
+    <section class="workbench" aria-label="ATxmega256A3"></section>
+    <h2>Gruppenmonitor</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Nr.</th><th>Quelle</th><th>Ziel</th><th>DPT</th><th>Wert</th><th>Hex</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p>Letzte 100 Telegramme · PC0 zeigt die Rückmeldung der Aktor-Firmware.</p>
+  </section>
+  <button id="leave">Abbrechen</button>
+  <p id="retry" hidden>Erstelle am Notebook eine neue Sitzung und scanne den neuen Code.
+    <a href="./knx.html#netzwerk">Zurück zur Auswahl</a></p>
+  <p id="privacy"></p>
+</main>
+</html>

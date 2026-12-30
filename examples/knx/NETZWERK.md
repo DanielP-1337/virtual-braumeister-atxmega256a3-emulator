@@ -1,10 +1,58 @@
-# KNX Virtual Lab v0.5 im lokalen Netzwerk
+# KNX Virtual Lab v0.6 im lokalen Netzwerk
+
+## Zwei Geräte per WebRTC
+
+1. Verbinde Notebook und Handy mit demselben privaten WLAN. Öffne am Notebook
+   das [Netzwerk-Labor](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#netzwerk).
+2. Wähle **Sitzung erstellen**. Scanne innerhalb von zwei Minuten den QR-Code
+   mit dem Handy und öffne den Link im Browser. Die Rollen sind fest vergeben.
+3. Sobald beide Seiten **WebRTC direkt** zeigen, tippe auf dem Handy auf
+   **Drücken**. Der Taster `1.1.1` sendet über `1/0/1` an den Schaltaktor
+   `1.1.2` auf dem Notebook. Prüfe PC0 und die Gruppenmonitore. Ein zweiter
+   Tastendruck schaltet wieder aus.
+4. Über **Entwicklermodus** kannst du auf beiden Seiten eigene HEX-Dateien
+   laden und die CPUs einzeln starten. Ein pausierter Aktor verarbeitet das
+   Telegramm erst beim Weiterlaufen. **Sitzung beenden** trennt beide Seiten.
+
+**Ein Scan.** Zur Vermittlung öffnet jeder Browser vorübergehend eine
+Verbindung zum [öffentlichen EMQX-Testbroker](https://www.emqx.com/en/mqtt/public-mqtt5-broker)
+über `wss://broker.emqx.io:8084/mqtt`. Dafür ist Internetzugang nötig. Der
+Dienst kann IP-Adressen, zufällige Topic-Namen, Zeitpunkte und Größen sehen.
+Die Anwendung verschlüsselt die Signalisierung im Browser mit AES-GCM.
+Der Schlüssel steht im URL-Fragment der Einladung. Der Browser entfernt das
+Fragment beim Öffnen. Behandle QR-Code, Link und Zwischenablage vertraulich.
+Wer die Einladung vor dir öffnet, kann sich als zweites Gerät verbinden.
+Der Broker kann ausfallen oder gesperrt sein. Die Anwendung fordert keine
+Speicherung der Nachrichten an und schließt die Brokerverbindung nach der Kopplung.
+
+**Zwei Scans ohne Vermittlungsdienst.** Wähle **Ohne Vermittlung**. Scanne
+den ersten Code am Handy. Es zeigt jetzt eine Antwort. Wähle am Notebook
+**Antwort scannen**, erlaube die Kamera und halte den Handybildschirm davor.
+Alternativ kopiere die Antwort vertraulich aufs Notebook und wähle **Übernehmen**.
+Die Codes enthalten die lokalen WebRTC-Verbindungsdaten. Bilder verarbeitet
+der Browser lokal. Der Kamera-Zugriff endet beim Scannen, Abbruch oder Ablauf.
+Beide Browser müssen die Seite und die benötigten Dateien laden können.
+
+**Grenzen.** Verwende aktuelle Browser mit HTTPS oder localhost. Der direkte
+Datenkanal überträgt Schalttelegramme (DPT 1.001), Gruppenstand und PC0,
+keine HEX-Dateien. Es gibt keine externen STUN- oder TURN-Server. Gastnetze,
+Geräteisolation, blockiertes UDP oder mDNS und Energiesparfunktionen können
+die Verbindung verhindern. Halte die Tabs geöffnet und das Handy wach.
+Bei einem kurzen Aussetzer versucht WebRTC die Verbindung wiederherzustellen.
+Beim Ein-Scan-Verfahren folgen bei einem Kanalabbruch bis zu drei neue
+Kopplungsversuche mit einem über den Datenkanal geteilten Schlüssel.
+Der Aktor liefert seinen letzten Gruppenstand. Offene Tastendrücke werden
+nicht erneut gesendet. Eine laufende Entwickler-CPU pausiert bei der Trennung.
+Nach einem Neuladen oder bei endgültigem Abbruch erstelle eine neue Sitzung.
+Bei Problemen mit der direkten Verbindung verwende den LAN-Server unten.
+
+## LAN-Server für bis zu 32 Geräte
 
 Das Notebook stellt eine lokale Webseite und einen WebSocket-Bus bereit. Pro Tab
 läuft eine eigene ATxmega256A3-Instanz mit Taster-, Aktor- oder Sensor-Firmware.
 Der Server verbindet maximal 32 Teilnehmer. Auf der [gemeinsamen Startseite](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html)
-laufen Einzelplatz-Labor und Entwicklermodus auch ohne LAN-Server. Für mehrere
-Geräte öffnest du die lokale Adresse des Notebooks über den Launcher.
+laufen Einzelplatz-Labor und Entwicklermodus auch ohne LAN-Server. Für den LAN-Modus
+öffnest du die lokale Adresse des Notebooks über den Launcher.
 
 ## Schnellstart mit Windows PowerShell 5.1
 
