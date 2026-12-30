@@ -54,6 +54,7 @@ class Room:
     def __init__(self):
         self.clients = {}
         self.latest = {}
+        self.turns = {}
         self.sequence = 0
 
     def join(self, ws, msg):
@@ -70,11 +71,13 @@ class Room:
         if len(self.clients) >= 32:
             raise ValueError("Bus belegt (32 Teilnehmer).")
         self.clients[ws] = device
+        self.turns.setdefault(device["group"], asyncio.Lock())
 
     def leave(self, ws):
         device = self.clients.pop(ws, None)
         if device and not any(p["group"] == device["group"] for p in self.clients.values()):
             self.latest.pop(device["group"], None)
+            self.turns.pop(device["group"])
 
     def publish(self, ws, msg):
         device = self.clients[ws]
@@ -143,6 +146,7 @@ def create_app(host, port, token):
                 room.join(ws, hello)
                 await ws.send_json({"kind": "ready", "frame": room.latest.get(hello["group"])})
                 await participants()
+            turn = room.turns[hello["group"]]
             async for event in ws:
                 if event.type != WSMsgType.TEXT:
                     break
@@ -155,11 +159,27 @@ def create_app(host, port, token):
                 msg = event.json()
                 if not isinstance(msg, dict):
                     raise ValueError("Ungültige Nachricht.")
-                async with lock:
-                    result = room.publish(ws, msg)
-                    if result["kind"] == "retry":
-                        await ws.send_json(result)
-                    else:
+                # Reserve this group's next write while the AVR recomputes a
+                # stale toggle. Never wait for its response under the bus lock.
+                async with turn:
+                    if request.transport is None or request.transport.is_closing():
+                        break
+                    async with lock:
+                        result = room.publish(ws, msg)
+                        if result["kind"] == "frame":
+                            await broadcast(result)
+                            continue
+                    await asyncio.wait_for(ws.send_json(result), 2)
+                    try:
+                        reply = await asyncio.wait_for(ws.receive_json(), 2)
+                    except TimeoutError:
+                        raise ValueError("Keine Antwort auf den Zustandsabgleich.") from None
+                    if not isinstance(reply, dict):
+                        raise ValueError("Ungültige Nachricht.")
+                    async with lock:
+                        result = room.publish(ws, reply)
+                        if result["kind"] != "frame":
+                            raise ValueError("Veralteter Gruppenwert.")
                         await broadcast(result)
         except (ValueError, TypeError, RecursionError, TimeoutError, ConnectionError) as err:
             if not ws.closed:

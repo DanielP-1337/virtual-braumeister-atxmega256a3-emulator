@@ -78,9 +78,14 @@ Sitzungscode korrigiere die Eingabe und wähle erneut **Verbinden**.
 - Der Server prüft physikalische Adressen, Gruppen, Gerätetyp, Rahmen und Prüfsumme.
   Ein Gruppenwert bleibt im Arbeitsspeicher, solange mindestens ein Teilnehmer der
   Gruppe verbunden ist. Ein neu verbundener Aktor empfängt diesen Wert über USARTD0.
-- Beim gleichzeitigen Schalten prüft der Server die letzte bekannte Telegrammnummer.
-  Bei einer Überschneidung wiederholt der betroffene Taster die Aktion mit aktuellem
-  Wert maximal dreimal.
+- Mehrere Taster dürfen dieselbe Gruppe schalten. Zum Testen öffne einen weiteren
+  Tab als Taster mit Adresse **1.1.4** und Gruppe **1/0/1**. Drücke beide Taster
+  gleichzeitig. Im Monitor erscheinen zwei Schalttelegramme mit verschiedenen
+  Quellen. Der Aktor kehrt zum Ausgangszustand zurück.
+- Der Server verarbeitet Tastendrücke pro Gruppe in Eingangsreihenfolge. Hat sich
+  der Gruppenwert inzwischen geändert, erzeugt die AVR-Firmware des Tasters das
+  passende Telegramm neu. Dabei wartet der Server bis zu zwei Sekunden auf die
+  Antwort. Ein nicht antwortender Taster wird getrennt, andere Gruppen laufen weiter.
 - Der lokale TP-UART sieht im Netzwerkmodus keine lokalen Empfänger. Die
   Netzwerkbestätigung erfolgt separat über das vom Server zurückgesendete Telegramm.
   Die Spalte **Aktoren** zählt angemeldete Empfänger. Den tatsächlichen Ausgang

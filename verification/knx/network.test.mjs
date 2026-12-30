@@ -145,7 +145,7 @@ function observe(t,open) {
   const session = new Session(images,open,view);
   t.after(() => session.leave());
   const next = kind => once(events,kind,{signal:AbortSignal.timeout(6000)});
-  return {session,next};
+  return {session,next,events};
 }
 
 test('an abrupt TCP loss restores the latest group value through the actuator firmware', {timeout:15000}, async t => {
@@ -225,4 +225,75 @@ test('a lost confirmation never repeats a switch press after reconnect', {timeou
   await lamp.read();
   assert.equal((await confirmed)[0].seq,2);
   assert.equal(lamp.node.node.board.pin,0);
+});
+
+test('simultaneous AVR presses toggle once each on both actuators', {timeout:20000}, async t => {
+  const server = await start(t);
+  const keys = [];
+  const count = 30;
+  const settled = [];
+  for (let i=1; i<=count; i++) {
+    const {session,next,events} = observe(t, () => new WebSocket(server.url.replace('http:', 'ws:')+'/bus',
+      {headers:{Origin:server.url}}));
+    const ready = next('ready');
+    session.join({type:'button',address:'1.1.'+i,group:'1/0/1'},server.token);
+    await ready;
+    keys.push(session);
+    settled.push(new Promise(resolve => {
+      events.on('frame', packet => {
+        if (packet.seq === count) resolve();
+      });
+    }));
+  }
+  const lamps = await Promise.all(['1.1.31','1.1.32'].map(address => connect(t,server,'actuator',address)));
+  await Promise.all(lamps.map(lamp => lamp.ready()));
+
+  // Launch without yielding to the event loop: every sender sees the same sequence.
+  for (const key of keys) key.send();
+  const histories = await Promise.all(lamps.map(async lamp => {
+    const sources = [];
+    for (let i=1; i<=count; i++) {
+      const frame = await lamp.read();
+      assert.equal(lamp.node.sequence,i);
+      assert.equal(lamp.node.node.board.pin,i % 2);
+      sources.push(frame.source);
+    }
+    return sources;
+  }));
+  await Promise.all(settled);
+  assert.deepEqual(histories[0],histories[1]);
+  assert.deepEqual(new Set(histories[0]),new Set(keys.map(key => key.config.address)));
+  for (const key of keys) {
+    assert.ok(key.node.retries <= 1);
+    assert.equal(key.node.pending,false);
+    assert.equal(key.node.sequence,count);
+  }
+});
+
+test('an unresponsive toggle blocks only its own group and loses its turn on timeout', {timeout:15000}, async t => {
+  const server = await start(t);
+  const clients = await Promise.all([
+    connect(t,server,'button','1.1.1'), connect(t,server,'button','1.1.2'),
+    connect(t,server,'actuator','1.1.3'), connect(t,server,'button','1.1.4','1/0/2'),
+    connect(t,server,'actuator','1.1.5','1/0/2'),
+  ]);
+  const [key,stalled,light,otherKey,otherLight] = clients;
+  await Promise.all(clients.map(client => client.ready()));
+  const stale = stalled.node.send();
+  key.send(key.node.send());
+  await Promise.all(clients.map(client => client.read()));
+  stalled.send(stale);
+  await stalled.next('retry'); // Simulate a suspended tab, no response.
+  key.send(key.node.send());
+  otherKey.send(otherKey.node.send());
+  const first = await otherLight.read();
+  assert.equal(first.group,'1/0/2');
+  assert.equal(otherLight.node.node.board.pin,1);
+  await light.read();
+  assert.equal(light.node.node.board.pin,1);
+  await stalled.read(); // Monitor traffic from the unrelated group.
+  assert.match((await stalled.next('error')).message,/Zustandsabgleich/);
+  const released = await light.read();
+  assert.equal(released.source,'1.1.1');
+  assert.equal(light.node.node.board.pin,0);
 });
