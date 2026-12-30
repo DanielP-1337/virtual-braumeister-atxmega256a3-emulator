@@ -63,6 +63,15 @@ fehlender Verbindung zu GitHub verwendet er den vorhandenen Stand.
 Mit `-SkipUpdate` entfällt der Git-Zugriff, mit `-SkipFirewallCheck` die
 Firewallprüfung. `-Port 4175` wählt bei Bedarf einen anderen Port.
 
+Fenstertitel, Überschrift und Konsole zeigen nach der Updateprüfung die
+Version aus der lokalen `knx-network.html`. So stimmt die Anzeige auch offline
+mit der Netzwerkseite überein. Die lokale Version lässt sich ohne Update,
+Firewallprüfung oder Serverstart abfragen.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\knx\Start-KNX-Lab.ps1 -ShowVersion
+```
+
 ## Manueller Start unter Windows
 
 Verwende Node.js 24 und Python 3.11 oder neuer. Öffne PowerShell im Stammverzeichnis
