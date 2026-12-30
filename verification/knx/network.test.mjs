@@ -135,12 +135,13 @@ async function interruptible(t,server) {
       {headers:{Origin:server.url}}),
     drop: () => current.resetAndDestroy(),
     pauseReplies: () => downstream.pause(),
+    resumeReplies: () => downstream.resume(),
   };
 }
 
 function observe(t,open) {
   const events = new EventEmitter();
-  const view = Object.fromEntries(['waiting','closed','ready','frame','members','outputs'].map(kind =>
+  const view = Object.fromEntries(['waiting','closed','ready','frame','members','outputs','syncing'].map(kind =>
     [kind,(...args) => events.emit(kind,...args)]));
   const session = new Session(images,open,view);
   t.after(() => session.leave());
@@ -362,6 +363,71 @@ test('an unresponsive toggle blocks only its own group and loses its turn on tim
   assert.equal(light.node.node.board.pin,0);
 });
 
+test('a waking phone cannot switch on stale feedback or queue a tap for later', {timeout:12000}, async t => {
+  const server = await start(t);
+  const lamp = await connect(t,server,'actuator','1.1.2');
+  await lamp.ready();
+  const other = await connect(t,server,'button','1.1.3');
+  await other.ready();
+  const link = await interruptible(t,server);
+  const {session,next,events} = observe(t,link.open);
+  const ready = next('members');
+  session.join({type:'button',address:'1.1.1',group:'1/0/1'},server.token);
+  await ready;
+  const states = [];
+  events.on('syncing', busy => states.push(busy));
+  link.pauseReplies();
+  session.check(); // An earlier heartbeat may still be in flight when the phone wakes.
+  other.send(other.node.send());
+  await Promise.all([other.read(),lamp.read()]);
+  assert.equal(lamp.node.node.board.pin,1);
+  assert.equal(session.node.sequence,0);
+  session.check({wake:true});
+  session.send();
+  assert.equal(session.node.pending,false);
+  assert.deepEqual(states,[true]);
+  const updated = next('syncing');
+  link.resumeReplies();
+  await updated;
+  assert.deepEqual(states,[true,false]);
+  assert.equal(session.node.sequence,1);
+  const confirmed = next('frame');
+  session.send();
+  await lamp.read();
+  assert.equal((await confirmed)[0].seq,2);
+  assert.equal(lamp.node.node.board.pin,0);
+});
+
+test('wake during a pending switch waits for confirmation and refreshes once', {timeout:12000}, async t => {
+  const server = await start(t);
+  const lamp = await connect(t,server,'actuator','1.1.2');
+  await lamp.ready();
+  const link = await interruptible(t,server);
+  const {session,next,events} = observe(t,link.open);
+  const ready = next('members');
+  session.join({type:'button',address:'1.1.1',group:'1/0/1'},server.token);
+  await ready;
+  const received = [];
+  events.on('frame', (packet,frame,pin,disabled) => received.push([packet.seq,disabled]));
+  link.pauseReplies();
+  session.send();
+  await lamp.read();
+  assert.equal(session.node.pending,true);
+  session.check({wake:true});
+  session.check({wake:true});
+  const updated = next('syncing');
+  link.resumeReplies();
+  assert.equal((await updated)[0],false);
+  assert.equal(session.node.pending,false);
+  assert.deepEqual(received,[[1,true]]);
+  const confirmed = next('frame');
+  session.send();
+  await lamp.read();
+  await confirmed;
+  assert.deepEqual(received,[[1,true],[2,false]]);
+  assert.equal(lamp.node.node.board.pin,0);
+});
+
 test('a silent receive outage is detected on wake and restores the current output', {timeout:18000}, async t => {
   const server = await start(t);
   const key = await connect(t,server,'button','1.1.1');
@@ -378,7 +444,7 @@ test('a silent receive outage is detected on wake and restores the current outpu
   assert.equal(session.socket.readyState,WebSocket.OPEN);
   assert.equal(previous.node.board.pin,0);
   const waiting = next('waiting');
-  session.check();
+  session.check({wake:true});
   await waiting;
   const [snapshot,,pin] = await next('frame');
   assert.equal(snapshot.seq,1);

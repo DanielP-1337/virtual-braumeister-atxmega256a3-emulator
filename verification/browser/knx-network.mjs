@@ -9,12 +9,13 @@ test('phone button and desktop actuator share a network bus', {timeout:60000}, a
   t.after(() => browser.close());
   const errors = [];
   const sockets = new Map();
-  async function join(width,type,address) {
+  async function join(width,type,address,route) {
     const page = await browser.newPage({viewport:{width,height:844},hasTouch:width < 500});
     page.setDefaultTimeout(8000);
     page.on('websocket',socket => sockets.set(page,socket));
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => { if (!r.ok()) errors.push(r.status() + ' ' + r.url()); });
+    if (route) await page.routeWebSocket('**/bus',route);
     await page.goto(url);
     await page.selectOption('#type',type);
     if (address) await page.fill('#address',address);
@@ -57,8 +58,18 @@ test('phone button and desktop actuator share a network bus', {timeout:60000}, a
   const snapshot = sockets.get(key).waitForEvent('framereceived', {
     predicate: event => JSON.parse(event.payload).kind === 'sync', timeout:5000,
   });
-  await key.evaluate(() => window.dispatchEvent(new Event('online')));
+  const waking = await key.evaluate(() => {
+    window.dispatchEvent(new Event('online'));
+    const send = document.querySelector('#send');
+    send.click(); // A tap before the relay responds must have no effect.
+    return [send.disabled,document.querySelector('#outputs').hidden,
+      document.querySelector('#connection').textContent];
+  });
+  assert.deepEqual(waking,[true,true,'Zustand wird abgeglichen …']);
   assert.equal(JSON.parse((await snapshot).payload).frame.seq,4);
+  await key.waitForSelector('#send:enabled');
+  await feedback(key,'AUS');
+  assert.equal(await key.textContent('#connection'),'Verbunden · 1.1.1 → 1/0/1');
   const sensor = await join(390,'sensor');
   await sensor.fill('#temperature','-10');
   await sensor.tap('#send');
@@ -67,5 +78,32 @@ test('phone button and desktop actuator share a network bus', {timeout:60000}, a
   await key.getByText('-10 °C',{exact:true}).waitFor();
   assert.equal(await key.locator('tbody tr').count(),5);
   assert.equal(await lamp.locator('tbody tr').count(),5);
+
+  // Cut only this phone's connection after the relay accepted its write but
+  // before the echo reaches the page. The actuator keeps running throughout.
+  let dropped = false;
+  const phone = await join(320,'button','1.1.5',client => {
+    const relay = client.connectToServer();
+    if (dropped) return;
+    relay.onMessage(message => {
+      if (JSON.parse(message).kind !== 'frame') return client.send(message);
+      dropped = true;
+      return Promise.all([client.close(),relay.close()]);
+    });
+  });
+  await feedback(phone,'AUS');
+  await phone.tap('#send');
+  await phone.waitForSelector('#cancel:visible');
+  assert.equal(await phone.isVisible('#send'),false);
+  await feedback(key,'EIN');
+  await feedback(phone,'EIN');
+  await phone.waitForSelector('#send:enabled');
+  assert.equal(await phone.locator('tbody tr').count(),1);
+  assert.equal(await phone.textContent('tbody tr td:first-child'),'6');
+  await phone.tap('#send');
+  await feedback(phone,'AUS');
+  await feedback(key,'AUS');
+  assert.equal(await lamp.locator('tbody tr').count(),7);
+  assert.equal(await lamp.textContent('#pin'),'PC0 · AUS');
   assert.deepEqual(errors,[]);
 });

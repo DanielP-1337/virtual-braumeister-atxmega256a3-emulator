@@ -13,18 +13,22 @@ function state(panel, text) {
 const view = {
   closed(message) { state('join',message); },
   waiting(message) { state('cancel',message); },
-  ready({type,address,group}) {
-    state('active','Verbunden · ' + address + ' → ' + group);
+  syncing(busy,{type,address,group}) {
+    state('active',busy ? 'Zustand wird abgeglichen …' : 'Verbunden · ' + address + ' → ' + group);
+    el('send').disabled = busy;
+    el('pin').hidden = busy || type !== 'actuator';
+    el('outputs').hidden = busy || type !== 'button';
+  },
+  ready(config) {
+    const {type} = config;
+    this.syncing(false,config);
     el('name').textContent = types[type];
     el('sample').hidden = type !== 'sensor';
-    el('pin').hidden = type !== 'actuator';
     el('pin').textContent = 'PC0 · AUS';
     el('pin').classList.remove('on');
-    el('outputs').hidden = type !== 'button';
     el('outputs').replaceChildren();
     el('send').hidden = type === 'actuator';
     el('send').textContent = type === 'sensor' ? 'Senden' : 'Drücken';
-    el('send').disabled = false;
     rows.replaceChildren();
     el('members').replaceChildren();
   },
@@ -48,14 +52,14 @@ const view = {
       return li;
     }));
   },
-  frame(packet,frame,pin,pending) {
+  frame(packet,frame,pin,disabled) {
     const fields = columns({...frame,...packet,cycle:0});
     const row = rows.insertRow(0);
     for (const field of [packet.seq,fields[1],fields[2],...fields.slice(4)]) {
       row.insertCell().textContent = field;
     }
     if (rows.rows.length > 100) rows.deleteRow(-1);
-    el('send').disabled = pending;
+    el('send').disabled = disabled;
     el('pin').classList.toggle('on',pin === 1);
     el('pin').textContent = pin ? 'PC0 · EIN' : 'PC0 · AUS';
   }
@@ -87,9 +91,9 @@ try {
     catch (error) { session.leave(error.message); }
   };
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') session.check();
+    if (document.visibilityState === 'visible') session.check({wake:true});
   });
-  window.addEventListener('online', () => session.check());
+  window.addEventListener('online', () => session.check({wake:true}));
   window.addEventListener('pagehide', () => session.leave());
   el('connect').disabled = false;
 } catch (error) { el('connection').textContent = error.message; }

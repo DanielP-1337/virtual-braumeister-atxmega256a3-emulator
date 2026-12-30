@@ -5,6 +5,8 @@ import { NetworkNode } from './network.mjs';
 const delays = [1000, 2000, 4000, 8000, 12000, 16000];
 
 export class Session {
+  waking = false;
+
   constructor(images, openSocket, view) {
     this.images = images;
     this.openSocket = openSocket;
@@ -25,6 +27,7 @@ export class Session {
     clearInterval(this.interval);
     clearTimeout(this.probe);
     this.probe = null;
+    this.waking = false;
     const socket = this.socket;
     this.socket = null;
     this.node = null;
@@ -58,10 +61,18 @@ export class Session {
 
   // An idle actuator has no outgoing writes to time out. Probe both directions
   // independently of the write timer, including when a mobile tab wakes up.
-  check() {
-    if (!this.established || this.attempt || !this.node || this.node.pending || this.probe) return;
+  check({wake = false} = {}) {
+    if (!this.established || this.attempt || !this.node) return;
     if (this.socket.readyState !== WebSocket.OPEN) return this.lost();
+    if (wake && !this.waking) {
+      this.waking = true;
+      this.view.syncing(true,this.config);
+    }
+    // A previous probe can carry a pre-sleep snapshot. Wait for it or an
+    // outstanding write to finish, then request the current state.
+    if (this.node.pending || this.probe) return;
     try {
+      this.wakeProbe = this.waking;
       this.socket.send(JSON.stringify({kind:'sync'}));
       this.probe = setTimeout(() => this.lost(), 5000);
     } catch { this.lost(); }
@@ -97,10 +108,14 @@ export class Session {
             else if (this.config.type === 'actuator') this.reportOutput();
           } else if (packet.kind === 'sync') {
             clearTimeout(this.probe);
-            this.probe = null;
             // Do not feed an already applied snapshot to the USART or monitor.
             if (packet.frame && packet.frame.seq > node.sequence) this.frame(packet.frame);
             if (packet.devices) this.members(packet.devices);
+            this.probe = null;
+            if (this.waking && this.wakeProbe) {
+              this.waking = false;
+              this.view.syncing(false,this.config);
+            } else if (this.waking) this.check();
           } else if (packet.kind === 'members') {
             this.members(packet.devices);
           } else if (packet.kind === 'pc0') {
@@ -148,7 +163,7 @@ export class Session {
   }
 
   send(temperature) {
-    if (!this.node || this.node.pending || !this.established || this.attempt) return;
+    if (!this.node || this.node.pending || this.waking || !this.established || this.attempt) return;
     this.transmit(this.node.send(temperature));
   }
 
@@ -157,10 +172,11 @@ export class Session {
     const frame = this.node.receive(packet);
     if (frame.retry) return this.transmit(frame.retry);
     if (!this.node.pending) clearTimeout(this.timer);
-    this.view.frame(packet, frame, this.node.node.board.pin, this.node.pending);
+    this.view.frame(packet, frame, this.node.node.board.pin, this.node.pending || this.waking);
     if (this.node.sequence !== previous) {
       if (this.config.type === 'actuator') this.reportOutput();
       else this.showOutputs();
     }
+    if (this.waking && !this.probe && !this.node.pending) this.check();
   }
 }
