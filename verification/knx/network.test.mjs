@@ -1,3 +1,4 @@
+import { DeveloperNode, readFirmware } from '../../boards/knx/developer.mjs';
 import { createServer } from 'node:http';
 import { connect as connectTcp } from 'node:net';
 import { Session } from '../../boards/knx/session.mjs';
@@ -531,4 +532,159 @@ test('relay restart rejects the old code on both tabs and starts with an empty g
   assert.equal(lamp.session.node.sequence,0);
   assert.equal(lamp.session.node.node.board.pin,0);
   await switchOn();
+});
+
+test('local HEX import, register stepping, pause and unsupported instruction diagnostics', async () => {
+  const file = (text,name='local.hex') => new File([text],name);
+  await assert.rejects(readFirmware(file(':02000000000000\n:00000001FF')),/checksum/);
+  await assert.rejects(readFirmware(file(':020002000000FC\n:00000001FF')),/Resetvektor/);
+  await assert.rejects(readFirmware({size:4194305}),/4 MiB/);
+  // LDI r16, 0x2a / STS 0x2010, r16 / RJMP . (not a shipped demo).
+  const data = await readFirmware(file(':080000000AE200931020FFCF7B\n:00000001FF'));
+  const config = {type:'button',address:'1.1.1',group:'1/0/1'};
+  const node = new DeveloperNode(images,config,data);
+  assert.equal(node.cpu.pc,0);
+  assert.equal(node.cpu.cycles,0);
+  node.execute();
+  assert.equal(node.cpu.steps,0);
+  node.execute(true);
+  assert.equal(node.cpu.steps,1);
+  assert.equal(node.cpu.r[16],42);
+  node.execute(true);
+  assert.equal(node.cpu.pc,3);
+  assert.equal(node.cpu.sram[16],42);
+  node.running = true;
+  node.execute();
+  const stopped = node.cpu.cycles;
+  assert.ok(stopped>100);
+  node.running = false;
+  node.execute();
+  assert.equal(node.cpu.cycles,stopped);
+
+  const invalid = await readFirmware(file(':02000000FFFF00\n:00000001FF'));
+  const broken = new DeveloperNode(images,config,invalid);
+  broken.running = true;
+  broken.execute();
+  assert.match(broken.fault,/PC 0x0/);
+  assert.equal(broken.running,false);
+  assert.equal(node.cpu.cycles,stopped);
+});
+
+function clockUntil(session,done) {
+  session.node.running = true;
+  for (let i=0;i<200 && !done();i++) session.execute();
+  session.node.running = false;
+  assert.ok(done(),session.node.fault || 'CPU did not reach expected state');
+}
+
+test('two developer CPUs load local HEX, buffer RX while paused and reset without an extra write', async t => {
+  const server = await start(t);
+  const open = () => new WebSocket(server.url.replace('http:', 'ws:')+'/bus',{headers:{Origin:server.url}});
+  const key = observe(t,open), lamp = observe(t,open);
+  for (const [client,type,address] of [[key,'button','1.1.1'],[lamp,'actuator','1.1.2']]) {
+    const ready = client.next('ready');
+    client.session.join({type,address,group:'1/0/1'},server.token);
+    await ready;
+    const firmware = await readFirmware(new File([readFileSync(root+'examples/knx/'+type+'.hex')],'own.hex'));
+    client.session.useFirmware(firmware);
+    assert.equal(client.session.node.cpu.cycles,0);
+  }
+  const toggle = async value => {
+    const delivered = lamp.next('frame'), echo = key.next('frame');
+    const before = lamp.session.node.cpu.cycles;
+    key.session.send();
+    clockUntil(key.session,()=>key.session.node.pending);
+    await Promise.all([delivered,echo]);
+    assert.ok(key.session.node.inputBusy);
+    clockUntil(key.session,()=>!key.session.node.inputBusy);
+    assert.equal(lamp.session.node.cpu.cycles,before);
+    assert.equal(lamp.session.node.feedback,null);
+    assert.equal(lamp.session.node.node.port.queue.length,9);
+    clockUntil(lamp.session,()=>lamp.session.node.feedback===value);
+    assert.deepEqual(lamp.session.node.trace.slice(-9).map(e=>e.byte),key.session.node.lastFrame.bytes);
+  };
+  await toggle(1);
+  assert.equal(key.session.node.trace.filter(e=>e.direction==='TX').length,18);
+  assert.equal(lamp.session.node.trace.filter(e=>e.direction==='RX').length,9);
+  const reset = lamp.session.firmware;
+  lamp.session.useFirmware(reset);
+  assert.equal(lamp.session.node.cpu.pc,0);
+  assert.equal(lamp.session.node.feedback,null);
+  assert.equal(lamp.session.node.sequence,1);
+  clockUntil(lamp.session,()=>lamp.session.node.feedback===1);
+  await toggle(0);
+  assert.equal(key.session.node.sequence,2);
+  key.session.useFirmware(null);
+  lamp.session.useFirmware(null);
+  const again = lamp.next('frame');
+  key.session.send();
+  await again;
+  assert.equal(lamp.session.node.feedback,1);
+  assert.equal(lamp.session.node.sequence,3);
+});
+
+test('debugger limits RX backlog and does not pulse arbitrary firmware a second time on conflict', async t => {
+  const config = {type:'actuator',address:'1.1.2',group:'1/0/1'};
+  const lamp = new DeveloperNode(images,config,{});
+  const bytes = [188,17,1,8,1,225,0,129,58];
+  for (let seq=1;seq<=100;seq++) lamp.receive({seq,bytes});
+  assert.equal(lamp.cpu.cycles,0);
+  assert.equal(lamp.node.port.queue.length,32*9);
+  assert.match(lamp.fault,/Empfangspuffer/);
+
+  const server = await start(t);
+  const key = await connect(t,server,'button','1.1.1');
+  await key.ready();
+  const first = key.node.send();
+  key.send(first);
+  await key.read();
+  key.send({...first,retry:false});
+  assert.equal((await key.next('conflict')).frame.seq,1);
+  key.send(key.node.send());
+  await key.read();
+  assert.equal(key.node.sequence,2);
+});
+
+test('developer reconnect retains the image, pauses at zero and buffers the latest group only', {timeout:12000}, async t => {
+  const server = await start(t);
+  const key = await connect(t,server,'button','1.1.1');
+  await key.ready();
+  const link = await interruptible(t,server);
+  const {session,next} = observe(t,link.open);
+  const ready = next('ready');
+  session.join({type:'actuator',address:'1.1.2',group:'1/0/1'},server.token);
+  await ready;
+  const firmware = {image:images[1],name:'actuator-test.hex'};
+  session.useFirmware(firmware);
+  session.node.running = true;
+  session.execute();
+  const waiting = next('waiting');
+  link.drop();
+  await waiting;
+  const restored = next('frame');
+  key.send(key.node.send());
+  await key.read();
+  await restored;
+  assert.equal(session.node.firmware,firmware);
+  assert.equal(session.node.running,false);
+  assert.equal(session.node.cpu.steps,0);
+  assert.equal(session.node.node.port.queue.length,9);
+  clockUntil(session,()=>session.node.feedback===1);
+  assert.equal(session.node.sequence,1);
+});
+
+test('developer sensor uses signed samples, preserves the step boundary and bounds the UART monitor', () => {
+  const sensor = new DeveloperNode(images,{type:'sensor',address:'1.1.3',group:'2/0/1',temperature:21.5},{});
+  for (let seq=1;seq<=7;seq++) {
+    sensor.send(-10);
+    sensor.running = true;
+    let packet;
+    for (let i=0;i<100 && !packet;i++) packet = sensor.execute();
+    assert.equal(sensor.receive({...packet,seq}).value,-10);
+    for (let i=0;i<100 && sensor.inputBusy;i++) sensor.execute();
+  }
+  assert.equal(sensor.trace.length,128);
+  assert.ok(sensor.trace.some(e=>e.direction==='RX'));
+  assert.ok(sensor.trace.some(e=>e.direction==='TX'));
+  assert.equal(sensor.fault,'');
 });

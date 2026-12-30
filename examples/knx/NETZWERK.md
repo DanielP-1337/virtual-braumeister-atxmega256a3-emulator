@@ -1,4 +1,4 @@
-# KNX Virtual Lab v0.3 im lokalen Netzwerk
+# KNX Virtual Lab v0.4 im lokalen Netzwerk
 
 Das Notebook stellt eine lokale Webseite und einen WebSocket-Bus bereit. Pro Tab
 läuft eine eigene ATxmega256A3-Instanz mit Taster-, Aktor- oder Sensor-Firmware.
@@ -59,6 +59,81 @@ einem vertrauenswürdigen privaten Netz. HTTP und WS übertragen den Sitzungscod
 und die Daten im Klartext. Jeder Teilnehmer im selben Bus sieht alle Telegramme.
 Keine Portweiterleitung ins Internet einrichten. Der Server greift weder auf einen
 physischen KNX-Bus noch auf Home Assistant zu.
+
+## Entwicklermodus
+
+Verbinde zuerst den Tab als Taster, Aktor oder Sensor. Unter dem Gerät stehen
+der Prozessortyp und die geladene Firmware. **Entwicklermodus** startet eine
+frische CPU mit der Firmware dieser Rolle und hält bei PC 0. Die Busverbindung
+und der Gruppenmonitor bleiben erhalten. Jeder Tab hat eigene Register,
+eigenes SRAM und einen unabhängigen Laufzustand.
+
+### Erster Versuch mit zwei Tabs
+
+1. Verbinde den Taster `1.1.1` und den Schaltaktor `1.1.2` mit Gruppe `1/0/1`.
+   Öffne in beiden Tabs den **Entwicklermodus**.
+2. Wähle am Taster **Einzelschritt**. Das erste `LDI` schreibt `08` nach R16.
+   Der PC zählt 16-Bit-Wörter, der SRAM-Inspektor verwendet Byteadressen.
+3. Starte den Taster und tippe auf **Drücken**. Der pausierte Aktor sieht das
+   Telegramm im Gruppenmonitor. Seine CPU bleibt stehen, neun Bytes warten
+   im RX-Puffer und der Taster zeigt **Rückmeldung ausstehend**.
+4. Wähle am Aktor **Start**. Die Firmware liest die neun Bytes über USARTD0
+   und schaltet PC0 ein. Prüfe **GPIO** und **USARTD0**. Der zweite Tastendruck
+   schaltet PC0 aus.
+5. Mit **Pause** hältst du nur die lokale CPU an. **Reset** verwirft den
+   Prozessorzustand, behält die gewählte Datei und stellt dem Aktor das letzte
+   Gruppentelegramm erneut zum Empfang bereit. **Zur Demo** wechselt zurück
+   zur mitgelieferten, ereignisgesteuerten Firmware.
+
+### Eigene Firmware
+
+Wähle **HEX-Datei öffnen** und lade eine Intel-HEX-Datei für den ATxmega256A3
+(maximal 4 MiB Dateigröße, Flash 256 KiB plus 8 KiB Bootbereich). Der Import
+prüft u. a. Prüfsummen, Überlappungen und das erste Wort am Resetvektor.
+Bei einem Lesefehler bleibt die vorherige CPU erhalten und pausiert.
+Dateiname und HEX-Datei bleiben im Tab. Von deiner Firmware erzeugte
+KNX-Telegramme sind für die Teilnehmer sichtbar. Verwende nur vertrauenswürdige
+Dateien und ein privates Netz.
+
+Als Einstieg eignen sich `examples/knx/button.hex` und `actuator.hex`.
+Die zugehörigen Assemblerquellen und die [Build-Befehle](README.md#rebuild-and-verify)
+zeigen das verwendete Protokoll. Ein normales Blinkprogramm lässt sich ebenfalls
+untersuchen. Es sendet nur dann KNX-Telegramme, wenn es das TP-UART-Protokoll
+implementiert. Der Emulator unterstützt einen Teil der AVR-Befehle und
+Peripherie. Bei einer nicht unterstützten Operation hält er mit einer
+Fehlermeldung und PC-Adresse an.
+
+| Ansicht | Inhalt |
+| --- | --- |
+| Register | R0–R31, SP, SREG, RAMPZ und EIND in Hex |
+| SRAM | 64 Bytes ab gewünschter Adresse, Bereich `0x2000–0x5FFF` |
+| GPIO | Port A–F, Richtung, Ausgangsregister und externe Eingangspegel in Bitreihenfolge 7 bis 0 |
+| USARTD0 | Die letzten 128 TX- und RX-Bytes mit Zyklusnummer. Leeren betrifft nur die Anzeige. |
+| Gruppenmonitor | Die letzten 100 Bustelegramme, unabhängig von der lokalen CPU-Pause |
+
+### Schnittstelle und Grenzen
+
+- Der simulierte Takt beträgt 2 MHz. Der Browser rechnet in begrenzten
+  Zeitabschnitten. Die reale Geschwindigkeit hängt von Gerät, Auslastung und
+  Tab-Sichtbarkeit ab. Es gibt keine Echtzeitgarantie.
+- Bei Reset stehen Quelladresse und Gruppe im SRAM ab `0x2000` bzw. `0x2002`,
+  jeweils High-Byte zuerst. Beim Auslösen setzt das Labor `0x2004` auf
+  `0x80` oder `0x81` für den letzten bestätigten Schaltwert bzw. legt den
+  Messwert in `0x2005–0x2006` ab. Reserviere diesen Bereich auch im eigenen
+  Programm. Ein Tastendruck setzt PC0 für 200 simulierte Takte auf High.
+- USARTD0 verwendet im Beispiel 8E1 und BSEL 12. Der virtuelle TP-UART prüft
+  die Bytes lokal. Eine lokale Bestätigung und die Rückmeldung des entfernten
+  Aktors sind getrennte Vorgänge. Der Server akzeptiert nur zur angemeldeten
+  Adresse, Gruppe und Rolle passende Telegramme. Ein Taster muss umschalten.
+  Bei einer konkurrierenden Änderung pausiert die Entwickler-CPU, damit
+  die Firmware keinen zweiten, unbeabsichtigten Impuls erhält. Die Entwickler-CPU\n  hält bei mehr als zehn ausgehenden Telegrammen pro Sekunde an.
+- Ein pausierter Aktor puffert bis zu 32 Schalttelegramme. Ist der Puffer
+  voll, führt **Reset** zum letzten Gruppenwert zurück. Der Taster erhält
+  die Bestätigung erst nach Verarbeitung und passender PC0-Ausgabe.
+- Bei automatischer Wiederverbindung bleibt die gewählte Firmware im Tab.
+  Die Entwickler-CPU startet erneut pausiert am Resetvektor. **Trennen**
+  und Neuladen der Seite verwerfen die Auswahl. Die Offline-Seite `knx.html`
+  bleibt ein eigenständiges Labor ohne diesen Netzwerk-Inspektor.
 
 ## Wenn das WLAN kurz ausfällt
 

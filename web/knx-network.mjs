@@ -1,7 +1,9 @@
 import { parseHex } from '../src/hex.mjs';
 import { types, columns } from '../boards/knx/project.mjs';
 import { Session } from '../boards/knx/session.mjs';
+import { developerPanel } from './knx-developer.mjs';
 
+let panel;
 const el = id => document.getElementById(id);
 const rows = document.querySelector('tbody');
 
@@ -11,13 +13,16 @@ function state(panel, text) {
 }
 
 const view = {
-  closed(message) { state('join',message); },
-  waiting(message) { state('cancel',message); },
+  processor(node) { panel.processor(node); },
+  refresh() { panel.refresh(); },
+  closed(message) { panel.stop(); state('join',message); },
+  waiting(message) { panel.stop(); state('cancel',message); },
   syncing(busy,{type,address,group}) {
     state('active',busy ? 'Zustand wird abgeglichen …' : 'Verbunden · ' + address + ' → ' + group);
     el('send').disabled = busy;
     el('pin').hidden = busy || type !== 'actuator';
     el('outputs').hidden = busy || type !== 'button';
+    panel.refresh();
   },
   ready(config) {
     const {type} = config;
@@ -62,6 +67,7 @@ const view = {
     el('send').disabled = disabled;
     el('pin').classList.toggle('on',pin === 1);
     el('pin').textContent = pin ? 'PC0 · EIN' : 'PC0 · AUS';
+    panel.refresh();
   }
 };
 
@@ -78,6 +84,7 @@ try {
     return parseHex(await response.text());
   }));
   const session = new Session(images, () => new WebSocket('ws://' + location.host + '/bus'), view);
+  panel = developerPanel(session);
   el('join').onsubmit = event => {
     event.preventDefault();
     session.join({type:el('type').value,address:el('address').value.trim(),
@@ -87,7 +94,7 @@ try {
   el('send').onclick = () => {
     if (!el('sample').hidden && !el('temperature').reportValidity()) return;
     el('send').disabled = true;
-    try { session.send(el('temperature').valueAsNumber); }
+    try { session.send(el('temperature').valueAsNumber); panel.refresh(); }
     catch (error) { session.leave(error.message); }
   };
   document.addEventListener('visibilitychange', () => {

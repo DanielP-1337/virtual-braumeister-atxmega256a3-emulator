@@ -310,3 +310,9 @@ __pycache__/
 !/examples/xproto-watch/watch.eep
 !/examples/xproto-watch/source.zip
 !/examples/xproto-watch/Build-Watch.ps1
+
+# Local KNX network debugger sources only. User firmware stays private.
+!/boards/knx/
+/boards/knx/*
+!/boards/knx/developer.mjs
+!/web/knx-developer.mjs
