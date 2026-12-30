@@ -1,7 +1,7 @@
 import qrcode from './vendor/knx-encode.mjs';
 
 const el = id => document.getElementById(id);
-let stream, scanTimer, countdown, active = false;
+let stream, scanTimer, countdown, active = false, generation = 0;
 function stopCamera() {
   clearTimeout(scanTimer);
   stream?.getTracks().forEach(track => track.stop());
@@ -13,9 +13,13 @@ function stopCamera() {
 
 export function clearQR() {
   active = false;
+  generation++;
   stopCamera();
   clearInterval(countdown);
   el('qr').width = 1;
+  el('scan').disabled = el('accept').disabled = false;
+  el('scan-note').textContent = el('copy-note').textContent = '';
+  el('return-code').hidden = el('code').hidden = true;
   el('code').value = el('response').value = '';
   el('copy').onclick = el('scan').onclick = el('accept').onclick = null;
   el('pairing').hidden = true;
@@ -63,7 +67,7 @@ export function qr(text,until) {
 
 export function readAnswer(accept) {
   el('return-code').hidden = false;
-  const note = el('scan-note');
+  const note = el('scan-note'), owner = generation;
   let busy = false;
   async function submit(text) {
     if (!active || busy) return;
@@ -71,9 +75,11 @@ export function readAnswer(accept) {
     stopCamera();
     try {
       await accept(text.trim());
+      if (owner !== generation) return;
       note.textContent = 'Antwort übernommen. Verbindung wird aufgebaut …';
       el('scan').disabled = el('accept').disabled = true;
     } catch {
+      if (owner !== generation) return;
       note.textContent = 'Ungültige Antwort. Bitte erneut scannen oder einfügen.';
       busy = false;
     }
@@ -84,12 +90,15 @@ export function readAnswer(accept) {
     el('scan').disabled = true;
     try {
       await import('./vendor/knx-decode.mjs');
-      stream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280}},audio:false});
-      if (!active || busy) return stopCamera();
+      if (owner !== generation) return;
+      const capture = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280}},audio:false});
+      if (owner !== generation || busy) return capture.getTracks().forEach(track => track.stop());
+      stream = capture;
       const video = el('camera');
       video.srcObject = stream;
       video.hidden = false;
       await video.play();
+      if (owner !== generation) return;
       el('scan').textContent = 'Kamera stoppen';
       note.textContent = 'Halte den Antwortcode gut sichtbar vor die Kamera.';
       const frame = document.createElement('canvas');
@@ -107,8 +116,9 @@ export function readAnswer(accept) {
       }
       scan();
     } catch {
+      if (owner !== generation) return;
       stopCamera();
       note.textContent = 'Kamera nicht verfügbar. Kopiere die Antwort vom Handy und füge sie hier ein.';
-    } finally { el('scan').disabled = busy; }
+    } finally { if (owner === generation) el('scan').disabled = busy; }
   };
 }

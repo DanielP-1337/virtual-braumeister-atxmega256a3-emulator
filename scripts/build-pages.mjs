@@ -7,6 +7,8 @@ export const output = join(root, 'dist', 'pages');
 // This list is also the publishing boundary. The checkout can contain local
 // firmware, board captures, and private inputs alongside the public sources.
 export const files = [
+  'knx-bus.html', 'web/knx-bus.css', 'web/knx-bus.mjs', 'web/knx-bus-link.mjs', 'web/knx-bus-view.mjs',
+  'boards/knx/multibus.mjs', 'boards/knx/station.mjs',
   'knx-pair.html', 'web/knx-pair.mjs', 'web/knx-rtc.mjs', 'web/knx-signal.mjs', 'web/knx-qr.mjs',
   'web/vendor/knx-encode.mjs', 'web/vendor/knx-decode.mjs',
   'web/vendor/knx-encode-LICENSE.txt', 'web/vendor/knx-decode-LICENSE.txt', 'boards/knx/pair.mjs',
