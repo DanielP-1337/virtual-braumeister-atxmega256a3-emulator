@@ -16,7 +16,7 @@ const view = {
   stop() { panel.stop(); },
   refresh() { panel.refresh(); },
   frame(packet,frame) {
-    const fields = columns({...frame,cycle:0});
+    const fields = columns({...frame,bytes:packet.bytes,cycle:0});
     const rows = document.querySelector('tbody');
     const row = rows.insertRow(0);
     for (const field of [packet.seq,fields[1],fields[2],fields[4],fields[5],fields[7]]) {
@@ -75,7 +75,7 @@ function connect(retry = 0) {
 
   function lost(reason) {
     if (current !== link) return;
-    if (manual || !reconnectKey || retry >= 3) return end(reason);
+    if (manual || !reconnectKey || (!sessionWasReady && retry >= 3)) return end(reason);
     detach();
     const next = sessionWasReady ? 1 : retry+1;
     status('Verbindung unterbrochen · Neuer Versuch '+next+' von 3 …');
@@ -172,7 +172,10 @@ function connect(retry = 0) {
         if (!session.node.pending) awaiting = 0;
         if (!session.established && !recovering) ready();
       }
-    } catch { end('Ungültige Busdaten. Sitzung beendet.'); }
+    } catch (error) {
+      console.error('KNX · Verarbeitung fehlgeschlagen',error.name);
+      end('Busdaten konnten nicht verarbeitet werden. Sitzung beendet.');
+    }
   };
 
   if (!retry) status(host ? 'Sitzung wird vorbereitet …' : 'Verbindung mit dem Notebook wird aufgebaut …');

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 
 // Only the public MQTT endpoint is replaced. Both Chromium contexts use
 // actual WebRTC, Web Crypto, QR pixels, ATxmega firmware and DOM handlers.
@@ -110,6 +111,7 @@ export async function verifyPair(browser,base) {
       await phone.locator('#pin').filter({hasText:'EIN'}).waitFor();
       assert.match(await host.textContent('#pin'),/EIN/);
       assert.equal(await host.textContent('tbody'),await phone.textContent('tbody'));
+      assert.match(await phone.textContent('tbody'),/BC 11 01 08 01 E1 00 81 3A/);
       assert.equal(mqtt.payloads.length,count);
       if (!manual) {
         assert.ok(count >= 3);
@@ -125,7 +127,7 @@ export async function verifyPair(browser,base) {
       }
       await host.click('#develop');
       await phone.click('#develop');
-      await phone.setInputFiles('#hex-file',new URL('../../examples/knx/button.hex',import.meta.url).pathname);
+      await phone.setInputFiles('#hex-file',fileURLToPath(new URL('../../examples/knx/button.hex',import.meta.url)));
       await phone.click('#step');
       assert.equal(await phone.textContent('#steps'),'1');
       await phone.click('#run');
