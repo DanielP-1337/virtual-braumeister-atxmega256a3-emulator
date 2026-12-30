@@ -322,3 +322,16 @@ __pycache__/
 !/boards/knx/developer.mjs
 !/web/knx-developer.mjs
 !/web/knx-start.mjs
+!/knx-pair.html
+!/boards/knx/pair.mjs
+!/web/knx-pair.mjs
+!/web/knx-rtc.mjs
+!/web/knx-signal.mjs
+!/web/knx-qr.mjs
+!/web/vendor/
+/web/vendor/*
+!/web/vendor/knx-encode.mjs
+!/web/vendor/knx-decode.mjs
+!/web/vendor/knx-encode-LICENSE.txt
+!/web/vendor/knx-decode-LICENSE.txt
+!/verification/browser/knx-pair.mjs

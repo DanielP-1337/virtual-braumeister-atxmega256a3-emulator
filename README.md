@@ -10,13 +10,13 @@ Select **HEX-Datei öffnen** to load your own ATxmega256A3 flash image (Intel HE
 
 The timer board provides GPIO, TCC0, USARTD0 and the interrupt controller. The optional brewing board adds the 320 × 240 display, four softkeys and the controller's peripheral wiring. The ATxmega interpreter and the timer board have no dependency on the brewing board. [Open the Braumeister control panel](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=braumeister)
 
-### KNX Virtual Lab v0.5
+### KNX Virtual Lab v0.6
 
 [Open the KNX start page](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html) or use `/knx.html` on the local demo server. The first two modes work offline once the page and the demo images have loaded.
 
 - [Einzelplatz-Labor](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#labor) connects up to 32 independent AVR buttons, actuators and temperature sensors in one tab. Configure addresses, save projects as JSON and export filtered DPT 1.001 and 9.001 telegrams as CSV. [Firmware and model limits](examples/knx/README.md)
 - [Entwicklermodus](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#entwickler) runs a demo or a local Intel HEX image without a session code. Start, pause, reset or step the CPU and inspect registers, SRAM, GPIO and USARTD0. Files stay in the tab.
-- [Netzwerk-Labor](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#netzwerk) explains how to start the local WebSocket server. The [PowerShell 5.1 launcher](scripts/knx/Start-KNX-Lab.ps1) pairs the notebook actuator and phone button via QR code. The LAN debugger remains available on each connected device. [German setup, manual start and troubleshooting](examples/knx/NETZWERK.md)
+- [Netzwerk-Labor](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#netzwerk) pairs a notebook actuator (1.1.2) with a phone button (1.1.1) via WebRTC in the same private WLAN. One scan uses encrypted signaling via the public EMQX test broker. Two scans exchange connection details without a broker. The optional [PowerShell launcher](scripts/knx/Start-KNX-Lab.ps1) still supports up to 32 LAN devices. [German setup, privacy and limitations](examples/knx/NETZWERK.md)
 
 ### Virtual mvBlueFOX camera
 

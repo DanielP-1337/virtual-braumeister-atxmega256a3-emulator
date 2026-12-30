@@ -1,3 +1,6 @@
+import { Pair } from '../../boards/knx/pair.mjs';
+import { invitation } from '../../web/knx-rtc.mjs';
+import { encode, randomKey } from '../../web/knx-signal.mjs';
 import { DeveloperNode, readFirmware } from '../../boards/knx/developer.mjs';
 import { createServer } from 'node:http';
 import { connect as connectTcp } from 'node:net';
@@ -720,4 +723,54 @@ test('developer sensor uses signed samples, preserves the step boundary and boun
   assert.ok(sensor.trace.some(e=>e.direction==='RX'));
   assert.ok(sensor.trace.some(e=>e.direction==='TX'));
   assert.equal(sensor.fault,'');
+});
+
+test('QR invitations reject expired, malformed and future timestamps', () => {
+  const {secret,until} = invitation('#start');
+  const code = encode(secret);
+  assert.deepEqual(invitation('#join='+until+'.'+code).secret,secret);
+  for (const hash of ['', '#join=1234.'+code, '#join='+until+'.bad',
+    '#join='+(Date.now()-1)+'.'+code,'#offer='+(until+600000)+'.'+code]) {
+    assert.throws(() => invitation(hash),/abgelaufen/);
+  }
+});
+
+test('direct AVR pair restores one missed receipt without replay, even across a firmware reset', () => {
+  const writes = [], reports = [], log = [];
+  const view = {processor(){},refresh(){},stop(){},output(){},frame(packet){ log.push(packet.seq); }};
+  const host = new Pair(images,true,view,p => reports.push(p));
+  const guest = new Pair(images,false,view,p => writes.push(p));
+  host.resume();
+  guest.receive(reports.shift());
+  guest.resume();
+  guest.send();
+  host.receive(writes[0]);
+  assert.equal(host.node.feedback,1);
+  assert.equal(guest.busy,true);
+  reports.length = 0;
+  guest.suspend();
+  host.suspend();
+  guest.send();
+  host.resume();
+  guest.receive(reports.shift());
+  guest.resume();
+  host.receive(writes[0]);
+  guest.receive(reports.shift());
+  assert.deepEqual(log,[1,1]);
+  assert.equal(writes.length,1);
+  assert.equal(guest.node.value,1);
+  host.useFirmware({name:'actuator.hex'});
+  assert.equal(reports.shift().pin,null);
+  assert.equal(host.node.cpu.steps,0);
+  host.node.running = true;
+  for (let i=0; i<100 && !reports.length; i++) host.execute();
+  assert.equal(reports.shift().pin,1);
+  assert.deepEqual(log,[1,1]);
+  guest.send();
+  host.receive(writes[1]);
+  for (let i=0; i<100 && host.node.feedback !== 0; i++) host.execute();
+  assert.equal(host.node.feedback,0);
+  assert.deepEqual(log,[1,1,2]);
+  assert.throws(() => host.receive({kind:'write',after:2,bytes:[1]}),/Schalttelegramm/);
+  assert.throws(() => guest.receive({kind:'state',seq:2,pin:1,bytes:writes[1].bytes}),/Rückmeldung/);
 });

@@ -10,7 +10,7 @@
 <main>
   <nav>
     <a id="back" href="./">← XMEGA Labor</a>
-    <span>KNX · <span id="knx-version">v0.5</span></span>
+    <span>KNX · <span id="knx-version">v0.6</span></span>
   </nav>
   <section id="start">
     <div class="hero">
@@ -61,8 +61,8 @@
       <a href="#netzwerk">
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="22" height="16" rx="2"/><path d="M2 25h14M7 12q5-5 10 0m-8 3q3-3 6 0"/><rect x="19" y="12" width="11" height="17" rx="2"/><path d="M24 25h1"/></svg>
         <h3>Netzwerk-Labor</h3>
-        <p>Notebook und Handy im privaten WLAN verbinden. Der lokale Server läuft auf dem Notebook.</p>
-        <strong>WLAN einrichten →</strong>
+        <p>Notebook und Handy per QR-Code direkt im WLAN koppeln oder den LAN-Server starten.</p>
+        <strong>Geräte verbinden →</strong>
       </a>
     </div>
     <p class="footnote">Einzelplatz-Labor und Debugger laufen nach dem Laden auch offline. Deine HEX-Dateien bleiben im Browser.</p>
@@ -128,7 +128,19 @@
   </section>
   <section id="netzwerk" hidden>
     <h1>Netzwerk-Labor</h1>
-    <p>Nutze dasselbe private WLAN für Notebook und Handy. Der Launcher startet den WebSocket-Server auf dem Notebook. GitHub Pages stellt die Anleitung bereit.</p>
+    <div class="pair-options">
+      <h2>WebRTC · Zwei Geräte direkt verbinden</h2>
+      <p>Öffne diese Seite am Notebook und erstelle eine Sitzung. Scanne den QR-Code mit dem Handy und öffne den Link. Beide Geräte müssen im selben privaten WLAN sein.</p>
+      <p><b>Handy</b> · Taster 1.1.1 &nbsp; → &nbsp; <b>Gruppe</b> · 1/0/1 &nbsp; → &nbsp; <b>Notebook</b> · Schaltaktor 1.1.2</p>
+      <div class="row">
+        <a class="download" href="./knx-pair.html#start">Sitzung erstellen</a>
+        <a href="./knx-pair.html#manuell">Ohne Vermittlung · Zwei QR-Codes</a>
+      </div>
+      <p class="disclosure">Ein Scan benötigt Internet. Der öffentliche EMQX-Testdienst sieht beim Koppeln und Wiederverbinden die IP-Adressen und verschlüsselte Verbindungsdaten. Telegramme laufen direkt über WebRTC. Für die zweite Variante scannst du zusätzlich am Notebook die Antwort des Handys oder fügst sie ein.</p>
+    </div>
+    <details>
+      <summary>Alternativ mit PowerShell · LAN-Server für bis zu 32 Geräte</summary>
+      <p>Der Launcher startet den WebSocket-Server auf dem Notebook. Nutze diesen Modus auch, wenn WebRTC in deinem WLAN nicht funktioniert.</p>
     <article>
       <h2>1 · Notebook vorbereiten</h2>
       <p>Du brauchst Windows PowerShell 5.1, Git, Node.js 24 und Python ab 3.11. Für die Ersteinrichtung brauchst du Internetzugang.</p>
@@ -145,6 +157,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Start-KNX-Lab.ps
       <p>Die Verbindung ist unverschlüsselt. Halte den QR-Code mit dem Sitzungscode privat und beende den Server nach dem Test.</p>
       <a href="https://github.com/DanielP-1337/virtual-braumeister-atxmega256a3-emulator/blob/main/examples/knx/NETZWERK.md">Anleitung, manueller Start und Fehlerhilfe ↗</a>
     </article>
+    </details>
   </section>
 </main>
 <dialog id="editor" aria-labelledby="title">

@@ -1,3 +1,4 @@
+import { verifyPair } from './knx-pair.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
@@ -27,7 +28,8 @@ try {
     await context.setOffline(true);
     await page.click('[href="#netzwerk"]');
     await page.waitForSelector('#netzwerk:visible');
-    assert.match(await page.getAttribute('.download','href'),/\/main\/scripts\/knx\/Start-KNX-Lab\.ps1$/);
+    await page.click('#netzwerk summary');
+    assert.match(await page.getAttribute('#netzwerk article .download','href'),/\/main\/scripts\/knx\/Start-KNX-Lab\.ps1$/);
     await checkWidth();
     await page.goBack();
     await page.click('[href="#labor"]');
@@ -135,6 +137,7 @@ try {
     assert.deepEqual(errors, []);
     await context.close();
   }
+  await verifyPair(browser,local.url);
 } finally {
   await browser?.close();
   await new Promise(resolve => local.server.close(resolve));
