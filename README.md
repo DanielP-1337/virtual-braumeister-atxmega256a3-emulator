@@ -10,17 +10,13 @@ Select **HEX-Datei öffnen** to load your own ATxmega256A3 flash image (Intel HE
 
 The timer board provides GPIO, TCC0, USARTD0 and the interrupt controller. The optional brewing board adds the 320 × 240 display, four softkeys and the controller's peripheral wiring. The ATxmega interpreter and the timer board have no dependency on the brewing board. [Open the Braumeister control panel](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/?board=braumeister)
 
-### KNX Virtual Lab v0.4
+### KNX Virtual Lab v0.5
 
-**Developer mode** · After joining the LAN bus, select **Entwicklermodus** to load a local Intel HEX file, run or step the AVR, and inspect registers, SRAM, GPIO and USARTD0. [Two-device walkthrough in German](examples/knx/NETZWERK.md#entwicklermodus)
+[Open the KNX start page](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html) or use `/knx.html` on the local demo server. The first two modes work offline once the page and the demo images have loaded.
 
-**Windows PowerShell 5.1** · The [KNX launcher](scripts/knx/Start-KNX-Lab.ps1) connects the notebook as an actuator and the phone as a button. Open the lab from the launcher and scan its QR code on the phone. [Setup and troubleshooting in German](examples/knx/NETZWERK.md#schnellstart-mit-windows-powershell-51)
-
-**Manual LAN mode** · [Connect independent AVR instances over WebSockets (German guide)](examples/knx/NETZWERK.md). Run the optional local Python relay with Node.js 24 and open its URL on both devices. A phone can run the button firmware while the notebook executes the actuator. GitHub Pages serves only the offline lab.
-
-**Offline mode**
-
-[Open the lab](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html) or open `/knx.html` on the local demo server. Connect up to 32 independent AVR buttons, actuators and temperature sensors. Configure physical and group addresses, save projects as JSON and export filtered DPT 1.001 and 9.001 telegrams as CSV. [Instructions, firmware and model limits](examples/knx/README.md)
+- [Einzelplatz-Labor](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#labor) connects up to 32 independent AVR buttons, actuators and temperature sensors in one tab. Configure addresses, save projects as JSON and export filtered DPT 1.001 and 9.001 telegrams as CSV. [Firmware and model limits](examples/knx/README.md)
+- [Entwicklermodus](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#entwickler) runs a demo or a local Intel HEX image without a session code. Start, pause, reset or step the CPU and inspect registers, SRAM, GPIO and USARTD0. Files stay in the tab.
+- [Netzwerk-Labor](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html#netzwerk) explains how to start the local WebSocket server. The [PowerShell 5.1 launcher](scripts/knx/Start-KNX-Lab.ps1) pairs the notebook actuator and phone button via QR code. The LAN debugger remains available on each connected device. [German setup, manual start and troubleshooting](examples/knx/NETZWERK.md)
 
 ### Virtual mvBlueFOX camera
 

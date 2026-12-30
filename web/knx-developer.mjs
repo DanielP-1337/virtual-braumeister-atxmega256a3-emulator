@@ -36,7 +36,69 @@ function renderPorts(gpio) {
   });
 }
 
-export function developerPanel(session) {
+// Only static markup is shared. Firmware names, errors and values use textContent.
+export function developerPanel(session, {local = false} = {}) {
+  document.querySelector('.workbench').innerHTML = `
+      <div class="row cpu-head">
+        <div>
+          <strong>ATxmega256A3</strong>
+          <div class="image-name" id="image-name"></div>
+        </div>
+        <button id="develop" aria-expanded="false" aria-controls="debugger">Entwicklermodus</button>
+      </div>
+      <div id="debugger" hidden>
+        <div class="cpu-bar">
+          <div><span id="cpu-state" class="chip">Pausiert</span></div>
+          <div>CPU-Takt<b>2 MHz</b></div>
+          <div>PC · Wort<b id="pc"></b></div>
+          <div>Taktzyklen<b id="cycles"></b></div>
+          <div>Befehle<b id="steps"></b></div>
+        </div>
+        <div class="tools">
+          <button class="primary" id="run">Start</button>
+          <button id="pause">Pause</button>
+          <button id="step">Einzelschritt</button>
+          <button id="reset">Reset</button>
+          <button id="load">HEX-Datei öffnen</button>
+          <input type="file" id="hex-file" accept=".hex,.ihex,.ihx" hidden>
+        </div>
+        <p id="cpu-note"></p>
+        <p id="cpu-error" role="alert"></p>
+        <div class="inspect" role="group" aria-label="Inspektor">
+          <button aria-pressed="true" data-panel="registers">Register</button>
+          <button aria-pressed="false" data-panel="memory">SRAM</button>
+          <button aria-pressed="false" data-panel="ports">GPIO</button>
+          <button aria-pressed="false" data-panel="serial">USARTD0</button>
+        </div>
+        <section id="registers" aria-label="CPU-Register">
+          <div id="special" class="reg-grid"></div>
+          <div id="general" class="reg-grid"></div>
+        </section>
+        <section id="memory" hidden aria-label="SRAM">
+          <div class="row">
+            <label>Adresse 0x<input id="address-hex" size="4" maxlength="6" value="2000" spellcheck="false"></label>
+            <button id="jump">Anzeigen</button>
+            <button id="prev" aria-label="64 Bytes zurück">←</button>
+            <button id="next" aria-label="64 Bytes weiter">→</button>
+          </div>
+          <p>0x2000 bis 0x5FFF · 64 Bytes pro Seite</p>
+          <pre id="dump"></pre>
+        </section>
+        <section id="ports" hidden aria-label="GPIO">
+          <div id="gpio"></div>
+          <p>Bits 7 bis 0 · DIR 1 = Ausgang · OUT = Ausgangsregister · IN = externe Pegel · – = unbekannt</p>
+        </section>
+        <section id="serial" hidden aria-label="USARTD0">
+          <div class="row"><strong>USARTD0 · letzte 128 Bytes</strong><button id="clear-serial">Leeren</button></div>
+          <p>Neueste zuerst · TX nach dem Stoppbit · RX beim Lesen von DATA</p>
+          <pre id="uart"></pre>
+        </section>
+        <p class="dev-hint">HEX-Dateien bleiben in diesem Tab. Laden und Reset halten die CPU am Resetvektor an. „Zur Demo“ verwirft die lokale Firmware.</p>
+      </div>`;
+  if (local) {
+    document.querySelector('.dev-hint').textContent =
+      'Die HEX-Datei bleibt in diesem Tab. Reset startet das geladene Programm am Resetvektor im Pausenzustand. „Demo laden“ stellt die Beispielfirmware wieder her.';
+  }
   const buttons = document.querySelectorAll('[data-panel]');
   const registers = registerCells('general',Array.from({length:32},(_,i) => 'R'+i));
   const special = registerCells('special',['SP','SREG','RAMPZ','EIND']);
@@ -75,7 +137,9 @@ export function developerPanel(session) {
     const dev = Boolean(node.firmware);
     const busy = session.busy || loading;
     el('develop').disabled = busy;
-    el('send').disabled = busy || !!node.fault || !!node.inputBusy;
+    if (local) el('profile').disabled = loading;
+    el('send').disabled = busy || !!node.fault || !!node.inputBusy ||
+      (local && config.type === 'actuator' && port.queue.length > 0);
     if (config.type === 'actuator') {
       text('pin','PC0 · '+(board.pin == null ? 'Hochohmig' : board.pin ? 'EIN' : 'AUS'));
       el('pin').classList.toggle('on',board.pin === 1);
@@ -117,8 +181,9 @@ export function developerPanel(session) {
     stop();
     const dev = Boolean(node.firmware);
     el('debugger').hidden = !dev;
-    el('develop').setAttribute('aria-expanded',String(dev));
-    text('develop',dev ? 'Zur Demo' : 'Entwicklermodus');
+    if (local) el('develop').removeAttribute('aria-expanded');
+    else el('develop').setAttribute('aria-expanded',String(dev));
+    text('develop',local ? 'Demo laden' : dev ? 'Zur Demo' : 'Entwicklermodus');
     const name = node.firmware?.name ?? node.node.config.type+'.hex';
     const image = node.firmware?.image ?? node.lab.images[node.node.config.type];
     text('image-name',name+' · '+fmt.format(image.count)+' Bytes');
@@ -128,7 +193,7 @@ export function developerPanel(session) {
 
   el('develop').onclick = () => {
     if (session.busy || loading) return;
-    if (session.firmware) session.useFirmware(null);
+    if (!local && session.firmware) session.useFirmware(null);
     else session.useFirmware({name:session.config.type+'.hex'});
   };
   el('run').onclick = () => {
@@ -138,7 +203,8 @@ export function developerPanel(session) {
     timer = setInterval(tick,12);
     refresh();
   };
-  el('pause').onclick = () => { session.node.running = false; refresh(); };
+  function pause() { session.node.running = false; refresh(); }
+  el('pause').onclick = pause;
   el('step').onclick = () => { session.execute(true); refresh(true); };
   el('reset').onclick = () => { if (!session.busy) session.useFirmware(session.firmware); };
   el('load').onclick = () => el('hex-file').click();
@@ -189,5 +255,5 @@ export function developerPanel(session) {
   el('prev').onclick = () => jump(address-64);
   el('next').onclick = () => jump(address+64);
   el('clear-serial').onclick = () => { session.node.trace.length = 0; refresh(); };
-  return {processor,stop,refresh};
+  return {processor,stop,refresh,pause};
 }

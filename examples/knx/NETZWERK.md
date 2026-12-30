@@ -1,9 +1,10 @@
-# KNX Virtual Lab v0.4 im lokalen Netzwerk
+# KNX Virtual Lab v0.5 im lokalen Netzwerk
 
 Das Notebook stellt eine lokale Webseite und einen WebSocket-Bus bereit. Pro Tab
 läuft eine eigene ATxmega256A3-Instanz mit Taster-, Aktor- oder Sensor-Firmware.
-Der Server verbindet maximal 32 Teilnehmer. Die Offline-Version unter
-`knx.html` bleibt unabhängig und benötigt keinen Netzwerkserver.
+Der Server verbindet maximal 32 Teilnehmer. Auf der [gemeinsamen Startseite](https://danielp-1337.github.io/virtual-braumeister-atxmega256a3-emulator/knx.html)
+laufen Einzelplatz-Labor und Entwicklermodus auch ohne LAN-Server. Für mehrere
+Geräte öffnest du die lokale Adresse des Notebooks über den Launcher.
 
 ## Schnellstart mit Windows PowerShell 5.1
 
@@ -193,7 +194,8 @@ Fehlermeldung und PC-Adresse an.
   Aktors sind getrennte Vorgänge. Der Server akzeptiert nur zur angemeldeten
   Adresse, Gruppe und Rolle passende Telegramme. Ein Taster muss umschalten.
   Bei einer konkurrierenden Änderung pausiert die Entwickler-CPU, damit
-  die Firmware keinen zweiten, unbeabsichtigten Impuls erhält. Die Entwickler-CPU\n  hält bei mehr als zehn ausgehenden Telegrammen pro Sekunde an.
+  die Firmware keinen zweiten, unbeabsichtigten Impuls erhält. Die Entwickler-CPU
+  hält bei mehr als zehn ausgehenden Telegrammen pro Sekunde an.
 - Ein pausierter Aktor puffert bis zu 32 Schalttelegramme. Ist der Puffer
   voll, führt **Reset** zum letzten Gruppenwert zurück. Der Taster erhält
   die Bestätigung erst nach Verarbeitung und passender PC0-Ausgabe.
