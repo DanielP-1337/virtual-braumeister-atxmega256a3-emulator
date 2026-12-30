@@ -28,6 +28,7 @@ export class Session {
     const socket = this.socket;
     this.socket = null;
     this.node = null;
+    this.actuators = null;
     socket?.close();
   }
 
@@ -93,19 +94,49 @@ export class Session {
             this.interval = setInterval(() => this.check(), 15000);
             this.view.ready(node.node.config);
             if (packet.frame) this.frame(packet.frame);
+            else if (this.config.type === 'actuator') this.reportOutput();
           } else if (packet.kind === 'sync') {
             clearTimeout(this.probe);
             this.probe = null;
             // Do not feed an already applied snapshot to the USART or monitor.
             if (packet.frame && packet.frame.seq > node.sequence) this.frame(packet.frame);
+            if (packet.devices) this.members(packet.devices);
           } else if (packet.kind === 'members') {
-            this.view.members(packet.devices);
+            this.members(packet.devices);
+          } else if (packet.kind === 'pc0') {
+            const actuator = this.actuators?.find(d => d.address === packet.address);
+            if (actuator && packet.seq === node.sequence) {
+              actuator.output = packet;
+              this.showOutputs();
+            }
           } else {
             this.frame(packet);
           }
         } catch (error) { this.leave(error.message); }
       };
     } catch (error) { this.leave(error.message); }
+  }
+
+  members(devices) {
+    this.view.members(devices);
+    if (this.config.type !== 'button') return;
+    this.actuators = devices.filter(d => d.type === 'actuator' && d.group === this.config.group);
+    this.showOutputs();
+  }
+
+  showOutputs() {
+    if (!this.actuators) return;
+    this.view.outputs(this.actuators.map(({address,output}) => ({
+      address, pin:output?.seq === this.node.sequence ? output.pin : null
+    })));
+  }
+
+  reportOutput() {
+    // This is the emulated pin after firmware execution, never a new bus write.
+    try {
+      if (this.socket.readyState !== WebSocket.OPEN) return this.lost();
+      this.socket.send(JSON.stringify({kind:'pc0',seq:this.node.sequence,pin:this.node.node.board.pin}));
+    } catch { this.lost(); }
   }
 
   transmit(packet) {
@@ -122,9 +153,14 @@ export class Session {
   }
 
   frame(packet) {
+    const previous = this.node.sequence;
     const frame = this.node.receive(packet);
     if (frame.retry) return this.transmit(frame.retry);
     if (!this.node.pending) clearTimeout(this.timer);
     this.view.frame(packet, frame, this.node.node.board.pin, this.node.pending);
+    if (this.node.sequence !== previous) {
+      if (this.config.type === 'actuator') this.reportOutput();
+      else this.showOutputs();
+    }
   }
 }

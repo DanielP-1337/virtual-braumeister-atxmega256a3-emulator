@@ -20,11 +20,26 @@ const view = {
     el('pin').hidden = type !== 'actuator';
     el('pin').textContent = 'PC0 · AUS';
     el('pin').classList.remove('on');
+    el('outputs').hidden = type !== 'button';
+    el('outputs').replaceChildren();
     el('send').hidden = type === 'actuator';
     el('send').textContent = type === 'sensor' ? 'Senden' : 'Drücken';
     el('send').disabled = false;
     rows.replaceChildren();
     el('members').replaceChildren();
+  },
+  outputs(actuators) {
+    const list = el('outputs');
+    if (!actuators.length) {
+      list.textContent = 'Kein Schaltaktor in dieser Gruppe.';
+      return;
+    }
+    list.replaceChildren(...actuators.map(({address,pin}) => {
+      const item = document.createElement(pin === null ? 'span' : 'output');
+      item.textContent = address + ' · ' + (pin === null ? 'Rückmeldung ausstehend' : pin ? 'PC0 EIN' : 'PC0 AUS');
+      item.classList.toggle('on',pin === 1);
+      return item;
+    }));
   },
   members(devices) {
     el('members').replaceChildren(...devices.map(d => {

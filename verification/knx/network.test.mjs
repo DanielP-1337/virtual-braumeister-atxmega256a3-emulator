@@ -34,7 +34,7 @@ async function connect(t, server, type, address, group='1/0/1', token=server.tok
       });
       const packet = queue.shift();
       if (packet.kind === kind) return packet;
-      if (packet.kind !== 'members') throw Error(JSON.stringify(packet));
+      if (!['members','pc0'].includes(packet.kind)) throw Error(JSON.stringify(packet));
     }
   }
   await new Promise((resolve,reject) => {
@@ -140,13 +140,75 @@ async function interruptible(t,server) {
 
 function observe(t,open) {
   const events = new EventEmitter();
-  const view = Object.fromEntries(['waiting','closed','ready','frame','members'].map(kind =>
+  const view = Object.fromEntries(['waiting','closed','ready','frame','members','outputs'].map(kind =>
     [kind,(...args) => events.emit(kind,...args)]));
   const session = new Session(images,open,view);
   t.after(() => session.leave());
   const next = kind => once(events,kind,{signal:AbortSignal.timeout(6000)});
   return {session,next,events};
 }
+
+test('button shows only current AVR feedback, scoped to each connected actuator', {timeout:12000}, async t => {
+  const server = await start(t);
+  const open = () => new WebSocket(server.url.replace('http:', 'ws:')+'/bus',{headers:{Origin:server.url}});
+  const lamp = observe(t,open);
+  const ready = lamp.next('ready');
+  lamp.session.join({type:'actuator', address:'1.1.2',group:'1/0/1'},server.token);
+  await ready;
+  const other = await connect(t,server,'actuator','1.1.3','1/0/2');
+  await other.ready();
+  const slow = await connect(t,server,'actuator','1.1.4');
+  await slow.ready();
+  const key = observe(t,open);
+  const seen = [];
+  key.events.on('frame', packet => seen.push(packet.seq));
+  const outputs = [];
+  key.events.on('outputs', states => outputs.push(states.map(d => [d.address,d.pin])));
+  const initial = new Promise(resolve => key.events.on('outputs', states => {
+    if (states[0]?.pin === 0) resolve();
+  }));
+  key.session.join({type:'button',address:'1.1.1',group:'1/0/1'},server.token);
+  await initial;
+  assert.deepEqual(outputs.at(-1),[['1.1.2',0],['1.1.4',null]]);
+  for (const pin of [1,0]) {
+    const confirmed = new Promise(resolve => key.events.on('outputs', states => {
+      if (states[0]?.pin === pin) resolve();
+    }));
+    key.session.send();
+    await slow.read();
+    await confirmed;
+    assert.deepEqual(outputs.at(-2),[['1.1.2',null],['1.1.4',null]]);
+    assert.deepEqual(outputs.at(-1),[['1.1.2',pin],['1.1.4',null]]);
+  }
+  const updated = key.next('outputs');
+  slow.send({kind:'pc0',seq:1,pin:1}); // delayed reply to the previous switch
+  slow.send({kind:'pc0',seq:2,pin:slow.node.node.board.pin});
+  await updated;
+  assert.deepEqual(outputs.at(-1),[['1.1.2',0],['1.1.4',0]]);
+  const left = key.next('outputs');
+  slow.ws.close();
+  await left;
+  assert.deepEqual(outputs.at(-1),[['1.1.2',0]]);
+  const synced = key.next('outputs');
+  key.session.check();
+  await synced;
+  assert.deepEqual(outputs.at(-1),[['1.1.2',0]]);
+  assert.deepEqual(seen,[1,2]);
+});
+
+test('only an actuator can report its own matching output', async t => {
+  const server = await start(t);
+  const key = await connect(t,server,'button','1.1.1');
+  await key.ready();
+  key.send({kind:'pc0',seq:0,pin:0});
+  assert.match((await key.next('error')).message,/PC0/);
+  for (const [seq,pin] of [[1,1],[0,1],[0,false]]) {
+    const lamp = await connect(t,server,'actuator','1.1.2');
+    await lamp.ready();
+    lamp.send({kind:'pc0',seq,pin});
+    assert.match((await lamp.next('error')).message,/PC0/);
+  }
+});
 
 test('an abrupt TCP loss restores the latest group value through the actuator firmware', {timeout:15000}, async t => {
   const server = await start(t);
@@ -169,6 +231,7 @@ test('an abrupt TCP loss restores the latest group value through the actuator fi
   assert.equal(packet.seq,1);
   assert.equal(frame.value,1);
   assert.equal(pin,1);
+  assert.deepEqual(await key.next('pc0'),{kind:'pc0',address:'1.1.2',seq:1,pin:1});
   assert.notEqual(previous,session.node);
   assert.equal(previous.node.board.pin,0);
   const nextFrame = next('frame');
@@ -240,8 +303,8 @@ test('simultaneous AVR presses toggle once each on both actuators', {timeout:200
     await ready;
     keys.push(session);
     settled.push(new Promise(resolve => {
-      events.on('frame', packet => {
-        if (packet.seq === count) resolve();
+      events.on('outputs', states => {
+        if (session.node.sequence === count && states.length === 2 && states.every(d => d.pin === 0)) resolve();
       });
     }));
   }
@@ -256,6 +319,7 @@ test('simultaneous AVR presses toggle once each on both actuators', {timeout:200
       const frame = await lamp.read();
       assert.equal(lamp.node.sequence,i);
       assert.equal(lamp.node.node.board.pin,i % 2);
+      lamp.send({kind:'pc0',seq:i,pin:lamp.node.node.board.pin});
       sources.push(frame.source);
     }
     return sources;

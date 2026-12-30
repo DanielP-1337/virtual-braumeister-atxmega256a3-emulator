@@ -26,14 +26,20 @@ test('phone button and desktop actuator share a network bus', {timeout:60000}, a
   }
   const lamp = await join(1280,'actuator');
   const key = await join(390,'button');
+  const feedback = (page,state) => page.locator('#outputs').getByText('1.1.2 · PC0 '+state,{exact:true}).waitFor();
+  await feedback(key,'AUS');
   await key.tap('#send');
   await lamp.getByText('PC0 · EIN',{exact:true}).waitFor();
+  await feedback(key,'EIN');
   await lamp.click('#leave');
   await key.waitForFunction(() => document.querySelectorAll('#members li').length === 1);
+  await key.getByText('Kein Schaltaktor in dieser Gruppe.',{exact:true}).waitFor();
   await lamp.click('#connect');
   await lamp.getByText('PC0 · EIN',{exact:true}).waitFor();
+  await feedback(key,'EIN');
   await key.tap('#send');
   await lamp.getByText('PC0 · AUS',{exact:true}).waitFor();
+  await feedback(key,'AUS');
   const second = await join(390,'button','1.1.4');
   await Promise.all([key.tap('#send'),second.tap('#send')]);
   // The rejoined actuator first received a snapshot and then a switch-off.
@@ -42,6 +48,8 @@ test('phone button and desktop actuator share a network bus', {timeout:60000}, a
   assert.deepEqual(sources.slice(0,2).sort(),['1.1.1','1.1.4']);
   assert.equal(await lamp.textContent('#pin'),'PC0 · AUS');
   for (const page of [key,second]) {
+    await feedback(page,'AUS');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.waitForSelector('#send:enabled');
     assert.ok(await page.isVisible('#active'));
   }

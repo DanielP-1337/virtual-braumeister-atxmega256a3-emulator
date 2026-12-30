@@ -79,6 +79,24 @@ class Room:
             self.latest.pop(device["group"], None)
             self.turns.pop(device["group"])
 
+    def report(self, ws, msg):
+        device = self.clients[ws]
+        seq, pin = msg.get("seq"), msg.get("pin")
+        if (device["type"] != "actuator" or type(seq) is not int or seq < 0
+                or type(pin) is not int or pin not in (0, 1)):
+            raise ValueError("Ungültige PC0-Rückmeldung.")
+        frame = self.latest.get(device["group"])
+        current = frame["seq"] if frame else 0
+        if seq < current:  # Another button has already switched the group.
+            return None
+        if seq != current or pin != (frame["bytes"][7] & 1 if frame else 0):
+            raise ValueError("PC0 passt nicht zum Gruppenwert.")
+        output = {"seq": seq, "pin": pin}
+        if device.get("output") == output:
+            return None
+        device["output"] = output
+        return {"kind": "pc0", "address": device["address"], **output}
+
     def publish(self, ws, msg):
         device = self.clients[ws]
         group = device["group"]
@@ -120,13 +138,15 @@ def create_app(host, port, token):
                                      "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; "
                                      f"connect-src 'self' ws://{authority}; img-src data:; frame-ancestors 'none'; base-uri 'none'"})
 
-    async def broadcast(msg):
+    async def broadcast(msg, buttons_in=None):
         async def send(ws):
             try:
                 await asyncio.wait_for(ws.send_json(msg), 2)
             except (ConnectionError, TimeoutError, RuntimeError):
                 asyncio.create_task(ws.close())
-        await asyncio.gather(*(send(ws) for ws in list(room.clients)))
+        await asyncio.gather(*(send(ws) for ws, device in room.clients.items()
+                               if buttons_in is None or (device["type"] == "button"
+                                                         and device["group"] == buttons_in)))
 
     async def participants():
         await broadcast({"kind": "members", "devices": list(room.clients.values())})
@@ -136,7 +156,7 @@ def create_app(host, port, token):
             raise web.HTTPForbidden()
         ws = web.WebSocketResponse(max_msg_size=2048, heartbeat=20, compress=False)
         await ws.prepare(request)
-        times = deque()
+        writes, reports = deque(), deque()
         try:
             hello = await asyncio.wait_for(ws.receive_json(), 8)
             supplied = hello.get("token") if isinstance(hello, dict) else None
@@ -150,21 +170,32 @@ def create_app(host, port, token):
             async for event in ws:
                 if event.type != WSMsgType.TEXT:
                     break
-                now = asyncio.get_running_loop().time()
-                while times and times[0] < now - 1:
-                    times.popleft()
-                if len(times) >= 12:
-                    raise ValueError("Zu viele Telegramme.")
-                times.append(now)
                 msg = event.json()
                 if not isinstance(msg, dict):
                     raise ValueError("Ungültige Nachricht.")
+                # An actuator may reply to all the other senders on the bus.
+                times, limit = (reports, 32 * 12) if msg.get("kind") == "pc0" else (writes, 12)
+                now = asyncio.get_running_loop().time()
+                while times and times[0] < now - 1:
+                    times.popleft()
+                if len(times) >= limit:
+                    raise ValueError("Zu viele Telegramme.")
+                times.append(now)
+                if msg.get("kind") == "pc0":
+                    async with lock:
+                        report = room.report(ws, msg)
+                        if report:
+                            await broadcast(report, buttons_in=hello["group"])
+                    continue
                 if msg == {"kind": "sync"}:
                     # Unicast only. Reading the snapshot must not publish a bus
                     # telegram, take a turn, or advance the sequence number.
-                    await asyncio.wait_for(ws.send_json({
-                        "kind": "sync", "frame": room.latest.get(hello["group"])
-                    }), 2)
+                    # Keep the snapshot in order with live frames and reports.
+                    async with lock:
+                        snapshot = {"kind": "sync", "frame": room.latest.get(hello["group"])}
+                        if hello["type"] == "button":
+                            snapshot["devices"] = list(room.clients.values())
+                        await asyncio.wait_for(ws.send_json(snapshot), 2)
                     continue
                 # Reserve this group's next write while the AVR recomputes a
                 # stale toggle. Never wait for its response under the bus lock.

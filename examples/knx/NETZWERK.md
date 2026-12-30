@@ -46,8 +46,13 @@ auf **Senden**. Alle Teilnehmer sehen das Telegramm im Gruppenmonitor.
    `http://192.168.1.42:4174/`. Verwende den neuen Sitzungscode. Das Smartphone
    muss das Notebook im lokalen Netz erreichen können. Gast-WLAN mit Client-Isolation
    oder eine Firewall kann dies verhindern.
-4. Verbinde den Aktor am Notebook und den Taster am Smartphone. Zum Beenden
-   **Trennen** wählen und den Server mit Strg+C stoppen.
+4. Verbinde den Aktor am Notebook und den Taster am Smartphone. Tippe auf
+   **Drücken**. Am Handy sollte **1.1.2 · PC0 EIN** erscheinen, beim zweiten
+   Tippen **1.1.2 · PC0 AUS**. Vergleiche die Anzeige mit dem Aktor am Notebook.
+5. Trenne nur den Aktor. Das Handy zeigt **Kein Schaltaktor in dieser Gruppe**.
+   Schalte einmal und verbinde den Aktor wieder. Er übernimmt den letzten Wert
+   und meldet seinen Ausgang zurück. Zum Beenden beide Tabs mit **Trennen**
+   abmelden und den Server mit Strg+C stoppen.
 
 Der Server bindet standardmäßig nur an Loopback. Verwende den LAN-Modus nur in
 einem vertrauenswürdigen privaten Netz. HTTP und WS übertragen den Sitzungscode
@@ -95,8 +100,12 @@ Sitzungscode korrigiere die Eingabe und wähle erneut **Verbinden**.
   Antwort. Ein nicht antwortender Taster wird getrennt, andere Gruppen laufen weiter.
 - Der lokale TP-UART sieht im Netzwerkmodus keine lokalen Empfänger. Die
   Netzwerkbestätigung erfolgt separat über das vom Server zurückgesendete Telegramm.
-  Die Spalte **Aktoren** zählt angemeldete Empfänger. Den tatsächlichen Ausgang
-  siehst du im jeweiligen Aktor-Tab.
+  Die Spalte **Aktoren** zählt angemeldete Empfänger zum Sendezeitpunkt.
+- Der Taster zeigt für jeden Aktor seiner Gruppe den gemeldeten PC0-Pegel an.
+  **Rückmeldung ausstehend** bedeutet, dass für den aktuellen Schaltvorgang
+  noch keine Bestätigung der Aktor-Firmware vorliegt. Der Aktor-Tab liest den
+  emulierten Ausgang aus und meldet ihn separat über WebSocket. Das erzeugt
+  kein weiteres KNX-Telegramm. Ein schlafender Tab kann die Meldung verzögern.
 - Das lokale Labor behält JSON-Projekte und CSV-Export. Im Netzwerkmodus nimmt
   jeder Tab mit einem Gerät teil. Eine Sitzung führt keine Projektdateien zusammen.
 
